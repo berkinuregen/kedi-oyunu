@@ -19,9 +19,10 @@ export function icon(name, extra = '') {
   return el(`span.ico.ico-${name}${extra}`, { 'aria-hidden': 'true' });
 }
 
-/** Metindeki ♥ işaretlerini piksel kalp ikonuyla değiştirir (yazı tipinde ♥ yok). */
+/** Metindeki ♥ ve ★ işaretlerini piksel ikonlarla değiştirir (yazı tipinde ikisi de yok). */
+const GLYPHS = { '♥': 'heart', '★': 'star' };
 export function withIcons(text) {
-  return String(text).split('♥').flatMap((part, i) => (i ? [icon('heart'), part] : [part])).filter((p) => p !== '');
+  return String(text).split(/([♥★])/).filter((p) => p !== '').map((p) => (GLYPHS[p] ? icon(GLYPHS[p]) : p));
 }
 
 /** Piksel çizimi kutuya sığan en büyük TAM SAYI katıyla büyütür (1.4× gibi kesirli büyütme pikselleri bozar). */

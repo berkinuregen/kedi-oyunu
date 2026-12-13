@@ -11,6 +11,7 @@ import { createHud } from './ui/hud.js';
 import { createShop } from './ui/shop.js';
 import { createAlbum } from './ui/album.js';
 import { createSettings } from './ui/settings.js';
+import { createBasketCard, showOdds, showOpening, preloadBasketFx } from './ui/basket.js';
 import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
@@ -53,7 +54,17 @@ async function start() {
     onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
     onAdopt: () => confirmAdopt(),
   });
-  const album = createAlbum(document.getElementById('tab-album'), BREEDS, assets.manifest);
+  // albüm sekmesi: üstte Kedi Sepeti kartı (kendi küçük güncellemesi), altında albüm
+  const albumTab = document.getElementById('tab-album');
+  const basketEl = el('div');
+  const albumEl = el('div');
+  albumTab.append(basketEl, albumEl);
+  const album = createAlbum(albumEl, BREEDS, assets.manifest);
+  const basketCard = createBasketCard(basketEl, {
+    onOpen: (kind) => openBasketUi(kind),
+    onOdds: () => { audio.unlock(); showOdds(game.state, lang()); },
+  });
+  preloadBasketFx();
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
@@ -62,6 +73,7 @@ async function start() {
       if (v === 'paw') game.addPaw();
       else if (v === 'golden') scene.spawnGolden();
       else if (v === 'day') { game.advanceDay(); showDaily(); }
+      else if (v === 'basket') game.grantFreeBaskets(5);
       else game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
       refreshUi();
     } : undefined,
@@ -100,8 +112,27 @@ async function start() {
     }
   }
   game.on('purchase', (id) => scene.puff(id));
+
+  // Kedi Sepeti açılışı. `opening` açık katman varken ikinci açılışı engeller (hızlı çift dokunuş);
+  // katman açıkken olan sahne kutlaması ve başarım bildirimleri katman kapanınca gösterilir.
+  let opening = false;
+  const afterOpening = [];
+  const later = (fn) => (opening ? afterOpening.push(fn) : fn());
+  function openBasketUi(kind) {
+    if (opening) return;
+    audio.unlock();
+    opening = true; // olay dinleyicileri (basket, achievement) bunu görsün diye çekilişten ÖNCE
+    const roll = game.openBasket(kind);
+    if (!roll) { opening = false; return; }
+    refreshUi();
+    showOpening({
+      roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest,
+      play: (name) => audio.play(name),
+      onClose: () => { opening = false; afterOpening.splice(0).forEach((fn) => fn()); refreshUi(); },
+    });
+  }
   // yıldız arttıysa kedi büyür (yeni cins yavru olarak belirir, iade = 5★ zaten tam boy)
-  game.on('basket', (r) => { if (!r.isNew && !r.refund) scene.celebrateGrow(r.breed); });
+  game.on('basket', (r) => { if (!r.isNew && !r.refund) later(() => scene.celebrateGrow(r.breed)); });
 
   // kedileri sahiplendir: önce onay penceresi, sonra sahne sokağa döner
   async function confirmAdopt() {
@@ -120,7 +151,7 @@ async function start() {
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
   game.on('golden', () => showToast(t(lang(), 'golden.toast', { s: FRENZY_MS / 1000, m: FRENZY_MULT }), 'paw'));
-  game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); });
+  game.on('achievement', (id) => later(() => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); }));
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
   // dokunma
@@ -148,25 +179,29 @@ async function start() {
     floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
   });
 
-  // kilit açılışları
-  game.on('unlock', ({ venue, breeds }) => {
+  // mekân açılışı (cinsler artık yalnızca Kedi Sepeti'nden gelir; onların ekranı açılış katmanıdır)
+  game.on('unlock', ({ venue }) => {
+    if (!venue) return;
     audio.play('unlock');
-    if (venue) requestAnimationFrame(fit);
-    if (venue) {
-      showModal({
-        title: t(lang(), `venue.${venue}`),
-        body: t(lang(), 'moved', { venue: t(lang(), `venue.${venue}`) }),
-        button: 'OK',
-        image: el('img.modal-venue', { src: assets.venues[venue].src, alt: '' }),
-      });
-    }
-    for (const b of breeds) showToast(t(lang(), 'newBreed', { breed: t(lang(), `breed.${b}`) }), 'heart');
+    requestAnimationFrame(fit);
+    showModal({
+      title: t(lang(), `venue.${venue}`),
+      body: t(lang(), 'moved', { venue: t(lang(), `venue.${venue}`) }),
+      button: 'OK',
+      image: el('img.modal-venue', { src: assets.venues[venue].src, alt: '' }),
+    });
   });
 
   // yavrular
   game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'); });
   game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'));
-  if (import.meta.env.DEV) window.__kedi = { game, scene };
+  if (import.meta.env.DEV) {
+    window.__kedi = {
+      game, scene,
+      // yalnızca ekran görüntüsü için: verilen sonucu durumu değiştirmeden gösterir
+      showOpening: (roll) => showOpening({ roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest }),
+    };
+  }
 
   // oyun kapalıyken kazanç
   // günlük ödül penceresi: aynı anda tek pencere (çevrimdışı pencere bitince açılır)
@@ -222,6 +257,7 @@ async function start() {
     hud.update(game.state, l);
     shop.update(game.state, l);
     album.update(game.state, l);
+    basketCard.update(game.state, l);
     settings.update(game.state, l);
     tabs.forEach((b) => { b.textContent = t(l, `tab.${b.dataset.tab}`); });
   };

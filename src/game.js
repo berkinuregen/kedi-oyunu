@@ -231,7 +231,8 @@ export function shopRows(state, lang) {
 function itemEffect(item, owned, lang) {
   const each = item.pps * itemMultiplier(owned);
   const effect = t(lang, 'effect.each', { n: formatNumber(each) });
-  if (owned === 0) return { effect, detail: t(lang, 'effect.newCat') };
+  // eşya artık cins açmıyor (cinsler Kedi Sepeti'nden gelir): ilk alımdan önce eşyanın kısa tanıtımı
+  if (owned === 0) return { effect, detail: t(lang, `item.${item.id}.desc`) };
   const next = MILESTONES.find((m) => m > owned);
   const total = formatNumber(owned * each);
   const detail = next

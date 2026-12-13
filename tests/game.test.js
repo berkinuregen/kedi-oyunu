@@ -182,7 +182,7 @@ describe('dükkân satırları', () => {
     const rows = shopRows(makeState({ items }), 'tr');
     const bowl = rows.find((r) => r.id === 'bowl');
     expect(bowl.effect).toBe('Her biri +0.1 mırlama/sn');
-    expect(bowl.detail).toBe('İlki yeni bir kedi getirir!');
+    expect(bowl.detail).toBe('Dolu bir kap herkesi toplar.'); // artık cins vaadi yok
     const box = rows.find((r) => r.id === 'box');
     // 30 kutu: 25'te ×2 olmuş → her biri 2, toplam 60, sıradaki eşik 50
     expect(box.effect).toBe('Her biri +2 mırlama/sn');

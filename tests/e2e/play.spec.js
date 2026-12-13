@@ -303,3 +303,171 @@ test('altın kedi: çağır, panel kapat, dokun, rozet görünür ve /sn ×5', a
   expect(during / before).toBeLessThan(5.5);
   expect(page.errors).toEqual([]);
 });
+
+// ---------- Kedi Sepeti ----------
+const SHOTS = '.superpowers/sdd/2026-12-14-kedi-sepeti/task-4-screens';
+const openAlbum = (page) => page.locator('#tabs button[data-tab="album"]').tap();
+/** Oranları çekirdek modülden alır (Vite geliştirme sunucusu kaynak modülü doğrudan verir). */
+const realOdds = (page) => page.evaluate(async () => (await import('/src/core/basket.js')).basketOdds(window.__kedi.game.state));
+
+test('kedi sepeti: bedava aç → açılış katmanı, dokununca kapanır, albümde yeni kart renkli', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.state.basket.pity = 9; g.grantFreeBaskets(1); }); // garanti: yeni cins
+  await openAlbum(page);
+  const card = page.locator('.basket-card');
+  await expect(card.locator('.basket-free')).toHaveText(/\(1\)/);
+  await card.locator('.basket-free').tap();
+  const ov = page.locator('.basket-overlay');
+  await expect(ov).toBeVisible();
+  await ov.tap(); // animasyonu atla
+  await expect(ov).toHaveClass(/ready/);
+  await expect(ov.locator('.bo-status')).toHaveText(/YENİ|NEW/);
+  const breed = await page.evaluate(() => window.__kedi.game.state.breeds[1]);
+  await ov.tap();
+  await expect(ov).toHaveCount(0);
+  await expect(page.locator(`.album-card[data-breed="${breed}"]`)).not.toHaveClass(/album-locked/);
+  await expect(page.locator(`.album-card[data-breed="${breed}"] .album-stage`)).toHaveText(/Yavru|Baby/);
+  await expect(card.locator('.basket-free')).toBeHidden(); // bedava sepet kalmadı
+  expect(page.errors).toEqual([]);
+});
+
+test('oranlar penceresi basketOdds ile aynı yüzdeleri ve garantiyi gösterir', async ({ page }) => {
+  for (const url of ['/', '/?debug=1&purrs=1e9&venue=kafe']) {
+    await page.goto(url);
+    await sceneSettled(page);
+    if (url !== '/') await page.locator('.modal .primary').tap();
+    await expect(page.locator('.modal-overlay')).toHaveCount(0);
+    await page.evaluate(() => { window.__kedi.game.state.basket.pity = 6; });
+    const odds = await realOdds(page);
+    await openAlbum(page);
+    await page.locator('.basket-odds').tap();
+    for (const r of ['yaygin', 'nadir', 'epik', 'efsane']) {
+      const row = page.locator(`.odds-row[data-rarity="${r}"]`);
+      expect(Number(await row.getAttribute('data-odds'))).toBe(odds[r]);
+      const shown = Number((await row.locator('.odds-pct').textContent()).replace(/[%\s]/g, '').replace(',', '.'));
+      expect(shown).toBeCloseTo(odds[r] * 100, 1);
+    }
+    await expect(page.locator('.odds-pity')).toContainText(/4/); // 10 - 6 = 4 sepet
+    await page.locator('.modal .primary').tap();
+    await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  }
+  expect(page.errors).toEqual([]);
+});
+
+test('mırlama yetmezken ücretli sepet düğmesi devre dışı, yetince açılır', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await openAlbum(page);
+  const paid = page.locator('.basket-paid');
+  await expect(paid).toBeDisabled();
+  await page.evaluate(async () => { const m = await import('/src/core/basket.js'); const g = window.__kedi.game; g.addPurrs(m.basketPrice(g.state) + 1); });
+  await expect(paid).toBeEnabled();
+  await paid.tap();
+  await expect(page.locator('.basket-overlay')).toBeVisible();
+  expect(await page.evaluate(() => window.__kedi.game.state.basket.paid)).toBe(1);
+  expect(await page.evaluate(() => window.__kedi.game.state.purrs)).toBeGreaterThanOrEqual(0);
+  expect(page.errors).toEqual([]);
+});
+
+test('hızlı çift dokunuş yalnızca bir sepet açar', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => window.__kedi.game.grantFreeBaskets(3));
+  await openAlbum(page);
+  await expect(page.locator('.basket-free')).toBeVisible();
+  // katman araya girmeden iki kez aynı düğmeye bas
+  await page.evaluate(() => { const b = document.querySelector('.basket-free'); b.click(); b.click(); });
+  const box = await page.locator('.basket-free').boundingBox().catch(() => null);
+  if (box) { await page.touchscreen.tap(box.x + 10, box.y + 10); } // katmanın üstüne düşer: açılış değil, atlama
+  await expect(page.locator('.basket-overlay')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__kedi.game.state.stats.baskets)).toBe(1);
+  expect(await page.evaluate(() => window.__kedi.game.state.basket.free)).toBe(2);
+  expect(page.errors).toEqual([]);
+});
+
+test('eski kayıt 3 bedava sepeti yalnızca bir kez alır', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('eski-yuklendi')) return;
+    sessionStorage.setItem('eski-yuklendi', '1');
+    localStorage.setItem('kedi-oyunu-save', JSON.stringify({ version: 2, purrs: 10, totalEarned: 10, breeds: ['sarman', 'siyah', 'tekir'], lastSeen: Date.now() }));
+  });
+  await page.goto('/');
+  await sceneSettled(page);
+  await openAlbum(page);
+  await expect(page.locator('.basket-free')).toHaveText(/\(3\)/);
+  expect(await page.evaluate(() => window.__kedi.game.state.legacyAdult)).toEqual(['sarman', 'siyah', 'tekir']);
+  await expect(page.locator('.album-card[data-breed="siyah"] .album-stage')).toHaveText(/Yetişkin|Adult/);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await page.reload();
+  await sceneSettled(page);
+  expect(await page.evaluate(() => window.__kedi.game.state.basket.free)).toBe(3);
+  await openAlbum(page);
+  await expect(page.locator('.basket-free')).toHaveText(/\(3\)/);
+  expect(page.errors).toEqual([]);
+});
+
+test('sepet ekran görüntüleri: kart, oranlar, her nadirlikte açılış, albüm', async ({ page }, info) => {
+  test.setTimeout(60_000);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png` });
+  await page.goto('/?debug=1&purrs=1e15&venue=otel');
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  await page.evaluate(() => {
+    const s = window.__kedi.game.state;
+    s.purrs = 0; // ücretli düğme devre dışı görünsün
+    s.breeds = ['sarman', 'siyah', 'tekir', 'siyam', 'sfenks', 'lila'];
+    s.stars = { sarman: 5, siyah: 3, tekir: 1, siyam: 0, sfenks: 2, lila: 4 };
+    s.basket.pity = 7;
+    window.__kedi.game.grantFreeBaskets(2);
+  });
+  await openAlbum(page);
+  await page.waitForTimeout(400);
+  await shot('album-sepet');
+  await page.locator('.album-grid').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await shot('album-izgara');
+  await page.locator('.basket-card').scrollIntoViewIfNeeded();
+  await page.locator('.basket-odds').tap();
+  await page.waitForTimeout(400);
+  await shot('oranlar');
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  // her nadirlik: o cins dışındaki her şeye sahip ol + garanti → hedef cins kesin çıkar
+  for (const [rarity, breed] of [['yaygin', 'krem'], ['nadir', 'rusmavisi'], ['epik', 'gece'], ['efsane', 'kraliyet']]) {
+    await page.evaluate((b) => {
+      const g = window.__kedi.game;
+      const all = ['sarman', 'siyah', 'tekir', 'kizil', 'siyam', 'krem', 'beyaz', 'sfenks', 'cikolata', 'rusmavisi', 'duman', 'lila', 'altin', 'gece', 'bulut', 'kraliyet', 'inci'];
+      g.state.breeds = all.filter((x) => x !== b);
+      g.state.basket.pity = 9;
+      g.grantFreeBaskets(1);
+    }, breed);
+    await page.locator('.basket-free').tap();
+    const ov = page.locator('.basket-overlay');
+    await page.waitForTimeout(1000); // ikinci sallanma
+    if (rarity === 'yaygin') await shot('acilis-sallanma');
+    await expect(ov).toHaveClass(/ready/, { timeout: 5000 });
+    await expect(ov.locator('.bo-rarity')).toHaveAttribute('data-rarity', rarity);
+    if (rarity === 'efsane') { await page.waitForTimeout(100); await shot('acilis-efsane-parlama'); }
+    await page.waitForTimeout(1100); // patlama bitsin, kedi görünsün
+    await shot(`acilis-${rarity}`);
+    await ov.tap();
+    await expect(ov).toHaveCount(0);
+  }
+  // büyüme ve iade sonuçları (yalnızca geliştirme kancası: gösterim, durum değişmez)
+  for (const [name, roll] of [['buyudu', { breed: 'siyah', rarity: 'yaygin', isNew: false, stars: 4, refund: 0 }],
+    ['iade', { breed: 'sarman', rarity: 'yaygin', isNew: false, stars: 5, refund: 12345 }]]) {
+    await page.evaluate((r) => window.__kedi.showOpening(r), roll);
+    const ov = page.locator('.basket-overlay');
+    await ov.tap();
+    await expect(ov).toHaveClass(/ready/);
+    await page.waitForTimeout(500);
+    await shot(`acilis-${name}`);
+    await ov.tap();
+    await expect(ov).toHaveCount(0);
+  }
+  await page.locator('.album-grid').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await shot('album-izgara-dolu');
+  expect(page.errors).toEqual([]);
+});

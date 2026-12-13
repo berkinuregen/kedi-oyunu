@@ -2,12 +2,14 @@ import { el, assetUrl, icon } from './dom.js';
 import { t } from '../core/i18n.js';
 import { colonyMultiplier } from '../core/economy.js';
 import { ACHIEVEMENTS } from '../core/achievements.js';
+import { VENUES } from '../data/items.js';
+import { stageKey, starRow } from './basket.js';
 
 export function createAlbum(root, breeds, manifest) {
   let key = '';
   return {
     update(state, lang) {
-      const k = `${lang}|${state.breeds.join(',')}|${state.grownCats}|${state.kittens.length}|${state.achievements.join(',')}`;
+      const k = `${lang}|${state.breeds.join(',')}|${JSON.stringify(state.stars)}|${state.legacyAdult.join(',')}|${state.venue}|${state.grownCats}|${state.kittens.length}|${state.achievements.join(',')}`;
       if (k === key) return;
       key = k;
       const frames = manifest.idle.frames;
@@ -19,12 +21,23 @@ export function createAlbum(root, breeds, manifest) {
         })),
         el('div.album-grid', {}, breeds.map((b) => {
           const open = state.breeds.includes(b.id);
-          return el(`div.album-card${open ? '' : '.album-locked'}`, {},
-            el('div.album-sprite', { style: {
-              backgroundImage: `url(${assetUrl(`cats/${b.id}/idle.png`)})`,
-              '--frames': frames,
-            } }),
-            el('div.album-name', {}, open ? t(lang, `breed.${b.id}`) : t(lang, 'album.locked')));
+          const sprite = el('div.album-sprite', { style: {
+            backgroundImage: `url(${assetUrl(`cats/${b.id}/idle.png`)})`,
+            '--frames': frames,
+          } });
+          // kart çerçevesi nadirlik renginde; sahip olunmayan cins siluet + havuz durumu
+          if (open) {
+            return el(`div.album-card.r-${b.rarity}`, { 'data-breed': b.id },
+              sprite,
+              el('div.album-name', {}, t(lang, `breed.${b.id}`)),
+              starRow(state.stars?.[b.id] || 0, '.album-stars'),
+              el('div.album-stage', {}, t(lang, stageKey(state, b.id))));
+          }
+          const inPool = VENUES.indexOf(b.pool) <= VENUES.indexOf(state.venue);
+          return el(`div.album-card.album-locked.r-${b.rarity}`, { 'data-breed': b.id },
+            sprite,
+            el(`div.album-name.rarity-text.r-${b.rarity}`, {}, t(lang, `rarity.${b.rarity}`)),
+            el(`div.album-pool${inPool ? '.in' : ''}`, {}, inPool ? t(lang, 'album.inPool') : t(lang, 'album.poolAt', { venue: t(lang, `venue.${b.pool}`) })));
         })),
         el('div.album-bonus', {}, t(lang, 'achievements.bonus', { p: albumBonusPct(state) })),
         el('div.ach-title', {}, t(lang, 'achievements.title', { k: state.achievements.length, n: ACHIEVEMENTS.length })),

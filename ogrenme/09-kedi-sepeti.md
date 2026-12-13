@@ -33,3 +33,22 @@
 **Ayaklar yerinde kalsın:** Ölçek kedinin ortasından değil ayak noktasından uygulanır: `y = ayakY - ayakSatırı × ölçek`. Böylece yavru ve yetişkin aynı zemin çizgisinde durur.
 
 **Ölçeğe bağlı her şey:** Çizim, dokunma kutusu (gövde merkezi `8 × ölçek` yukarıda) ve zıplama yayı (`jumpPoint`'e `lift` çarpanı) aynı ölçeği kullanır; yoksa küçük kedi tünekte dev gibi zıplar. Ölçeği tek yerde (`breedScale`) hesaplayıp sahnede `cat.s`'e koymak bunları tutarlı tutar.
+
+## Oranları göstermek ve açılış animasyonunun zamanlaması (Görev 4)
+
+**Oranlar neden ekranda:** Para (ya da oyun içi para) karşılığı rastgele ödül veren her şey "ganimet kutusu" sayılır. App Store kuralları (3.1.1) ve Google Play politikası, satın alınabilen rastgele ödüllerde oyuncuya **satın almadan önce** her ödülün çıkma olasılığını göstermeyi ister; bazı ülkeler (ör. Çin, Güney Kore) bunu yasayla zorunlu tutar. Bizim sepet şimdilik yalnızca mırlamayla açılıyor, ama kuralı baştan uygulamak hem dürüst hem de ileride gerçek para eklenirse hazır olmak demek. "Oranlar" penceresi yüzdeleri elle yazmaz: çekilişin kullandığı `basketOdds(state)` fonksiyonunu çağırır. Tarayıcı testi de aynı fonksiyonu çağırıp ekrandaki her yüzdeyi onunla karşılaştırır; biri değişip öteki unutulursa test kırmızıya döner. Garanti (10. sepette yeni kedi) de düz cümleyle yazılır ve kaç sepet kaldığı gösterilir: gizli bir "acıma" kuralı oyuncuya yalan söylemek olurdu.
+
+**Açılış katmanının zamanlaması:** Ödül anı üç parçadır: *beklenti → patlama → ödül*. Sonuç tıklandığı anda belli ve kaydedilmiştir (animasyon yalnızca gösterir; sayfa kapansa da kedi kaybolmaz). Zamanlar `TIMING` sabitinde (ms):
+
+| an | ne olur |
+|---|---|
+| 0–260 | sepet yukarıdan düşer, yere değince 1 piksel seker |
+| 360 / 840 / 1320 | 3 sallanma; her biri 4 kare × 80 ms, aralarında 160 ms durak; genlik 2, 2, 3 piksel (giderek sertleşir) |
+| 1320–1720 | son sallanmada kapak aralığından nadirlik renginde kıvılcım sızar (merak) |
+| 1720 | kapak açılır, nadirlik ışık patlaması ve jingle; epik/efsanede ekran sarsılır, efsanede beyaz parlama |
+| 1860 | kedi sepetten zıplar (yukarı, biraz aşağı, otur), hale nabız atar |
+| 1960 / 2200 | ad, nadirlik, "YENİ!" / "Büyüdü! ★N" / "+N mırlama" gelir; sonra dokununca kapanır |
+
+**Piksel sanatta hareket:** Sallanma döndürme ya da bulanıklık değil, tam piksel kaydırmadır: sahne 48×48 birimlik küçük bir canvas'a çizilir, CSS onu tam sayı katıyla (`k = floor(alan / 48)`) büyütür ve `image-rendering: pixelated` kenarları keskin tutar. Bu yüzden 2 birimlik kayma ekranda `2 × k` piksel olur ve her karede tam piksel sınırına oturur. Kedi ödülün kahramanı olduğu için 2 kat çizilir (yine tam sayı kat).
+
+**Atlama ve çift dokunuş:** Sabırsız oyuncu için ilk dokunuş animasyonu açılış anına atlatır, ama katman ancak 320 ms sonra kapanabilir; yoksa hızlı çift dokunuş sonucu görmeden kapatırdı. Aynı nedenle `opening` bayrağı katman açıkken ikinci bir sepetin açılmasını engeller ve çekilişten **önce** kurulur. Katman açıkken gelen sahne kutlaması ve başarım bildirimi sıraya alınır, katman kapanınca gösterilir: aksi halde katmanın arkasında kimse görmeden kaybolurlardı.

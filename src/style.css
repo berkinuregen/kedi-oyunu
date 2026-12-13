@@ -75,6 +75,9 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .ico-lock { --iw: 7; --ih: 8; background-image: url('/assets/ui/icon-lock.png'); }
 .ico-fish { --iw: 10; --ih: 6; background-image: url('/assets/ui/icon-fish.png'); }
 .ico-check { --iw: 7; --ih: 6; background-image: url('/assets/ui/icon-check.png'); }
+.ico-star { --iw: 9; --ih: 9; background-image: url('/assets/ui/icon-star.png'); }
+.ico-basket { --iw: 11; --ih: 8; background-image: url('/assets/ui/icon-basket.png'); }
+.ico.star-off { filter: grayscale(1) brightness(.5); opacity: .7; }
 
 /* ---------- yerleşim ---------- */
 /* Sahne bütün ekranı kaplar; sayaç üstte, dükkân paneli altta sahnenin üzerinde durur. */
@@ -176,18 +179,124 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .adopt-hint { font-size: 15px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.25; margin-top: 2px; }
 .adopt-btn { flex: none; padding: 0 6px; font-size: 19px; }
 
+/* ---------- Kedi Sepeti kartı ---------- */
+.basket-card { border: 6px solid transparent; border-image: url('/assets/ui/card-gold.png') 3 fill / 6px stretch; image-rendering: pixelated;
+  padding: 4px; margin: 8px 0 6px; }
+.basket-top { display: flex; align-items: center; gap: 10px; }
+.basket-pic { position: relative; flex: none; width: 72px; height: 72px; background: #3a2f55; box-shadow: inset 2px 2px 0 #241d38, inset -2px -2px 0 #6a5893;
+  display: flex; align-items: center; justify-content: center; }
+.basket-sprite { width: 64px; height: 64px; background: url('/assets/basket/basket.png') 0 0 / 320px 64px no-repeat; image-rendering: pixelated; }
+/* açılabilir sepet ara ara kıpırdar (sallanma kareleri + tam piksel kayma) */
+.basket-card.ready .basket-sprite { animation: basket-wiggle 2.8s steps(1) infinite; }
+@keyframes basket-wiggle {
+  0%, 76% { background-position-x: 0; transform: none; }
+  79% { background-position-x: -64px; transform: translate(-4px, -2px); }
+  82% { background-position-x: -128px; transform: translate(4px, 0); }
+  85% { background-position-x: -64px; transform: translate(-4px, -2px); }
+  88% { background-position-x: -128px; transform: translate(4px, 0); }
+  91% { background-position-x: -192px; transform: translate(-2px, 0); }
+  94% { background-position-x: 0; transform: none; } }
+.basket-badge { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 4px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 20px; font-weight: 700; text-shadow: 0 2px 0 var(--out);
+  box-shadow: 0 0 0 2px var(--out), 0 2px 0 2px var(--out); }
+.basket-badge[hidden] { display: none; }
+.basket-text { flex: 1 1 auto; min-width: 0; }
+.basket-title { font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1.05; text-shadow: 0 2px 0 var(--out); }
+.basket-pity { font-size: 17px; color: var(--ok); line-height: 1.15; overflow-wrap: anywhere; }
+.basket-hint { font-size: 15px; color: var(--muted); line-height: 1.2; overflow-wrap: anywhere; }
+.basket-hint .ico { vertical-align: -1px; }
+.basket-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.basket-btns button { flex: 1 1 auto; min-height: 46px; padding: 0 8px; font-size: 20px; font-weight: 700; line-height: 1.1; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--out);
+  border-style: solid; border-color: transparent; border-width: 6px 6px 8px;
+  border-image: url('/assets/ui/btn.png') 3 3 4 fill / 6px 6px 8px stretch; image-rendering: pixelated; }
+.basket-btns button:active:not(:disabled) { border-width: 8px 6px 6px; border-image: url('/assets/ui/btn-down.png') 4 3 3 fill / 8px 6px 6px stretch; }
+.basket-btns .basket-free { border-image-source: url('/assets/ui/btn-gold.png'); color: #4a2a00; }
+.basket-btns .basket-free:active { border-image-source: url('/assets/ui/btn-gold-down.png'); }
+.basket-btns .basket-odds { flex: 0 1 auto; border-image-source: url('/assets/ui/btn-purple.png'); color: var(--text); }
+.basket-btns .basket-odds:active { border-image-source: url('/assets/ui/btn-purple-down.png'); }
+.basket-btns .basket-paid:disabled { border-image-source: url('/assets/ui/btn-off.png'); color: #c3b8da; cursor: default; }
+.basket-paid:disabled .ico-heart { filter: grayscale(1) brightness(.85); }
+.basket-btns button[hidden] { display: none; }
+
+/* nadirlik etiketi: kendi renginde çerçeveli küçük rozet */
+.rarity-chip { display: inline-block; border: 6px solid transparent; border-image: url('/assets/ui/frame-yaygin.png') 3 fill / 6px stretch; image-rendering: pixelated;
+  padding: 0 4px; font-size: 19px; font-weight: 700; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 2px 0 var(--out); }
+
+/* ---------- oranlar penceresi ---------- */
+.odds-extra { text-align: left; margin-bottom: 12px; }
+.odds-row { border: 6px solid transparent; border-image: url('/assets/ui/frame-yaygin.png') 3 fill / 6px stretch; image-rendering: pixelated; padding: 0 4px 2px; margin-bottom: 4px; }
+.odds-row.empty { opacity: .6; }
+.odds-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.odds-head .rarity-chip { border: 0; padding: 0; font-size: 20px; }
+.odds-pct { font-size: 26px; font-weight: 700; text-shadow: 0 2px 0 var(--out); }
+.odds-names { font-size: 15px; color: var(--muted); line-height: 1.2; }
+.modal .odds-stars { font-size: 16px; line-height: 1.25; margin: 8px 0; }
+.odds-stars .ico { vertical-align: -1px; }
+.odds-pity { border: 6px solid transparent; border-image: url('/assets/ui/row-up.png') 3 fill / 6px stretch; image-rendering: pixelated; padding: 0 4px 2px; }
+.odds-pity-title { font-size: 20px; font-weight: 700; color: var(--gold); }
+.modal .odds-pity p { font-size: 16px; line-height: 1.25; margin-bottom: 4px; }
+.odds-pity-count { font-size: 19px; font-weight: 700; color: var(--ok); }
+
+/* ---------- açılış katmanı ---------- */
+.basket-overlay { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden;
+  background: rgba(16, 11, 28, .97); animation: fade .2s; cursor: pointer; --rc: #e8e4f4; }
+.basket-overlay.r-nadir { --rc: #6cc8ff; }
+.basket-overlay.r-epik { --rc: #c07cff; }
+.basket-overlay.r-efsane { --rc: #ffd666; }
+.basket-overlay.closing { opacity: 0; transition: opacity .15s; }
+.bo-rays { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .4s;
+  background: radial-gradient(circle at 50% 38%, var(--rc) 0, transparent 55%); }
+.basket-overlay.revealed .bo-rays { opacity: .28; }
+.bo-box { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 360px; width: 100%; }
+.bo-stage { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.basket-overlay.quake .bo-box { animation: quake .32s steps(1) 1; }
+@keyframes quake { 0% { transform: translate(-6px, 2px); } 16% { transform: translate(6px, -2px); } 33% { transform: translate(-4px, 0); }
+  50% { transform: translate(4px, 2px); } 66% { transform: translate(-2px, 0); } 83% { transform: translate(2px, 0); } 100% { transform: none; } }
+.bo-info { visibility: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 170px; margin-top: -8px; }
+.basket-overlay.info .bo-info { visibility: visible; animation: pop .24s steps(3); }
+.bo-name { font-size: 44px; font-weight: 700; line-height: 1; color: #fff; margin-top: 4px; text-shadow: var(--px-outline), 0 5px 0 var(--out); }
+.bo-status { display: flex; align-items: center; gap: 6px; font-size: 32px; font-weight: 700; line-height: 1.1; text-shadow: var(--px-outline); }
+.bo-status .ico { width: calc(var(--iw) * 3px); height: calc(var(--ih) * 3px); filter: drop-shadow(0 2px 0 var(--out)); }
+.bo-status.new { color: var(--accent); animation: frenzy-blink .5s steps(1) infinite; }
+.bo-status.grew { color: var(--gold); }
+.bo-status.refund { color: var(--ok); }
+.bo-note { font-size: 18px; color: var(--muted); }
+.bo-note .ico { vertical-align: -1px; }
+.bo-stars { margin-top: 2px; gap: 2px; }
+.bo-stars .ico { width: 27px; height: 27px; }
+.bo-hint { margin-top: 8px; font-size: 19px; color: var(--muted); visibility: hidden; }
+.basket-overlay.ready .bo-hint { visibility: visible; animation: frenzy-blink 1.2s steps(1) infinite; }
+.bo-flash { position: absolute; inset: 0; background: #fff6d0; opacity: 0; pointer-events: none; }
+.bo-flash.on { animation: bo-flash .7s steps(5) forwards; }
+@keyframes bo-flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+
 /* ---------- albüm ---------- */
 .album-count { text-align: center; color: var(--text); margin: 6px 0 4px; font-weight: 700; font-size: 20px; }
 .album-colony { text-align: center; color: var(--ok); font-size: 17px; margin: 0 0 8px; }
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .album-card { padding: 2px; text-align: center; overflow: hidden; }
 /* kare 100 px (50 px × 2) ama kedi ortada; kutu 84 px, kenardaki boşluk kırpılır ki dar ekranda kart taşmasın */
-.album-sprite { width: 84px; height: 100px; margin: -14px auto -20px; background-size: calc(var(--frames) * 100px) 100px; background-position-x: -8px;
+.album-sprite { width: 84px; height: 100px; margin: -28px auto -32px; background-size: calc(var(--frames) * 100px) 100px; background-position-x: -8px;
   animation: sprite 1.2s steps(var(--frames)) infinite; }
 @keyframes sprite { to { background-position-x: calc(var(--frames) * -100px - 8px); } }
 .album-locked .album-sprite { filter: brightness(0) opacity(.4); animation: none; }
-.album-name { font-size: 18px; font-weight: 700; padding-bottom: 2px; }
-.album-locked .album-name { color: var(--muted); }
+.album-name { font-size: 18px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+/* nadirlik çerçeveleri (tools/build_assets.py): gri, mavi, mor, altın */
+.album-card.r-yaygin, .odds-row.r-yaygin, .rarity-chip.r-yaygin { border-image-source: url('/assets/ui/frame-yaygin.png'); }
+.album-card.r-nadir, .odds-row.r-nadir, .rarity-chip.r-nadir { border-image-source: url('/assets/ui/frame-nadir.png'); }
+.album-card.r-epik, .odds-row.r-epik, .rarity-chip.r-epik { border-image-source: url('/assets/ui/frame-epik.png'); }
+.album-card.r-efsane, .odds-row.r-efsane, .rarity-chip.r-efsane { border-image-source: url('/assets/ui/frame-efsane.png'); }
+.rarity-text.r-yaygin, .rarity-chip.r-yaygin, .odds-row.r-yaygin .odds-pct { color: #e8e4f4; }
+.rarity-text.r-nadir, .rarity-chip.r-nadir, .odds-row.r-nadir .odds-pct { color: #8fd8ff; }
+.rarity-text.r-epik, .rarity-chip.r-epik, .odds-row.r-epik .odds-pct { color: #d6a4ff; }
+.rarity-text.r-efsane, .rarity-chip.r-efsane, .odds-row.r-efsane .odds-pct { color: var(--gold); }
+.album-locked .album-name { font-size: 17px; }
+.stars { display: flex; justify-content: center; gap: 0; }
+.album-stars { margin: 2px 0 0; }
+.album-stage { font-size: 15px; color: var(--muted); line-height: 1.1; padding-bottom: 2px; }
+.album-pool { font-size: 15px; color: var(--muted); line-height: 1.1; padding-bottom: 2px; overflow-wrap: anywhere; }
+.album-pool.in { color: var(--ok); }
 
 .album-bonus { text-align: center; color: var(--ok); font-size: 18px; font-weight: 700; margin: 12px 0 4px; }
 .ach-title { text-align: center; color: var(--gold); font-weight: 700; font-size: 19px; margin: 4px 0 6px; text-shadow: 0 2px 0 var(--out); }
