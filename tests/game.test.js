@@ -62,6 +62,25 @@ describe('oyun', () => {
   });
 });
 
+describe('son gözden geçirme düzeltmeleri', () => {
+  it('reset ayarları (ses, dil) korur', () => {
+    const g = gameWith({ purrs: 500, settings: { sound: false, lang: 'en' } });
+    g.reset(T0 + 1000);
+    expect(g.state.purrs).toBe(0);
+    expect(g.state.settings).toEqual({ sound: false, lang: 'en' });
+  });
+  it('resume sonrası ilk tick süreyi ikinci kez saymaz', () => {
+    const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
+    g.resume(T0 + 3600 * 1000);
+    const after = g.state.purrs;
+    g.tick(5); // arka plandan dönüşteki ilk kare: büyük dt
+    expect(g.state.purrs).toBe(after);
+    expect(g.state.lastSeen).toBe(T0 + 3600 * 1000);
+    g.tick(1);
+    expect(g.state.purrs).toBeCloseTo(after + 10);
+  });
+});
+
 describe('dükkân satırları', () => {
   it('sokakta minder kilitli ve bahçe adını gösterir', () => {
     const rows = shopRows(makeState({ purrs: 20 }), 'tr');

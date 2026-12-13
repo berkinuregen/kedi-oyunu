@@ -16,6 +16,8 @@ export function createGame({ storage, now }) {
   const listeners = {};
   const emit = (event, payload) => (listeners[event] || []).forEach((fn) => fn(payload));
 
+  let skipNextTick = false; // resume() araya giren süreyi zaten saydı
+
   const game = {
     state: loaded.state,
     on(event, fn) { (listeners[event] ||= []).push(fn); },
@@ -27,6 +29,7 @@ export function createGame({ storage, now }) {
     },
 
     tick(dtSec) {
+      if (skipNextTick) { skipNextTick = false; return; }
       const dt = Math.min(Math.max(dtSec, 0), MAX_STEP);
       earn(game.state, productionPerSec(game.state) * dt);
       game.state.lastSeen += dt * 1000;
@@ -57,6 +60,7 @@ export function createGame({ storage, now }) {
       const r = offlineEarnings(game.state, nowMs);
       earn(game.state, r.amount);
       game.state.lastSeen = nowMs;
+      skipNextTick = true;
       game.unlocks();
       if (r.seconds > 0) emit('offline', r);
       return r;
@@ -68,7 +72,7 @@ export function createGame({ storage, now }) {
     },
 
     reset(nowMs) {
-      game.state = createState(nowMs);
+      game.state = { ...createState(nowMs), settings: { ...game.state.settings } };
       game.save(nowMs);
     },
   };
