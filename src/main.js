@@ -1,6 +1,7 @@
 import BREEDS from './data/breeds.json';
 import { ITEMS, VENUES } from './data/items.js';
-import { createGame, adoptRow } from './game.js';
+import { createGame, adoptRow, FRENZY_MS } from './game.js';
+import { FRENZY_MULT } from './core/economy.js';
 import { storage } from './platform/storage.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
@@ -116,7 +117,7 @@ async function start() {
     const n = game.adopt(Date.now());
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
-  game.on('golden', () => showToast(t(lang(), 'golden.toast'), 'paw'));
+  game.on('golden', () => showToast(t(lang(), 'golden.toast', { s: FRENZY_MS / 1000, m: FRENZY_MULT }), 'paw'));
   game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); });
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
@@ -135,7 +136,7 @@ async function start() {
     if (scene.hitGolden(e.clientX - rect.left, e.clientY - rect.top)) {
       game.golden(game.state.lastSeen);
       audio.play('unlock');
-      floatText(e.clientX, e.clientY, '×5');
+      floatText(e.clientX, e.clientY, `×${FRENZY_MULT}`);
       return;
     }
     const cat = scene.hitTest(e.clientX - rect.left, e.clientY - rect.top);
@@ -181,7 +182,7 @@ async function start() {
     const extra = el('div.daily-extra', {}, boxes, r.paw ? el('p.daily-paw', {}, icon('paw'), ' ', t(l, 'daily.paw')) : null);
     await showModal({
       title: t(l, 'daily.title'),
-      body: t(l, 'daily.body', { n: r.day, amount: formatNumber(r.amount) }),
+      body: t(l, r.day === 1 ? 'daily.body1' : 'daily.body', { n: r.day, amount: formatNumber(r.amount) }),
       extra,
       button: t(l, 'daily.claim'),
     });

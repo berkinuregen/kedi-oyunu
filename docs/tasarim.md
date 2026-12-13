@@ -108,6 +108,19 @@ Taşınma kalıcıdır (sıfırlama yok). Eski mekânın eşyaları üretmeye de
 - **Ses:** dokunmada kısa miyav/mırlama, satın almada tık sesi (CC0 kaynaklardan); ayarlardan kapatılabilir.
 - **Ayarlar:** ses, dil, kaydı sıfırla (onaylı).
 
+## Uzun oyun özellikleri (2026-12-14)
+
+Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-uzun-oyun-design.md`; öğrenme notu: `ogrenme/08-uzun-oyun.md`.
+
+- **Prestij "Kedileri Sahiplendir":** altın pati = `floor(∛(ömür boyu kazanç / 1e9))`, her pati +%10 üretim ve dokunuş. Albüm, başarımlar, günlük seri, ayarlar kalır.
+- **İçerik:** 2 yeni mekân (Çatı Katı 1e13, Kedi Oteli 1e15; Kafe eşiği 2e8), 7 eşya, 4 cins, eşya başına 4 kademe ×2 geliştirme.
+- **24 başarım:** her biri +%2 üretim. **Albüm bonusu:** cins başına +%1.
+- **Günlük ödül:** 7 günlük seri, 7. gün altın pati; gün atlanırsa seri 1'e döner, aynı gün/geri alınmış saat ödül vermez.
+- **Altın kedi + Kedi Coşkusu:** dokununca 30 sn üretim ×5; çevrimdışı kazanca sayılmaz.
+- **Kayıt v2:** v1 kayıtlar kayıpsız taşınır.
+- **Denge (simülasyon):** ilk sahiplendirme ~17.4 saat, Çatı ~97.6 saat, Otel ~199.6 saat.
+- **Piksel arayüz:** Jersey 15 yazı tipi, çerçeveli paneller, piksel ikonlar.
+
 ## Teknik
 
 - Vite + düz JavaScript (ES modülleri) + HTML canvas (sahne) + HTML/CSS (arayüz).

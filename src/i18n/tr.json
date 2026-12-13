@@ -79,7 +79,7 @@
   "effect.totalMilestone": "Şu an: +{n}/sn · {m} adette ×2",
   "effect.newCat": "İlki yeni bir kedi getirir!",
   "tapUpgrade.effect": "Sevme: +{a} → +{b}",
-  "golden.toast": "Altın kedi! Kedi Coşkusu: 30 sn ×5",
+  "golden.toast": "Altın kedi! Kedi Coşkusu: {s} sn ×{m}",
   "frenzy.badge": "×{m} · {s} sn",
   "passerby": "Komşu kedilere mama attı!",
   "kitten.born": "Yeni bir {breed} yavrusu doğdu!",
@@ -154,6 +154,7 @@
   "daily.title": "Günlük ödül",
   "daily.day": "{n}. gün",
   "daily.body": "{n} gün üst üste geldin! Bugünün ödülü: {amount} mırlama.",
+  "daily.body1": "Serinin ilk günü! Bugünün ödülü: {amount} mırlama.",
   "daily.paw": "+1 altın pati",
   "daily.claim": "Al",
   "daily.got": "Günlük ödül: +{n} mırlama"

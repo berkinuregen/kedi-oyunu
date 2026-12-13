@@ -79,7 +79,7 @@
   "effect.totalMilestone": "Now: +{n}/sec · ×2 at {m}",
   "effect.newCat": "The first one brings a new cat!",
   "tapUpgrade.effect": "Pet: +{a} → +{b}",
-  "golden.toast": "Golden cat! Cat Frenzy: 30 s ×5",
+  "golden.toast": "Golden cat! Cat Frenzy: {s} s ×{m}",
   "frenzy.badge": "×{m} · {s} s",
   "passerby": "A neighbour fed the cats!",
   "kitten.born": "A {breed} kitten was born!",
@@ -154,6 +154,7 @@
   "daily.title": "Daily reward",
   "daily.day": "Day {n}",
   "daily.body": "{n} days in a row! Today's reward: {amount} purrs.",
+  "daily.body1": "Day one of your streak! Today's reward: {amount} purrs.",
   "daily.paw": "+1 golden paw",
   "daily.claim": "Claim",
   "daily.got": "Daily reward: +{n} purrs"
