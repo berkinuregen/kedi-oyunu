@@ -76,9 +76,71 @@
     "x": 22,
     "y": 180
    },
+   "espresso": {
+    "x": 62,
+    "y": 188
+   },
    "cattree": {
     "x": 98,
     "y": 196
+   }
+  }
+ },
+ "cati": {
+  "entry": {
+   "y": 146
+  },
+  "zone": {
+   "minX": 10,
+   "maxX": 100,
+   "minY": 176,
+   "maxY": 196
+  },
+  "focusY": 180.0,
+  "lane": {
+   "y": 266
+  },
+  "itemSlots": {
+   "hammock": {
+    "x": 24,
+    "y": 184
+   },
+   "tunnel": {
+    "x": 62,
+    "y": 194
+   },
+   "telescope": {
+    "x": 96,
+    "y": 190
+   }
+  }
+ },
+ "otel": {
+  "entry": {
+   "y": 156
+  },
+  "zone": {
+   "minX": 10,
+   "maxX": 100,
+   "minY": 176,
+   "maxY": 196
+  },
+  "focusY": 180.0,
+  "lane": {
+   "y": 266
+  },
+  "itemSlots": {
+   "suite": {
+    "x": 24,
+    "y": 184
+   },
+   "spa": {
+    "x": 62,
+    "y": 194
+   },
+   "fountain": {
+    "x": 96,
+    "y": 190
    }
   }
  }

@@ -26,7 +26,7 @@ function isUnlocked(unlock, state) {
   switch (unlock.type) {
     case 'start': return true;
     case 'item': return (state.items[unlock.value] || 0) > 0;
-    case 'venue': return VENUES.indexOf(state.venue) >= VENUES.indexOf(unlock.value);
+    case 'venue': return VENUES.includes(unlock.value) && VENUES.indexOf(state.venue) >= VENUES.indexOf(unlock.value); // henüz oyuna eklenmemiş mekân açmaz
     case 'earned': return state.totalEarned >= unlock.value;
     default: return false;
   }

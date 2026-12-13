@@ -190,9 +190,109 @@ def item_counter():
     return im
 
 
+def item_espresso():
+    im = Image.new("RGBA", (24, 28)); d = ImageDraw.Draw(im)
+    R(d, 1, 0, 22, 3, (70, 70, 82)); R(d, 1, 0, 22, 1, (120, 122, 135))  # üst
+    R(d, 0, 3, 24, 21, (176, 182, 194)); R(d, 0, 3, 3, 21, (214, 220, 230)); R(d, 21, 3, 3, 21, (130, 136, 150))
+    R(d, 3, 5, 6, 4, (50, 52, 62)); R(d, 4, 6, 2, 2, (240, 190, 90))  # gösterge
+    R(d, 12, 5, 8, 2, (60, 62, 72)); R(d, 12, 8, 3, 3, (210, 70, 60)); R(d, 17, 8, 3, 3, (90, 190, 120))  # düğmeler
+    R(d, 6, 13, 12, 3, (70, 70, 82)); R(d, 11, 16, 2, 2, (50, 50, 60))  # grup başlığı
+    R(d, 7, 19, 10, 5, (250, 245, 235)); R(d, 17, 20, 2, 3, (250, 245, 235)); R(d, 8, 19, 8, 1, (110, 70, 45))  # fincan
+    R(d, 0, 24, 24, 4, (70, 70, 82)); R(d, 0, 24, 24, 1, (110, 112, 125)); R(d, 2, 26, 20, 1, (50, 50, 60))
+    for x, y in [(11, 17), (13, 16)]:
+        im.putpixel((x, y), (255, 255, 255, 150))
+    return im
+
+
+def item_hammock():
+    im = Image.new("RGBA", (42, 26)); d = ImageDraw.Draw(im)
+    for x in (0, 38):  # direkler
+        R(d, x, 2, 4, 24, (120, 82, 54)); R(d, x, 2, 1, 24, (160, 118, 82)); R(d, x + 3, 2, 1, 24, (88, 58, 38))
+        R(d, x - 1, 0, 6, 3, (88, 58, 38)); R(d, x, 24, 4, 2, (70, 46, 30))
+    for x in range(4, 38):  # sarkan kumaş
+        t = (x - 4) / 33; sag = int(4 + 9 * (1 - (2 * t - 1) ** 2))
+        R(d, x, 3 + sag, 1, 8, (214, 84, 96) if (x // 3) % 2 else (236, 120, 130))
+        im.putpixel((x, 3 + sag), (250, 170, 176, 255)); im.putpixel((x, 10 + sag), (160, 56, 72, 255)); im.putpixel((x, 9 + sag), (180, 64, 82, 255))
+    for x, y in [(4, 3), (4, 4), (37, 3), (37, 4)]:
+        im.putpixel((x, y), (230, 200, 140, 255))
+    return im
+
+
+def item_tunnel():
+    im = Image.new("RGBA", (38, 18)); d = ImageDraw.Draw(im)
+    d.ellipse([2, 3, 33, 17], fill=(70, 120, 150)); d.rectangle([14, 0, 28, 17], fill=(0, 0, 0, 0))
+    d.rectangle([8, 1, 28, 17], fill=(88, 150, 184))  # gövde
+    for x in range(9, 28, 5):  # halkalar
+        R(d, x, 1, 2, 16, (60, 108, 138)); R(d, x + 2, 1, 1, 16, (130, 190, 220))
+    R(d, 8, 1, 21, 2, (140, 200, 228)); R(d, 8, 15, 21, 2, (52, 94, 120))
+    d.ellipse([24, 0, 36, 17], fill=(52, 94, 120)); d.ellipse([27, 3, 35, 15], fill=(24, 30, 46)); d.ellipse([29, 5, 35, 12], fill=(10, 14, 26))
+    d.ellipse([0, 3, 10, 17], fill=(70, 120, 150)); d.ellipse([2, 5, 8, 15], fill=(88, 150, 184))
+    R(d, 4, 16, 28, 2, (40, 74, 96))
+    return im
+
+
+def item_telescope():
+    im = Image.new("RGBA", (30, 42)); d = ImageDraw.Draw(im)
+    d.line([(15, 22), (4, 41)], fill=(96, 66, 44)); d.line([(15, 22), (26, 41)], fill=(96, 66, 44)); d.line([(15, 22), (15, 41)], fill=(120, 84, 56))
+    d.line([(16, 22), (27, 41)], fill=(70, 48, 32))
+    R(d, 3, 40, 3, 2, (60, 40, 28)); R(d, 24, 40, 3, 2, (60, 40, 28))
+    R(d, 12, 21, 7, 4, (150, 150, 162))
+    d.polygon([(3, 16), (6, 12), (24, 3), (27, 7), (6, 19)], fill=(230, 190, 90))  # gövde
+    d.polygon([(6, 12), (24, 3), (25, 5), (7, 14)], fill=(255, 232, 150))
+    d.polygon([(6, 19), (27, 7), (26, 9), (7, 20)], fill=(168, 124, 50))
+    d.polygon([(22, 2), (29, 0), (29, 6), (25, 7)], fill=(70, 80, 120)); R(d, 26, 1, 2, 4, (160, 190, 255))  # mercek
+    R(d, 2, 15, 3, 5, (60, 70, 100))
+    return im
+
+
+def item_suite():
+    im = Image.new("RGBA", (38, 34)); d = ImageDraw.Draw(im)
+    for x in (1, 34):  # perde direkleri
+        R(d, x, 0, 3, 34, (220, 176, 70)); R(d, x, 0, 1, 34, (255, 224, 140)); R(d, x - 1, 0, 5, 3, (255, 224, 140))
+    R(d, 0, 0, 38, 4, (200, 60, 90)); R(d, 0, 4, 38, 2, (150, 38, 66))  # tepe
+    for x in range(0, 38, 4):
+        d.polygon([(x, 5), (x + 4, 5), (x + 2, 8)], fill=(255, 224, 140))
+    R(d, 3, 6, 6, 18, (214, 76, 108)); R(d, 29, 6, 6, 18, (214, 76, 108))  # perdeler
+    for x in (4, 6, 30, 32):
+        R(d, x, 6, 1, 18, (170, 46, 78))
+    R(d, 4, 22, 30, 8, (120, 40, 70)); R(d, 4, 22, 30, 2, (240, 200, 120))  # yatak gövdesi
+    d.rounded_rectangle([7, 16, 31, 24], 3, fill=(250, 226, 232)); R(d, 8, 17, 22, 2, (255, 246, 248))  # şilte
+    d.ellipse([9, 13, 19, 19], fill=(255, 250, 250)); d.ellipse([10, 14, 17, 17], fill=(240, 205, 215))  # yastık
+    R(d, 3, 30, 32, 4, (90, 28, 52)); R(d, 3, 30, 32, 1, (240, 200, 120))
+    R(d, 5, 33, 3, 1, (60, 20, 36)); R(d, 30, 33, 3, 1, (60, 20, 36))
+    return im
+
+
+def item_spa():
+    im = Image.new("RGBA", (34, 20)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 6, 33, 19], 5, fill=(236, 232, 226)); R(d, 2, 8, 30, 1, (255, 255, 255))
+    d.rounded_rectangle([3, 7, 30, 13], 3, fill=(120, 210, 224)); R(d, 5, 9, 12, 1, (190, 240, 246)); R(d, 20, 11, 8, 1, (84, 176, 196))
+    for cx, cy, r in [(8, 6, 3), (14, 4, 3), (20, 6, 3), (25, 4, 2), (11, 2, 2), (18, 2, 2)]:  # köpükler
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255)); im.putpixel((cx - 1, cy - 1), (214, 240, 255, 255))
+    R(d, 2, 16, 30, 3, (196, 190, 184)); R(d, 4, 19, 4, 1, (180, 150, 70)); R(d, 26, 19, 4, 1, (180, 150, 70))
+    R(d, 28, 3, 4, 3, (220, 176, 70)); R(d, 31, 1, 2, 3, (220, 176, 70))  # musluk
+    return im
+
+
+def item_fountain():
+    im = Image.new("RGBA", (28, 38)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 28, 27, 37], fill=(150, 150, 160)); d.ellipse([1, 29, 26, 35], fill=(100, 190, 220)); d.ellipse([3, 30, 24, 33], fill=(150, 220, 240))
+    d.arc([0, 28, 27, 37], 0, 180, fill=(110, 110, 124))
+    R(d, 12, 12, 4, 18, (176, 176, 188)); R(d, 12, 12, 1, 18, (214, 214, 226)); R(d, 15, 12, 1, 18, (126, 126, 140))
+    d.ellipse([5, 16, 22, 22], fill=(176, 176, 188)); d.ellipse([6, 17, 21, 21], fill=(110, 200, 226))
+    d.ellipse([9, 8, 18, 12], fill=(176, 176, 188)); d.ellipse([10, 9, 17, 11], fill=(110, 200, 226))
+    R(d, 13, 1, 2, 8, (190, 235, 250)); im.putpixel((13, 0), (255, 255, 255, 255)); im.putpixel((14, 0), (255, 255, 255, 255))
+    for x, y in [(11, 3), (17, 3), (9, 6), (19, 6)]:
+        im.putpixel((x, y), (190, 235, 250, 255))
+    R(d, 4, 22, 1, 6, (150, 220, 240)); R(d, 23, 22, 1, 6, (150, 220, 240))
+    return im
+
+
 ITEM_ART = {
     "bowl": item_bowl, "box": item_box, "yarn": item_yarn, "cushion": item_cushion,
     "scratcher": item_scratcher, "cathouse": item_cathouse, "cattree": item_cattree, "counter": item_counter,
+    "espresso": item_espresso, "hammock": item_hammock, "tunnel": item_tunnel, "telescope": item_telescope,
+    "suite": item_suite, "spa": item_spa, "fountain": item_fountain,
 }
 
 
@@ -298,6 +398,135 @@ def venue_kafe():
     d.ellipse([24, 100, 88, 122], fill=(200, 90, 90)); d.ellipse([30, 103, 82, 119], fill=(235, 180, 110))
     return im
 
+
+def venue_cati():
+    """Çatı Katı: gece gökyüzü, uzakta şehir ışıkları, baca, kiremit çatı zemini."""
+    im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
+    sky(d, [(14, 12, 40), (20, 16, 52), (28, 22, 66), (38, 28, 80), (54, 36, 94), (76, 46, 104), (104, 60, 112), (140, 80, 118)], 8)
+    random.seed(41)
+    for _ in range(22):
+        im.putpixel((random.randrange(W), random.randrange(0, 40)), (255, 244, 214, 255))
+    d.ellipse([70, 6, 94, 30], fill=(252, 244, 214)); d.ellipse([74, 9, 90, 25], fill=(255, 252, 232))  # dolunay
+    for cx, cy, r in [(79, 14, 3), (86, 20, 2), (80, 22, 2)]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(228, 218, 186))
+    glow = Image.new("RGBA", (W, H)); ImageDraw.Draw(glow).ellipse([58, 0, 106, 38], fill=(255, 240, 200, 22))
+    im.alpha_composite(glow)
+    R(d, 6, 22, 14, 1, (255, 255, 255)); R(d, 8, 21, 8, 1, (210, 200, 230))  # ince bulut
+    # uzak şehir (iki katman)
+    random.seed(43)
+    for x0, w, h, c in [(0, 14, 22, (58, 42, 92)), (12, 10, 30, (58, 42, 92)), (30, 16, 18, (58, 42, 92)), (60, 12, 26, (58, 42, 92)), (74, 18, 20, (58, 42, 92)), (96, 16, 28, (58, 42, 92))]:
+        R(d, x0, 70 - h, w, h, c)
+    for x0, w, h in [(4, 18, 14), (24, 14, 22), (40, 20, 12), (66, 12, 18), (84, 14, 14), (100, 12, 20)]:
+        R(d, x0, 74 - h, w, h, (40, 30, 70))
+        for wy in range(74 - h + 2, 72, 4):
+            for wx in range(x0 + 2, x0 + w - 2, 4):
+                if random.random() < 0.4:
+                    R(d, wx, wy, 2, 2, random.choice([(255, 214, 120), (255, 190, 100), (170, 220, 255)]))
+    R(d, 106, 36, 1, 20, (40, 30, 70)); im.putpixel((106, 35), (255, 70, 70, 255))  # anten ışığı
+    # baca (sol) ve su deposu (sağ)
+    R(d, 8, 40, 22, 40, (126, 62, 56)); R(d, 8, 40, 22, 3, (96, 44, 42)); R(d, 5, 36, 28, 5, (150, 150, 160)); R(d, 5, 36, 28, 1, (190, 190, 200))
+    for y in range(44, 80, 4):
+        R(d, 8, y, 22, 1, (98, 46, 44))
+        for x in range(8 + ((y // 4) % 2) * 4, 30, 8):
+            R(d, x, y, 1, 4, (98, 46, 44))
+    R(d, 26, 41, 4, 39, (96, 44, 42))
+    R(d, 14, 22, 2, 14, (150, 150, 160)); R(d, 22, 26, 2, 10, (150, 150, 160))  # baca külahı
+    for y in (22, 18, 14):
+        R(d, 14 + (22 - y) // 3, y - 5, 5, 3, (190, 190, 214, ))
+    # çatı kenarı duvarı (parapet)
+    for y in range(66, 92):
+        for x in range(W):
+            row = (y - 66) // 4; off = (row % 2) * 4
+            mortar = (y - 66) % 4 == 3 or (x + off) % 8 == 7
+            im.putpixel((x, y), (78, 62, 96, 255) if mortar else ((104, 84, 124, 255) if (x // 8 + row) % 3 else (96, 78, 118, 255)))
+    R(d, 0, 66, W, 3, (146, 128, 168)); R(d, 0, 66, W, 1, (180, 164, 200)); R(d, 0, 69, W, 1, (60, 48, 78))
+    # ışık kablosu (girlandlar)
+    pts = [(0, 52), (28, 62), (56, 52), (84, 62), (111, 52)]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        for x in range(x1, x2):
+            t = (x - x1) / (x2 - x1); y = int(y1 + 6 * (1 - (2 * t - 1) ** 2) * -1 + 10 * t * (1 - t) * 2.4)
+            im.putpixel((x, y), (30, 24, 40, 255))
+    for i, (bx, by) in enumerate([(14, 58), (28, 62), (42, 59), (70, 59), (84, 62), (98, 58)]):
+        c = [(255, 214, 120), (255, 150, 160), (150, 220, 255)][i % 3]
+        R(d, bx, by, 2, 3, c); im.putpixel((bx, by - 1), (30, 24, 40, 255))
+        g2 = Image.new("RGBA", (W, H)); ImageDraw.Draw(g2).ellipse([bx - 4, by - 3, bx + 5, by + 6], fill=c + (40,)); im.alpha_composite(g2)
+    # çatı zemini: kiremit
+    for y in range(92, H):
+        for x in range(W):
+            row = (y - 92) // 6; off = (row % 2) * 6
+            edge = (y - 92) % 6 == 5; side = (x + off) % 12 == 11
+            k = min(26, (y - 92) // 6 * 2)
+            if edge:
+                c = (62 - k // 2, 36 - k // 3, 56 - k // 2)
+            elif side:
+                c = (92 - k // 2, 52 - k // 3, 70 - k // 2)
+            else:
+                c = (132 - k, 76 - k // 2, 88 - k) if (x // 12 + row) % 3 else (122 - k, 70 - k // 2, 82 - k)
+            im.putpixel((x, y), c + (255,))
+    R(d, 0, 92, W, 1, (190, 140, 150))
+    # kiremit üstünde ay ışığı yansıması
+    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).polygon([(70, 93), (94, 93), (110, 150), (60, 150)], fill=(200, 210, 255, 22)); im.alpha_composite(sh)
+    d.ellipse([44, 122, 64, 127], fill=(70, 64, 100))  # su birikintisi
+    return im
+
+
+def venue_otel():
+    """Kedi Oteli: lobi, resepsiyon tezgâhı, halı, saksı bitkileri, avize."""
+    im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
+    for x in range(W):  # damask çizgili duvar kâğıdı
+        R(d, x, 0, 1, 76, (116, 38, 58) if (x // 8) % 2 else (128, 44, 66))
+    for y in range(4, 76, 8):
+        for x in range(4, W, 8):
+            im.putpixel((x, y), (168, 76, 96, 255)); im.putpixel((x, y + 1), (150, 62, 82, 255)); im.putpixel((x + 1, y), (150, 62, 82, 255))
+    R(d, 0, 0, W, 3, (214, 170, 80)); R(d, 0, 3, W, 1, (150, 110, 46))  # kornişin altı
+    # lambri (alt duvar panelleri)
+    R(d, 0, 66, W, 26, (80, 50, 40)); R(d, 0, 66, W, 2, (214, 170, 80)); R(d, 0, 68, W, 1, (140, 100, 50))
+    for x in range(3, W - 10, 18):
+        R(d, x, 72, 14, 16, (98, 62, 48)); R(d, x, 72, 14, 1, (130, 86, 62)); R(d, x, 87, 14, 1, (62, 38, 30)); R(d, x + 13, 72, 1, 16, (62, 38, 30))
+    # arka duvarda kemerli kapılar
+    for x in (6, 84):
+        R(d, x, 26, 20, 40, (70, 28, 40)); d.ellipse([x, 18, x + 19, 36], fill=(70, 28, 40))
+        R(d, x + 2, 30, 16, 36, (236, 214, 160)); d.ellipse([x + 2, 21, x + 17, 36], fill=(236, 214, 160))
+        R(d, x + 9, 20, 2, 46, (170, 130, 70)); R(d, x + 14, 44, 2, 2, (214, 170, 80))
+        R(d, x - 1, 66, 22, 1, (214, 170, 80))
+    # anahtar panosu
+    R(d, 46, 14, 20, 24, (70, 44, 34)); R(d, 47, 15, 18, 22, (46, 28, 24))
+    for r in range(3):
+        for c in range(4):
+            R(d, 49 + c * 4, 18 + r * 6, 1, 2, (214, 170, 80)); R(d, 48 + c * 4, 20 + r * 6, 3, 2, (240, 210, 120) if (r + c) % 2 else (200, 150, 70))
+    d.ellipse([53, 2, 59, 8], fill=(214, 170, 80)); R(d, 55, 8, 2, 6, (214, 170, 80))
+    # avize
+    R(d, 55, 0, 2, 4, (150, 110, 46)); R(d, 52, 4, 8, 3, (240, 200, 110)); R(d, 40, 8, 32, 2, (240, 200, 110))
+    d.arc([40, 6, 72, 22], 0, 180, fill=(214, 170, 80))
+    for x in (41, 49, 56, 63, 70):
+        R(d, x, 10, 1, 4, (214, 170, 80)); R(d, x - 1, 5, 3, 3, (255, 244, 190)); im.putpixel((x, 4), (255, 252, 230, 255))
+        R(d, x - 1, 14, 3, 3, (226, 240, 255)); im.putpixel((x, 17), (190, 220, 255, 255))
+    gl = Image.new("RGBA", (W, H)); ImageDraw.Draw(gl).ellipse([24, -6, 88, 38], fill=(255, 226, 150, 30)); im.alpha_composite(gl)
+    # resepsiyon tezgâhı
+    R(d, 30, 56, 52, 36, (96, 56, 38)); R(d, 28, 52, 56, 5, (230, 200, 130)); R(d, 28, 52, 56, 1, (255, 232, 170)); R(d, 28, 57, 56, 1, (150, 110, 50))
+    for x in range(33, 80, 11):
+        R(d, x, 61, 8, 26, (116, 70, 48)); R(d, x, 61, 8, 1, (150, 96, 66)); R(d, x + 7, 61, 1, 26, (70, 40, 28))
+    R(d, 38, 48, 8, 4, (240, 210, 120)); d.ellipse([38, 46, 45, 50], fill=(240, 210, 120)); R(d, 41, 44, 2, 2, (200, 150, 70))  # zil
+    R(d, 62, 44, 14, 8, (60, 56, 70)); R(d, 63, 45, 12, 5, (140, 200, 230)); R(d, 66, 52, 6, 1, (60, 56, 70))  # defter/ekran
+    # saksı bitkileri
+    for x, h in [(0, 16), (100, 18)]:
+        R(d, x + 1, 80, 10, 12, (176, 100, 70)); R(d, x, 80, 12, 2, (206, 124, 86)); R(d, x + 1, 90, 10, 2, (130, 70, 50))
+        for lx, ly, lw in [(-2, 62, 6), (2, 58, 6), (6, 62, 6), (0, 68, 5), (7, 68, 5)]:
+            d.ellipse([x + lx, 80 - h + ly - 62, x + lx + lw + 3, 80 - h + ly - 56], fill=(62, 140, 78)); 
+        R(d, x + 5, 70, 2, 10, (50, 110, 60))
+    # mermer zemin + kırmızı halı
+    for y in range(92, H):
+        for x in range(W):
+            k = min(26, (y - 92) // 8 * 2)
+            tile = ((x // 14) + ((y - 92) // 9)) % 2
+            seam = (x % 14 == 13) or ((y - 92) % 9 == 8)
+            im.putpixel((x, y), (186 - k, 178 - k, 170 - k, 255) if seam else ((236 - k, 230 - k, 222 - k, 255) if tile else (222 - k, 214 - k, 206 - k, 255)))
+    R(d, 0, 92, W, 1, (150, 140, 130))
+    R(d, 10, 96, 92, 30, (150, 34, 54)); R(d, 10, 96, 92, 2, (214, 170, 80)); R(d, 10, 124, 92, 2, (214, 170, 80))
+    R(d, 14, 100, 84, 22, (176, 48, 70)); R(d, 14, 100, 84, 1, (214, 170, 80)); R(d, 14, 121, 84, 1, (214, 170, 80))
+    for x in range(20, 96, 12):
+        d.polygon([(x, 111), (x + 3, 106), (x + 6, 111), (x + 3, 116)], fill=(214, 170, 80))
+    return im
 
 
 # ---------------------------------------------------------------- yoldan geçenler
@@ -449,7 +678,52 @@ def fg_kafe(im, d):
             R(d, cx, ty - 6, 4, 14, (170, 100, 70)); R(d, cx, ty + 4, 4, 2, (140, 80, 55)); R(d, cx, ty + 6, 1, 10, (120, 70, 50)); R(d, cx + 3, ty + 6, 1, 10, (120, 70, 50))
 
 
-FOREGROUND = {"sokak": fg_sokak, "bahce": fg_bahce, "kafe": fg_kafe}
+def fg_cati(im, d):
+    # çatı kenarı: oluk + yürüme yolu (metal ızgara)
+    for y in range(168, H):
+        for x in range(W):
+            n = (x * 5 + y * 11) % 19
+            im.putpixel((x, y), (44, 38, 62, 255) if n else (50, 44, 70, 255))
+    R(d, 0, 160, W, 8, (98, 84, 120)); R(d, 0, 160, W, 2, (150, 136, 172)); R(d, 0, 166, W, 2, (52, 44, 70))  # oluk
+    for x in range(6, W, 22):
+        R(d, x, 162, 1, 4, (70, 60, 92))
+    R(d, 94, 142, 5, 20, (120, 110, 140)); R(d, 94, 142, 1, 20, (170, 160, 190)); R(d, 92, 140, 9, 3, (150, 140, 170))  # havalandırma borusu
+    for y in range(180, H, 6):  # ızgara
+        R(d, 0, y, W, 1, (62, 54, 84))
+    for x in range(0, W, 8):
+        R(d, x, 172, 1, H - 172, (58, 50, 78))
+    d.ellipse([10, 214, 40, 221], fill=(70, 70, 112)); d.ellipse([14, 215, 36, 219], fill=(100, 100, 150))  # su birikintisi
+    for cx, cy in [(78, 196), (50, 228)]:  # çiçek saksıları / çömlek
+        R(d, cx, cy, 8, 6, (176, 96, 70)); R(d, cx - 1, cy, 10, 2, (206, 120, 86)); d.ellipse([cx - 1, cy - 6, cx + 8, cy + 1], fill=(70, 130, 90))
+    R(d, 4, 150, 3, 18, (130, 120, 150)); R(d, 2, 150, 7, 2, (170, 160, 190))
+    R(d, 4, 146, 3, 4, (255, 230, 150)); gl = Image.new("RGBA", (W, H)); ImageDraw.Draw(gl).polygon([(5, 150), (-12, 190), (22, 190)], fill=(255, 230, 150, 22)); im.alpha_composite(gl)
+
+
+def fg_otel(im, d):
+    # kırmızı koridor halısı + bekleme koltukları
+    for y in range(168, H):
+        for x in range(W):
+            n = (x * 3 + y * 7) % 13
+            im.putpixel((x, y), (136, 30, 50, 255) if n else (144, 34, 56, 255))
+    R(d, 0, 166, W, 2, (214, 170, 80)); R(d, 0, 168, W, 1, (90, 22, 36))
+    for x in range(0, W, 10):
+        R(d, x, 230, 6, 2, (214, 170, 80))
+    for x in range(8, W, 16):
+        d.polygon([(x, 206), (x + 3, 202), (x + 6, 206), (x + 3, 210)], fill=(214, 170, 80))
+    # sol koltuk
+    R(d, 2, 176, 30, 16, (42, 60, 96)); R(d, 2, 176, 30, 2, (84, 108, 156)); R(d, 0, 186, 6, 18, (56, 80, 126)); R(d, 28, 186, 6, 18, (56, 80, 126))
+    R(d, 6, 192, 22, 12, (70, 98, 150)); R(d, 6, 192, 22, 2, (104, 134, 188)); R(d, 4, 204, 3, 4, (214, 170, 80)); R(d, 27, 204, 3, 4, (214, 170, 80))
+    for x in (12, 20):
+        im.putpixel((x, 183), (214, 170, 80, 255))
+    # sağ koltuk (kısa)
+    R(d, 82, 214, 30, 14, (42, 60, 96)); R(d, 82, 214, 30, 2, (84, 108, 156)); R(d, 80, 222, 6, 16, (56, 80, 126)); R(d, 108, 222, 6, 16, (56, 80, 126))
+    R(d, 86, 228, 22, 10, (70, 98, 150)); R(d, 86, 228, 22, 2, (104, 134, 188)); R(d, 84, 238, 3, 2, (214, 170, 80)); R(d, 107, 238, 3, 2, (214, 170, 80))
+    # küçük yan masa + vazo
+    R(d, 50, 186, 14, 2, (230, 200, 130)); R(d, 56, 188, 2, 12, (150, 110, 50)); R(d, 52, 199, 10, 1, (150, 110, 50))
+    R(d, 54, 178, 6, 8, (140, 200, 230)); R(d, 55, 179, 1, 6, (210, 240, 255)); d.ellipse([52, 170, 62, 180], fill=(240, 130, 160)); R(d, 56, 172, 2, 2, (255, 230, 150))
+
+
+FOREGROUND = {"sokak": fg_sokak, "bahce": fg_bahce, "kafe": fg_kafe, "cati": fg_cati, "otel": fg_otel}
 
 
 def extend_top(im, venue):
@@ -469,6 +743,29 @@ def extend_top(im, venue):
         for cx, cy in [(70, 20), (10, 52)]:
             for dx, dy, w in [(0, 2, 18), (4, 0, 10), (9, -1, 6)]:
                 R(d, cx + dx, cy + dy, w, 3, (255, 255, 255))
+    elif venue == "cati":
+        for y in range(TOP):
+            k = y / TOP
+            R(d, 0, y, W, 1, (int(6 + 8 * k), int(6 + 6 * k), int(26 + 14 * k)))
+        random.seed(47)
+        for _ in range(46):
+            c = random.choice([(255, 244, 214), (200, 210, 255), (255, 214, 200)])
+            out.putpixel((random.randrange(W), random.randrange(TOP)), c + (255,))
+        for sx, sy in [(20, 18), (96, 44), (50, 60)]:  # parlak yıldızlar
+            R(d, sx, sy, 1, 1, (255, 255, 255)); R(d, sx - 1, sy, 3, 1, (200, 210, 255)); R(d, sx, sy - 1, 1, 3, (200, 210, 255))
+        R(d, 32, 28, 3, 1, (255, 255, 255)); R(d, 33, 27, 1, 3, (255, 255, 255))
+    elif venue == "otel":
+        for x in range(W):
+            R(d, x, 0, 1, TOP, (116, 38, 58) if (x // 8) % 2 else (128, 44, 66))
+        for y in range(4, TOP, 8):
+            for x in range(4, W, 8):
+                out.putpixel((x, y), (168, 76, 96, 255)); out.putpixel((x, y + 1), (150, 62, 82, 255)); out.putpixel((x + 1, y), (150, 62, 82, 255))
+        R(d, 0, 0, W, 8, (80, 50, 40)); R(d, 0, 8, W, 2, (214, 170, 80)); R(d, 0, 10, W, 1, (150, 110, 46))  # tavan kornişi
+        R(d, 55, 0, 2, TOP, (150, 110, 46))  # avize zinciri
+        for x in (14, 98):  # duvar lambaları
+            R(d, x, 40, 3, 8, (214, 170, 80)); d.polygon([(x - 3, 40), (x + 1, 32), (x + 5, 40)], fill=(255, 238, 180))
+            g = Image.new("RGBA", (W, TOP)); ImageDraw.Draw(g).ellipse([x - 12, 24, x + 14, 56], fill=(255, 226, 150, 30)); out.alpha_composite(g)
+        R(d, 0, TOP - 4, W, 4, (96, 30, 48)); R(d, 0, TOP - 4, W, 1, (214, 170, 80))
     else:
         for x in range(W):
             R(d, x, 0, 1, TOP, (236, 206, 170) if (x // 6) % 2 else (228, 196, 160))
@@ -480,7 +777,7 @@ def extend_top(im, venue):
     return out
 
 
-VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe}
+VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe, "cati": venue_cati, "otel": venue_otel}
 
 # Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı).
 # entry: yeni kedilerin yürüyerek geldiği duvar/çit üstünün yüksekliği.
@@ -499,7 +796,17 @@ VENUE_LAYOUT = {
     "kafe": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"counter": {"x": 22, "y": 100}, "cattree": {"x": 98, "y": 116}},
+        "itemSlots": {"counter": {"x": 22, "y": 100}, "espresso": {"x": 62, "y": 108}, "cattree": {"x": 98, "y": 116}},
+    },
+    "cati": {
+        "entry": {"y": 66},
+        "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "itemSlots": {"hammock": {"x": 24, "y": 104}, "tunnel": {"x": 62, "y": 114}, "telescope": {"x": 96, "y": 110}},
+    },
+    "otel": {
+        "entry": {"y": 76},
+        "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "itemSlots": {"suite": {"x": 24, "y": 104}, "spa": {"x": 62, "y": 114}, "fountain": {"x": 96, "y": 110}},
     },
 }
 
