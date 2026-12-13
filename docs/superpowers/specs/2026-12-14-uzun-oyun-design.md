@@ -8,7 +8,7 @@ idle oyunlarda puanı ve yorumu belirleyen şey ilk günden sonra da yapacak bir
 
 ## Hedefler
 
-- İlk tur: Bahçe 10–25 dk, Kafe 2–5 saat, ilk yeniden başlama (≥1 altın pati) 6–20 saat üretimle.
+- İlk tur: Bahçe 10–25 dk, Kafe 2–5 saat, ilk sahiplendirme (≥1 altın pati) 6–20 saat üretimle.
 - Tüm mekânlar (Kedi Oteli) ~100–250 saatlik üretimle; günde ~9 saat (8 saat çevrimdışı sınırı + oyun) ile 2–4 hafta.
 - Her birkaç dakikada alınabilecek yeni bir hedef (geliştirme, başarım, eşya).
 
@@ -45,11 +45,11 @@ saniyelik üretim = Σ (adet × pps × kilometre_taşı × geliştirme)
 dokunuş = 2^tapLevel × (1 + 0.10 × altın_pati) + üretimin %5'i
 ```
 
-### A. Prestij: "Barınağa Bağış"
+### A. Prestij: "Kedileri Sahiplendir"
 
-- Altın pati toplamı: `floor(cbrt(ömür_boyu_kazanç / 1e9))`; bağışla alınan = toplam − önceden alınan.
-  Ömür boyu kazanç turlar arası sıfırlanmaz (tekrar bağışla sömürü olmaz).
-- Ayarlar'da değil, Eşyalar listesinin altında "Barınağa Bağış" kartı: alınacak pati sayısını ve
+- Altın pati toplamı: `floor(cbrt(ömür_boyu_kazanç / 1e9))`; sahiplendirmeyle alınan = toplam − önceden alınan.
+  Ömür boyu kazanç turlar arası sıfırlanmaz (tekrar sahiplendirmeyle sömürü olmaz).
+- Ayarlar'da değil, Eşyalar listesinin altında "Kedileri Sahiplendir" kartı (EN: "Rehome the Cats"): alınacak pati sayısını ve
   bonusu gösterir; 1 pati alınabilir olunca etkinleşir. Onay penceresi ne sıfırlanıp ne kaldığını yazar.
 - Sıfırlananlar: mırlama, bu turun kazancı, eşyalar, geliştirmeler, sevgi seviyesi, mekân (sokak), yavrular.
 - Kalanlar: altın pati, ömür boyu kazanç, albüm (cinsler), büyümüş kedi sayısı, başarımlar, günlük seri, ayarlar.
@@ -82,7 +82,7 @@ Mekân eşikleri (bu turun kazancı): Bahçe 5e4, **Kafe 2e8** (şu an 5e7), **�
 
 - ~24 başarım, her biri kalıcı +%2 üretim. Albüm sekmesinde cinslerin altında "Başarımlar" bölümü; kazanınca bildirim.
 - Örnek kümeler: sevme sayısı (100, 1K, 10K); ilk eşya her türden; 50 ve 100 adet; her mekân; ilk yavru,
-  5 ve 25 büyümüş kedi; ilk bağış, 10 ve 100 pati; poşetli yoldan geçene 10 dokunuş; 10 altın kedi; 7 günlük seri.
+  5 ve 25 büyümüş kedi; ilk sahiplendirme, 10 ve 100 pati; poşetli yoldan geçene 10 dokunuş; 10 altın kedi; 7 günlük seri.
 - Her açılmış cins +%1 üretim (albümde yazar).
 
 ### E. Günlük ödül
@@ -115,6 +115,6 @@ Mekân eşikleri (bu turun kazancı): Bahçe 5e4, **Kafe 2e8** (şu an 5e7), **�
 - Başarım listesinin tam metni (TR/EN) ve sırası.
 - Yeni mekân ve eşya çizimlerinin ayrıntısı (tools/build_assets.py, mevcut yöntem).
 
-## Ölçümler (simülasyon, saniyede 0.5 dokunuş, açgözlü alıcı, pati ≥ mevcudun yarısı olunca bağış)
+## Ölçümler (simülasyon, saniyede 0.5 dokunuş, açgözlü alıcı, pati ≥ mevcudun yarısı olunca sahiplendirme)
 
 İlk tur ~13 saat üretim (5 pati); Çatı Katı 7. turda (~2,8 gün üretim); Kedi Oteli 15. turda (~150 saat üretim).
