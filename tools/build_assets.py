@@ -4,7 +4,7 @@
 Girdi:  assets-src/pet-cats-pack/, src/data/breeds.json
 Çıktı:  public/assets/{cats,venues,items}/, src/data/venues.json
 """
-import colorsys, json, random
+import colorsys, json, random, shutil
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -848,6 +848,11 @@ UI_FRAMES = {
     "day-done": ((52, 92, 70), (88, 150, 104), (38, 68, 52), OUT),
     "day-today": ((110, 86, 40), (255, 214, 102), (86, 64, 26), (255, 214, 102)),
     "tab-on": ((74, 61, 107), (106, 88, 147), (74, 61, 107), OUT),
+    # nadirlik çerçeveleri (sepet açılış kartı): iç renk koyu, kenar nadirlik rengi
+    "frame-yaygin": ((58, 52, 72), (222, 222, 232), (140, 138, 156), (96, 94, 112)),
+    "frame-nadir": ((34, 48, 86), (140, 200, 255), (60, 110, 190), (30, 70, 150)),
+    "frame-epik": ((52, 36, 84), (210, 150, 255), (140, 80, 210), (96, 48, 160)),
+    "frame-efsane": ((84, 62, 30), (255, 232, 140), (232, 176, 56), (184, 134, 42)),
 }
 # ad: (yüz, ışık, yüz gölgesi, yan yüz)
 UI_BUTTONS = {
@@ -912,6 +917,9 @@ UI_ICON_COLORS = {
     "B": (110, 180, 230, 255), "b": (200, 235, 255, 255),
     "G": (124, 207, 138, 255),
     "w": (255, 255, 255, 255),
+    "Q": (255, 205, 60, 255), "q": (255, 245, 170, 255), "E": (200, 135, 30, 255),
+    "W": (196, 140, 80, 255), "L": (226, 178, 110, 255), "M": (140, 92, 50, 255),
+    "R": (235, 70, 90, 255), "r": (255, 125, 140, 255),
 }
 def outlined(rows):
     """Boş ('.') olup dolu bir pikselin dört komşusu olan her yere dış çizgi ('o') koyar."""
@@ -972,6 +980,27 @@ UI_ICONS = {
         ".oobbbo.oo",
         "...ooo....",
     ],
+    "star": [
+        "....o....",
+        "...oqo...",
+        "...oQo...",
+        "ooooQQooo",
+        "oqQQQQQEo",
+        ".ooQQQEoo",
+        "..oQQQEo.",
+        ".oQQoQQEo",
+        ".ooo.ooo.",
+    ],
+    "basket": outlined([
+        "....RR.RR..",
+        "...RrRRrRR.",
+        "...RRRRRRR.",
+        ".LLLLRRLLLL",
+        ".LWLWLWLWLL",
+        ".WLWLWLWLWL",
+        "..LWLWLWLW.",
+        "..MMMMMMMM.",
+    ]),
     "check": [
         ".....oo",
         "....oGo",
@@ -983,11 +1012,133 @@ UI_ICONS = {
 }
 
 
+# ---------------------------------------------------------------- Kedi Sepeti
+BK = 32  # sepet karesi 32x32; modalda 4-6 kat büyür
+BK_COL = {
+    "o": OUT, "W": (196, 140, 80), "L": (226, 178, 110), "M": (140, 92, 50), "D": (104, 66, 38),
+    "R": (235, 70, 90), "r": (255, 125, 140), "d": (170, 40, 62), "w": (255, 255, 255),
+}
+
+
+def basket_body(im, glow=False):
+    """Hasır gövde: y 18..30, hafif daralan yamuk; tuğla örgü deseni; önde kurdele."""
+    d = ImageDraw.Draw(im)
+    for y in range(18, 31):
+        t = (y - 18) / 12
+        x0, x1 = round(5 + t * 1.5), round(26 - t * 1.5)
+        R(d, x0 - 1, y, 1, 1, BK_COL["o"]); R(d, x1 + 1, y, 1, 1, BK_COL["o"])
+        for x in range(x0, x1 + 1):
+            seg = (x + (2 if y % 2 else 0)) % 4
+            c = BK_COL["L"] if seg in (0, 1) else BK_COL["W"]
+            if seg == 3: c = BK_COL["M"]
+            if y == 18: c = BK_COL["L"]
+            if y == 30: c = BK_COL["D"]
+            R(d, x, y, 1, 1, c)
+    R(d, 6, 31, 20, 1, BK_COL["o"])
+    # kenar halkası (ağız)
+    R(d, 3, 17, 26, 1, BK_COL["o"]); R(d, 3, 18, 26, 2, BK_COL["L"]); R(d, 3, 20, 26, 1, BK_COL["M"])
+    R(d, 2, 18, 1, 3, BK_COL["o"]); R(d, 29, 18, 1, 3, BK_COL["o"]); R(d, 3, 21, 26, 1, BK_COL["o"])
+    # önde dikey kurdele
+    R(d, 14, 21, 4, 10, BK_COL["R"]); R(d, 14, 21, 1, 10, BK_COL["r"]); R(d, 17, 21, 1, 10, BK_COL["d"])
+    R(d, 13, 21, 1, 10, BK_COL["o"]); R(d, 18, 21, 1, 10, BK_COL["o"])
+
+
+def basket_lid(im, ox=0, oy=0, bow=True):
+    """Kubbe kapak: hasır çizgiler + üstte fiyonk."""
+    d = ImageDraw.Draw(im)
+    rows = [(9, 8, 23), (10, 6, 25), (11, 5, 26), (12, 4, 27), (13, 4, 27), (14, 4, 27), (15, 4, 27), (16, 4, 27)]
+    for y, x0, x1 in rows:
+        R(d, x0 - 1 + ox, y + oy, 1, 1, BK_COL["o"]); R(d, x1 + 1 + ox, y + oy, 1, 1, BK_COL["o"])
+        for x in range(x0, x1 + 1):
+            c = BK_COL["L"] if (x + y // 2 * 2) % 4 < 2 else BK_COL["W"]
+            if y >= 15: c = BK_COL["W"] if (x % 4 < 2) else BK_COL["M"]
+            R(d, x + ox, y + oy, 1, 1, c)
+    R(d, 8 + ox, 8 + oy, 16, 1, BK_COL["o"])
+    if bow:
+        # fiyonk: iki kulak + düğüm
+        for (bx, side) in ((10, -1), (17, 1)):
+            R(d, bx + ox, 3 + oy, 5, 5, BK_COL["R"]); R(d, bx + ox, 3 + oy, 5, 1, BK_COL["r"])
+            R(d, bx + ox, 7 + oy, 5, 1, BK_COL["d"])
+            R(d, bx - 1 + ox, 4 + oy, 1, 3, BK_COL["o"]); R(d, bx + 5 + ox, 4 + oy, 1, 3, BK_COL["o"])
+            R(d, bx + ox, 2 + oy, 5, 1, BK_COL["o"]); R(d, bx + ox, 8 + oy, 5, 1, BK_COL["o"])
+        R(d, 14 + ox, 4 + oy, 4, 4, BK_COL["R"]); R(d, 14 + ox, 4 + oy, 4, 1, BK_COL["r"])
+        R(d, 13 + ox, 4 + oy, 1, 4, BK_COL["o"]); R(d, 18 + ox, 4 + oy, 1, 4, BK_COL["o"])
+
+
+def basket_frame(kind, tilt=0, lid_dy=0):
+    im = Image.new("RGBA", (BK, BK))
+    if kind == "open":
+        basket_body(im)
+        d = ImageDraw.Draw(im)
+        # ağız içi: sıcak ışık
+        R(d, 3, 17, 26, 1, (255, 232, 150)); R(d, 5, 16, 22, 1, (255, 214, 102)); R(d, 8, 15, 16, 1, (255, 245, 190))
+        for x in (6, 11, 16, 21, 25):  # yukarı çıkan ışık huzmeleri
+            R(d, x, 10 - (x % 3) * 2, 1, 5 + (x % 3) * 2, (255, 240, 170))
+        R(d, 16, 6, 1, 9, (255, 255, 255)); R(d, 10, 8, 1, 7, (255, 245, 190))
+        # içinden meraklı bir kedinin kulakları
+        for ex in (9, 19):
+            for k in range(5):
+                R(d, ex + k // 2 * 0 + (0 if k else 1), 12 + k, 5 - (0 if k else 2), 1, (232, 140, 60))
+            R(d, ex + 1, 14, 3, 2, (255, 170, 180)); R(d, ex, 11, 1, 1, BK_COL["o"]) if False else None
+            R(d, ex - 1, 13, 1, 4, BK_COL["o"]); R(d, ex + 5, 13, 1, 4, BK_COL["o"]); R(d, ex + 1, 11, 3, 1, BK_COL["o"])
+        R(d, 8, 17, 18, 1, (255, 232, 150))
+        # kapak arkada, yukarıda ve yana devrilmiş (fiyonksuz)
+        lid = Image.new("RGBA", (BK, BK)); basket_lid(lid, 4, -7, bow=False)
+        im2 = Image.new("RGBA", (BK, BK)); im2.alpha_composite(lid); im2.alpha_composite(im)
+        # kapağın alt kısmı ışığın önüne düşmesin: gövde üstte kalsın
+        im = im2
+    else:
+        basket_body(im)
+        basket_lid(im, 0, lid_dy)
+    if tilt:  # alt sabit, üst yana: satır kaydırma ile eğim
+        out = Image.new("RGBA", (BK, BK))
+        for y in range(BK):
+            row = im.crop((0, y, BK, y + 1))
+            out.paste(row, (round(tilt * (31 - y) / 20), y))
+        im = out
+    return im
+
+
+def build_basket():
+    out = PUB / "basket"; out.mkdir(parents=True, exist_ok=True)
+    frames = [basket_frame("closed"), basket_frame("closed", -2, 0), basket_frame("closed", 2, -1),
+              basket_frame("closed", -2, -1), basket_frame("open")]
+    sheet = Image.new("RGBA", (BK * len(frames), BK))
+    for i, f in enumerate(frames):
+        sheet.alpha_composite(f, (i * BK, 0))
+    sheet.save(out / "basket.png")
+
+
+# Nadirlik patlamaları: CC0 "Free Pixel Effects" sayfaları ölçeksiz kopyalanır; kare bilgisi JSON'dan okunur.
+FX_SRC = ROOT / "assets-src" / "free-pixel-effects"
+FX_MAP = {
+    "yaygin": "hit-sparks/hit-spark-white-32",
+    "nadir": "magic/magic-ice-48",
+    "epik": "magic/magic-arcane-48",
+    "efsane": "magic/magic-holy-48",
+    "gold-sparkle": "explosions/explosion-gold-48",
+}
+
+
+def build_fx():
+    out = PUB / "fx"; out.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+    for name, rel in FX_MAP.items():
+        meta = json.loads((FX_SRC / f"{rel}.json").read_text())
+        shutil.copyfile(FX_SRC / f"{rel}.png", out / f"{name}.png")
+        manifest[name] = {"file": f"{name}.png", "frameW": meta["frame_width"], "frameH": meta["frame_height"],
+                          "frames": meta["frame_count"], "fps": meta["fps"]}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+
+
 def build_ui():
     out = PUB / "ui"
     out.mkdir(parents=True, exist_ok=True)
     for name in UI_FRAMES:
-        ui_frame(name).save(out / f"{name}.png")
+        fr = ui_frame(name)
+        if name == "frame-efsane":  # sol üst köşede küçük parıltı pikselleri
+            fr.putpixel((2, 2), (255, 255, 255, 255)); fr.putpixel((3, 2), (255, 245, 190, 255)); fr.putpixel((2, 3), (255, 245, 190, 255))
+        fr.save(out / f"{name}.png")
     for name in UI_BUTTONS:
         ui_button(name, False).save(out / f"{name}.png")
         ui_button(name, True).save(out / f"{name}-down.png")
@@ -999,6 +1150,8 @@ def build_ui():
 def main():
     breeds = build_cats()
     ui = build_ui()
+    build_basket()
+    build_fx()
     build_people()
     (PUB / "items").mkdir(parents=True, exist_ok=True)
     for name, fn in ITEM_ART.items():

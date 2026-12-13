@@ -15,3 +15,13 @@
 **Eski kayıt:** Yeni alanı olmayan kayıt "eski" sayılır; açık cinsler tam boy kalır ve bir kerelik 3 bedava sepet verilir. Yeni alan (`basket`) kayda yazıldığı için bir sonraki yüklemede hediye tekrar verilmez. Şema sürümü artmadı: eksik alan varsayılanla dolar.
 
 **Denge:** İlk önerilen fiyat sabitleri (120 sn, ×1.35) ilk turda havuzun %70'ini toplatmadı; simülasyonla 20 sn ve ×1.15 seçildi. Sayıyı ölç, tek sabiti değiştir, testin yeşile döndüğünü gör.
+
+## CC0 efekt sayfaları ve JSON kare haritası (Görev 2)
+
+**Hazır efekt kullanmak:** Her şeyi kendimiz çizmek zorunda değiliz. CC0 lisanslı "Free Pixel Effects" paketi tek satırlık PNG sayfaları (kareler yan yana) ve her sayfanın yanında bir JSON verir: `frame_width`, `frame_height`, `frame_count`, `fps`. Sayfayı ölçeksiz kopyalıyoruz (yeniden boyutlandırma pikselleri bozar) ve bu sayıları `public/assets/fx/manifest.json`a yazıyoruz; oyun kodu kare boyutunu elle yazmak yerine manifestten okur.
+
+**Oynatma:** Zamana göre kare numarası `floor(t * fps)` olur; canvas'ta `drawImage(sayfa, kare * frameW, 0, frameW, frameH, x, y, frameW * k, frameH * k)` ile o dilim çizilir. `imageSmoothingEnabled = false` olmazsa pikseller bulanır. Efektler tek seferliktir: son kareden sonra çizmeyi bırakırız.
+
+**Lisans:** CC0 zorunlu kılmasa da kaynağı `assets/LISANSLAR.md`ye yazarız; neyi nereden aldığımız belli olsun.
+
+**Kodla sepet çizmek:** Sepeti gövde + kapak olarak ayrı çiziyoruz. Sallanma için her kareyi baştan çizmek yerine satırları kaydırıyoruz: alt sabit, üst yana kayar (eğim). Aynı çizimden birkaç kare böyle ucuza çıkar.

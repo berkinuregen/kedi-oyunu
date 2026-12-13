@@ -1,0 +1,37 @@
+{
+ "yaygin": {
+  "file": "yaygin.png",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "fps": 15
+ },
+ "nadir": {
+  "file": "nadir.png",
+  "frameW": 48,
+  "frameH": 48,
+  "frames": 12,
+  "fps": 12
+ },
+ "epik": {
+  "file": "epik.png",
+  "frameW": 48,
+  "frameH": 48,
+  "frames": 12,
+  "fps": 12
+ },
+ "efsane": {
+  "file": "efsane.png",
+  "frameW": 48,
+  "frameH": 48,
+  "frames": 12,
+  "fps": 12
+ },
+ "gold-sparkle": {
+  "file": "gold-sparkle.png",
+  "frameW": 48,
+  "frameH": 48,
+  "frames": 12,
+  "fps": 12
+ }
+}
