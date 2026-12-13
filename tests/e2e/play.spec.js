@@ -126,3 +126,11 @@ test('yavrular sahnede, poşetli yoldan geçene dokununca mırlama gelir', async
   await expect.poll(() => count(page)).toBeGreaterThanOrEqual(before + 25);
   await expect(page.locator('.toast')).toBeVisible();
 });
+
+test('test parası düğmesi mırlama ekler', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.locator('#tabs button').nth(2).tap();
+  await page.getByRole('button', { name: '+1M' }).tap();
+  await expect(page.locator('.hud-count')).toHaveText(/^1(\.0)?M$/);
+});

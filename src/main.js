@@ -53,6 +53,11 @@ async function start() {
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
+    // test parası: yalnızca geliştirme sürümünde (npm run dev); mağaza sürümüne girmez
+    onCheat: import.meta.env.DEV ? (v) => {
+      game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
+      refreshUi();
+    } : undefined,
     onReset: () => { game.reset(Date.now()); },
   });
 

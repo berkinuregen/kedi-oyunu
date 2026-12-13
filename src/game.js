@@ -31,6 +31,12 @@ export function createGame({ storage, now, rng = Math.random }) {
       return r;
     },
 
+    /** Test için mırlama ekler (yalnızca geliştirme sürümünde düğmesi görünür). */
+    addPurrs(amount) {
+      earn(game.state, amount);
+      game.unlocks();
+    },
+
     /** Poşetli yoldan geçene dokunuldu. */
     passerby() {
       const amount = passerbyBonus(game.state);

@@ -106,6 +106,18 @@ describe('yavrular oyunda', () => {
   });
 });
 
+describe('test parası', () => {
+  it('addPurrs mırlama ve toplam kazancı artırır, mekân açılışını tetikler', () => {
+    const g = gameWith({});
+    const unlocks = [];
+    g.on('unlock', (r) => unlocks.push(r));
+    g.addPurrs(60_000);
+    expect(g.state.purrs).toBe(60_000);
+    expect(g.state.totalEarned).toBe(60_000);
+    expect(unlocks.some((r) => r.venue === 'bahce')).toBe(true);
+  });
+});
+
 describe('dükkân satırları', () => {
   it('sokakta minder kilitli ve bahçe adını gösterir', () => {
     const rows = shopRows(makeState({ purrs: 20 }), 'tr');
