@@ -1,5 +1,6 @@
 /** Günlük ödül: yerel takvim gününe göre 7 günlük seri. */
 import { productionPerSec, earn } from './economy.js';
+import { grantFreeBaskets } from './basket.js';
 
 /** Seri gününe göre ödül: o anki üretimin kaç dakikası. */
 export const DAILY_MINUTES = [5, 10, 15, 20, 30, 45, 60];
@@ -45,6 +46,7 @@ export function claimDaily(state, nowMs) {
     state.paws += 1;
     state.bonusPaws = (state.bonusPaws || 0) + 1;
   }
+  if (r.day === 7) grantFreeBaskets(state, 1); // 7. gün bir bedava sepet de verir
   state.daily = { lastDay: dayKey(nowMs), streak: r.day };
   return r;
 }

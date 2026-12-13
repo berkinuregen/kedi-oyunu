@@ -2,6 +2,7 @@ import { ITEMS } from '../data/items.js';
 import { VENUES } from '../data/items.js';
 import BREEDS from '../data/breeds.json';
 
+const BREED_RARITY = Object.fromEntries(BREEDS.map((b) => [b.id, b.rarity]));
 const maxOwned = (s) => Math.max(0, ...Object.values(s.items));
 const upgradeCount = (s) => Object.values(s.upgrades || {}).reduce((a, b) => a + b, 0);
 const venueAtLeast = (s, v) => VENUES.indexOf(s.venue) >= VENUES.indexOf(v);
@@ -32,6 +33,8 @@ export const ACHIEVEMENTS = [
   { id: 'upgrade1', test: (s) => upgradeCount(s) >= 1 },
   { id: 'upgrades10', test: (s) => upgradeCount(s) >= 10 },
   { id: 'tapLevel10', test: (s) => s.tapLevel >= 10 },
+  { id: 'legend1', test: (s) => s.breeds.some((b) => BREED_RARITY[b] === 'efsane') },
+  { id: 'baskets10', test: (s) => (s.stats.baskets || 0) >= 10 },
 ];
 
 export const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));

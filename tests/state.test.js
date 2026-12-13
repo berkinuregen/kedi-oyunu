@@ -15,6 +15,11 @@ describe('oyun durumu ve kayıt', () => {
       daily: { lastDay: null, streak: 0 }, frenzyUntil: 0,
     });
   });
+  it('yeni oyun sepet alanlarıyla başlar', () => {
+    const s = createState(NOW);
+    expect(s).toMatchObject({ stars: {}, basket: { paid: 0, free: 0, pity: 0 }, legacyAdult: [], breeds: ['sarman'] });
+    expect(s.stats.baskets).toBe(0);
+  });
   it('kaydet → yükle aynı durumu verir', () => {
     const s = createState(NOW);
     s.purrs = 123.4; s.items.box = 7; s.venue = 'bahce'; s.breeds.push('siyah');
@@ -85,6 +90,52 @@ describe('oyun durumu ve kayıt', () => {
     s.lifetimeEarned = 9e30; s.paws = 4; s.upgrades = { bowl: 3 }; s.achievements = ['taps100'];
     s.stats.taps = 10; s.daily = { lastDay: '2026-12-14', streak: 3 }; s.frenzyUntil = NOW + 5;
     expect(deserialize(serialize(s), NOW).state).toEqual(s);
+  });
+  it('eski kayıt (basket alanı yok): açık cinsler legacyAdult olur, bir kerelik 3 bedava sepet verilir', () => {
+    const old = { ...createState(NOW), breeds: ['sarman', 'siyah', 'tekir'] };
+    delete old.basket; delete old.stars; delete old.legacyAdult; delete old.stats.baskets;
+    const r = deserialize(JSON.stringify(old), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(r.state.legacyAdult).toEqual(['sarman', 'siyah', 'tekir']);
+    expect(r.state.basket).toEqual({ paid: 0, free: 3, pity: 0 });
+    expect(r.state.stars).toEqual({});
+    expect(r.state.stats.baskets).toBe(0);
+  });
+  it('bedava sepet hediyesi yeniden yüklemede tekrar verilmez', () => {
+    const old = { ...createState(NOW), breeds: ['sarman', 'siyah'] };
+    delete old.basket; delete old.legacyAdult;
+    const first = deserialize(JSON.stringify(old), NOW).state;
+    const second = deserialize(serialize(first), NOW).state;
+    expect(second.basket.free).toBe(3);
+    expect(second.legacyAdult).toEqual(['sarman', 'siyah']);
+    first.basket.free = 0; // harcandı
+    expect(deserialize(serialize(first), NOW).state.basket.free).toBe(0);
+  });
+  it('v1 kayıt da eski sayılır (legacyAdult + 3 bedava)', () => {
+    const v1 = { version: 1, purrs: 1, totalEarned: 1, items: {}, tapLevel: 0, venue: 'sokak', breeds: ['sarman', 'siyah'], kittens: [], grownCats: 0, lastSeen: 1 };
+    const r = deserialize(JSON.stringify(v1), NOW).state;
+    expect(r.legacyAdult).toEqual(['sarman', 'siyah']);
+    expect(r.basket.free).toBe(3);
+  });
+  it('sepet alanları kaydet → yükle korunur', () => {
+    const s = createState(NOW);
+    s.breeds.push('siyam'); s.stars = { sarman: 2, siyam: 0 }; s.basket = { paid: 4, free: 2, pity: 7 };
+    s.legacyAdult = ['sarman']; s.stats.baskets = 11;
+    expect(deserialize(serialize(s), NOW).state).toEqual(s);
+  });
+  it.each([
+    ['yıldız 6', { stars: { sarman: 6 } }],
+    ['yıldız kesirli', { stars: { sarman: 1.5 } }],
+    ['yıldız nesne değil', { stars: [1] }],
+    ['basket sayı değil', { basket: { paid: 'x', free: 0, pity: 0 } }],
+    ['basket eksi', { basket: { paid: 0, free: -1, pity: 0 } }],
+    ['basket eksik alan', { basket: { paid: 0, free: 0 } }],
+    ['legacyAdult dizi değil', { legacyAdult: 'sarman' }],
+    ['legacyAdult sayı içerir', { legacyAdult: [1] }],
+    ['stats.baskets geçersiz', { stats: { ...createState(NOW).stats, baskets: -3 } }],
+  ])('bozuk sepet alanı reddedilir: %s', (_n, patch) => {
+    const r = deserialize(JSON.stringify({ ...createState(NOW), ...patch }), NOW);
+    expect(r.corrupt).toBe(true);
   });
   it('bilinmeyen eşya geliştirmesi sessizce atılır', () => {
     const s = { ...createState(NOW), upgrades: { bowl: 2, hayalet: 3 } };

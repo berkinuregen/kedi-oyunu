@@ -36,12 +36,59 @@ describe('oyun', () => {
     expect(g.state.purrs).toBeGreaterThanOrEqual(100);
     expect(g.state.purrs).toBeLessThan(103);
   });
-  it('alım kilit açılışını tetikler ve unlock olayı yayar', () => {
+  it('eşya alımı artık cins açmaz: unlock olayı yayılmaz', () => {
     const g = gameWith({ purrs: 15 });
     const events = [];
     g.on('unlock', (e) => events.push(e));
     expect(g.buy('bowl')).toBe(true);
-    expect(events).toEqual([{ venue: null, breeds: ['siyah'] }]);
+    expect(events).toEqual([]);
+    expect(g.state.breeds).toEqual(['sarman']);
+  });
+  it('yeni mekâna ilk ulaşınca +1 bedava sepet (atlanan mekânlar da sayılır)', () => {
+    const g = gameWith({});
+    g.addPurrs(5e4);
+    expect(g.state.venue).toBe('bahce');
+    expect(g.state.basket.free).toBe(1);
+    g.addPurrs(1);
+    expect(g.state.basket.free).toBe(1); // aynı mekân tekrar vermez
+    g.addPurrs(2e8);
+    expect(g.state.basket.free).toBe(2);
+  });
+  it('her 5. altın kedi dokunuşunda +1 bedava sepet', () => {
+    const g = gameWith({ stats: { ...createState(T0).stats, golden: 3 } });
+    g.golden(T0); // 4
+    expect(g.state.basket.free).toBe(0);
+    g.golden(T0); // 5
+    expect(g.state.basket.free).toBe(1);
+    for (let i = 0; i < 5; i++) g.golden(T0); // 10 → +1
+    expect(g.state.basket.free).toBe(2);
+  });
+  it('grantFreeBaskets bedava sepet ekler, openBasket açar ve basket olayı yayar', () => {
+    const g = gameWith({});
+    const ev = [];
+    g.on('basket', (r) => ev.push(r));
+    expect(g.openBasket('free')).toBeNull();
+    g.grantFreeBaskets(2);
+    const roll = g.openBasket('free');
+    expect(roll).toMatchObject({ isNew: expect.any(Boolean) });
+    expect(ev).toEqual([roll]);
+    expect(g.state.basket.free).toBe(1);
+    expect(g.state.stats.baskets).toBe(1);
+  });
+  it('openBasket paid: para yetmezse null, hızlı çift dokunuşta ikinci kez açılmaz', () => {
+    const g = gameWith({ purrs: 100 });
+    expect(g.openBasket('paid')).not.toBeNull();
+    expect(g.state.purrs).toBe(0);
+    expect(g.openBasket('paid')).toBeNull();
+    expect(g.state.purrs).toBe(0);
+  });
+  it('sepetten 10 açılış "10 sepet" başarımını verir', () => {
+    const g = gameWith({});
+    const won = [];
+    g.on('achievement', (id) => won.push(id));
+    g.grantFreeBaskets(10);
+    for (let i = 0; i < 10; i++) g.openBasket('free');
+    expect(won).toContain('baskets10');
   });
   it('dokunma mırlama kazandırır', () => {
     const g = gameWith({});

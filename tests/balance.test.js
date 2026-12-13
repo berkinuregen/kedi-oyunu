@@ -10,21 +10,62 @@ import { VENUE_THRESHOLDS } from '../src/core/progress.js';
 import { VENUES } from '../src/data/items.js';
 import { pawsAvailable, adopt } from '../src/core/prestige.js';
 import { checkAchievements } from '../src/core/achievements.js';
+import { openBasket, basketPrice, basketPool, grantFreeBaskets } from '../src/core/basket.js';
 import { makeState } from './helpers.js';
+
+const BASKET_SHARE = 0.1; // sim oyuncu gelirinin %10'unu sepete ayırır
+
+/** Tohumlu rastgele sayı üreteci (mulberry32) — sim her çalıştırmada aynı sonucu versin. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Sim oyuncunun sepet davranışı: gelirin payını biriktirir, fiyata ulaşınca açar; bedava sepetleri hemen açar. */
+function basketBot(rng) {
+  const bot = { budget: 0, firstPaidAt: null, opened: 0 };
+  bot.step = (s, income, t) => {
+    bot.budget += income * BASKET_SHARE;
+    while (s.basket.free > 0) { openBasket(s, 'free', rng); bot.opened += 1; }
+    const price = basketPrice(s);
+    // ilk sepet oyuncunun ilk hedefi: bütçe beklemeden, mırlama yetince alınır
+    const first = bot.firstPaidAt === null && s.purrs >= price;
+    if (first || (bot.budget >= price && s.purrs >= price)) {
+      bot.budget = first ? 0 : Math.max(0, bot.budget - price);
+      openBasket(s, 'paid', rng);
+      bot.opened += 1;
+      if (bot.firstPaidAt === null) bot.firstPaidAt = t;
+    } // fiyat artar: bir sonraki adımda yeniden bakılır
+  };
+  return bot;
+}
 
 const TAPS_PER_SEC = 2;
 const THRESHOLDS = [['bahce', 5e4], ['kafe', 2e8]];
 
 /** Saniyede 2 dokunan, her an en verimli hedefi (eşya, geliştirme, sevgi eli) bekleyip alan oyuncu. */
-function simulate(maxMinutes) {
+function simulate(maxMinutes, seed = 2024) {
   const s = makeState();
   const unlockedAt = {};
   const dt = 0.1;
+  const bot = basketBot(seeded(seed));
   for (let t = 0; t < maxMinutes * 60; t += dt) {
-    earn(s, (productionPerSec(s) + TAPS_PER_SEC * tapValue(s)) * dt);
+    const income = (productionPerSec(s) + TAPS_PER_SEC * tapValue(s)) * dt;
+    earn(s, income);
     for (const [venue, need] of THRESHOLDS) {
-      if (!unlockedAt[venue] && s.totalEarned >= need) { s.venue = venue; unlockedAt[venue] = t / 60; }
+      if (!unlockedAt[venue] && s.totalEarned >= need) {
+        s.venue = venue; unlockedAt[venue] = t / 60;
+        grantFreeBaskets(s, 1); // yeni mekâna ilk ulaşma bedava sepet verir
+      }
     }
+    bot.step(s, income, t);
+    if (bot.firstPaidAt === null) continue; // oyuncu ilk sepet için biriktirir
     // en iyi kazanç/fiyat oranlı hedef
     let best = null;
     for (const item of ITEMS) {
@@ -46,14 +87,29 @@ function simulate(maxMinutes) {
     while (best.buy()) { /* bekleyen hedef alınabildikçe al */ }
     if (unlockedAt.kafe) break;
   }
+  unlockedAt.firstBasketMin = bot.firstPaidAt === null ? null : bot.firstPaidAt / 60;
+  unlockedAt.breedsAtKafe = s.breeds.length;
+  unlockedAt.firstTourPool = basketPool({ ...s, venue: 'bahce' }).length; // sokak + bahçe havuzu
+  unlockedAt.ownedFirstTour = s.breeds.filter((b) => basketPool({ ...s, venue: 'bahce' }).includes(b)).length;
+  unlockedAt.baskets = bot.opened;
   return unlockedAt;
 }
 
 describe('oyun dengesi', () => {
   const result = simulate(400);
+  const seedsOwned = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => simulate(400, seed).ownedFirstTour);
+  if (process.env.SIM_LOG) console.log('tohumlara göre', seedsOwned.join(','), 'ilk sepet dk', result.firstBasketMin.toFixed(2), 'sepet', result.baskets, 'kafe dk', result.kafe.toFixed(0));
   it('bahçe 10–25 dakikada açılır', () => {
     expect(result.bahce).toBeGreaterThanOrEqual(10);
     expect(result.bahce).toBeLessThanOrEqual(25);
+  });
+  it('ilk ücretli sepet ilk 2 dakikada alınabilir', () => {
+    expect(result.firstBasketMin).not.toBeNull();
+    expect(result.firstBasketMin).toBeLessThanOrEqual(2);
+  });
+  it('ilk turda kafeye varmadan sokak + bahçe havuzunun çoğu (≥ 7/10) toplanır', () => {
+    expect(result.firstTourPool).toBe(10);
+    expect(result.ownedFirstTour).toBeGreaterThanOrEqual(7);
   });
   it('kafe 120–300 dakikada açılır', () => {
     expect(result.kafe).toBeGreaterThanOrEqual(120);
@@ -87,8 +143,11 @@ function simulateRuns(maxHours) {
   const s = makeState();
   const dt = Number(process.env.SIM_DT) || 2;
   const out = { firstAdoptionH: null, venueH: {}, adoptions: [] };
+  const bot = basketBot(seeded(7));
   for (let t = 0; t < maxHours * 3600; t += dt) {
-    earn(s, (productionPerSec(s) + 0.5 * tapValue(s)) * dt);
+    const income = (productionPerSec(s) + 0.5 * tapValue(s)) * dt;
+    earn(s, income);
+    bot.step(s, income, t);
     s.stats.taps += 0.5 * dt;
     // oyuncunun kazanacağı başarımlar (yavru, günlük seri, altın kedi hesaba katılmaz: temkinli yaklaşım)
     checkAchievements(s);
@@ -96,6 +155,7 @@ function simulateRuns(maxHours) {
       const need = VENUE_THRESHOLDS[v];
       if (need !== undefined && s.totalEarned >= need && VENUES.indexOf(v) > VENUES.indexOf(s.venue)) {
         s.venue = v;
+        grantFreeBaskets(s, 1);
         out.achievements = s.achievements.length;
         out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
         if (!(v in out.venueH)) out.venueH[v] = t / 3600;
@@ -107,7 +167,7 @@ function simulateRuns(maxHours) {
       if (out.firstAdoptionH === null) out.firstAdoptionH = t / 3600;
       out.adoptions.push({ h: Math.round(t / 360) / 10, got: n, paws: s.paws });
     }
-    greedyBuy(s, 0.5);
+    if (bot.firstPaidAt !== null) greedyBuy(s, 0.5); // ilk sepet için biriktirme
   }
   return out;
 }

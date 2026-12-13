@@ -37,6 +37,18 @@ test('kediye 20 dokunuş sayacı artırır', async ({ page }) => {
   await expect.poll(() => count(page)).toBeGreaterThanOrEqual(20);
 });
 
+test('eşya alımı cins açmaz; bedava sepet verilip açılınca kedi gelir', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(15); g.buy('bowl'); });
+  expect(await page.evaluate(() => window.__kedi.game.state.breeds)).toEqual(['sarman']);
+  const roll = await page.evaluate(() => { const g = window.__kedi.game; g.state.basket.pity = 9; g.grantFreeBaskets(1); return g.openBasket('free'); }); // garanti: yeni cins kesin
+  expect(roll.isNew).toBe(true);
+  expect(await page.evaluate(() => window.__kedi.game.state.breeds.length)).toBe(2);
+  expect(await page.evaluate(() => window.__kedi.game.state.basket.free)).toBe(0);
+  expect(page.errors).toEqual([]);
+});
+
 test('15 mırlamayla kap alınır ve yenilemeden sonra durur', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 16; i++) await tapFloor(page);
@@ -219,7 +231,7 @@ test('100 dokunuş başarım bildirimi verir, albümde başarım renkli görün�
   await expect(page.locator('.toast', { has: page.locator('.ico-trophy') })).toBeVisible();
   await page.locator('#tabs button[data-tab="album"]').tap();
   await expect(page.locator('.ach-card.ach-won[data-id="taps100"]')).toBeVisible();
-  await expect(page.locator('.ach-title')).toContainText('1/24');
+  await expect(page.locator('.ach-title')).toContainText('1/26');
   await expect(page.locator('.ach-card:not(.ach-won)').first()).toBeVisible();
   await page.locator('.ach-title').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-5-screens/${info.project.name}-basarim.png` });
@@ -279,6 +291,7 @@ test('altın kedi: çağır, panel kapat, dokun, rozet görünür ve /sn ×5', a
   expect(hit).toBe(true);
   await expect(page.locator('.hud-frenzy')).toBeVisible();
   // bildirim HUD'un (coşku rozeti dahil) altında çıkar, rozeti örtmez
+  await page.waitForTimeout(350); // bildirimin düşme animasyonu (.25 sn) bitsin
   const toast = await page.locator('.toast').first().boundingBox();
   const hud = await page.locator('#hud').boundingBox();
   expect(toast.y).toBeGreaterThanOrEqual(hud.y + hud.height);

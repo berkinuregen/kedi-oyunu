@@ -1,5 +1,6 @@
 import { ITEMS, VENUES } from '../data/items.js';
 import { ACHIEVEMENT_IDS } from './achievements.js';
+import { FREE_WELCOME, MAX_STARS } from './basket.js';
 
 export const SAVE_VERSION = 2;
 
@@ -21,7 +22,10 @@ export function createState(now) {
     settings: { sound: true, lang: null },
     upgrades: {},
     achievements: [],
-    stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0 },
+    stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0, baskets: 0 },
+    stars: {}, // cins → yıldız (0–5); yeni cinsler yavru başlar
+    basket: { paid: 0, free: 0, pity: 0 }, // turdaki ücretli açılış, biriken bedava sepet, garanti sayacı
+    legacyAdult: [], // sepet öncesi kayıttan gelen, tam boy kalan cinsler
     daily: { lastDay: null, streak: 0 },
     frenzyUntil: 0,
   };
@@ -91,6 +95,29 @@ export function deserialize(text, now) {
           state.stats[key] = raw.stats[key];
         }
       }
+    }
+    // sepet alanları şema sürümünü artırmadan eklendi: eksik → varsayılan, geçersiz → reddedilir
+    if ('stars' in raw) {
+      const st = raw.stars;
+      if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error('stars');
+      for (const [id, n] of Object.entries(st)) {
+        if (!Number.isInteger(n) || n < 0 || n > MAX_STARS) throw new Error('stars');
+        state.stars[id] = n;
+      }
+    }
+    if ('legacyAdult' in raw) {
+      if (!Array.isArray(raw.legacyAdult) || !raw.legacyAdult.every((b) => typeof b === 'string')) throw new Error('legacyAdult');
+      state.legacyAdult = [...new Set(raw.legacyAdult)];
+    }
+    if ('basket' in raw) {
+      const b = raw.basket;
+      if (!b || typeof b !== 'object' || !['paid', 'free', 'pity'].every((k) => okNumber(b[k]) && Number.isInteger(b[k]))) throw new Error('basket');
+      state.basket = { paid: b.paid, free: b.free, pity: b.pity };
+    } else {
+      // sepet öncesi kayıt: açık cinsler tam boy kalır, bir kerelik hoş geldin sepetleri verilir.
+      // `basket` alanı artık yazıldığı için bir sonraki yüklemede tekrar verilmez.
+      if (!('legacyAdult' in raw)) state.legacyAdult = [...state.breeds];
+      state.basket.free += FREE_WELCOME;
     }
     if ('daily' in raw) {
       const d = raw.daily;

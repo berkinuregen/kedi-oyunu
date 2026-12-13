@@ -34,6 +34,8 @@ export function adopt(state, now) {
   state.venue = 'sokak';
   state.kittens = [];
   state.stats.adoptions += 1;
+  // sepet: ücretli açılış sayacı sıfırlanır, havuz sokağa döner; cinsler, yıldızlar, pity ve bedava sepetler kalır
+  if (state.basket) state.basket.paid = 0;
   state.lastSeen = now;
   return n;
 }

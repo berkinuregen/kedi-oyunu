@@ -7,9 +7,9 @@ import { makeState } from './helpers.js';
 const won = (over) => checkAchievements(makeState(over));
 
 describe('başarımlar', () => {
-  it('24 başarım var, kimlikler benzersiz', () => {
-    expect(ACHIEVEMENTS).toHaveLength(24);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(24);
+  it('26 başarım var, kimlikler benzersiz', () => {
+    expect(ACHIEVEMENTS).toHaveLength(26);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(26);
   });
   it('her küme için bir başarım tetiklenir', () => {
     expect(won({ stats: { taps: 100, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0 } })).toContain('taps100');
@@ -22,6 +22,12 @@ describe('başarımlar', () => {
     expect(won({ daily: { lastDay: 'x', streak: 7 } })).toContain('streak7');
     expect(won({ upgrades: { box: 1 } })).toContain('upgrade1');
     expect(won({ tapLevel: 10 })).toContain('tapLevel10');
+  });
+  it('efsane cins ve 10 sepet başarımları', () => {
+    expect(won({ breeds: ['sarman', 'altin'] })).toContain('legend1');
+    expect(won({ breeds: ['sarman', 'siyam'] })).not.toContain('legend1');
+    expect(won({ stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0, baskets: 10 } })).toContain('baskets10');
+    expect(won({ stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0, baskets: 9 } })).not.toContain('baskets10');
   });
   it('hiçbir şey yokken kazanılan yok', () => {
     expect(won({})).toEqual([]);

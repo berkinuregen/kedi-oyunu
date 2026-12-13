@@ -79,6 +79,13 @@ describe('günlük ödül', () => {
     expect(claimDaily(s, T0 + 7 * DAY).day).toBe(1);
   });
 
+  it('7. gün +1 bedava sepet verir, diğer günler vermez', () => {
+    const s = makeState();
+    for (let d = 0; d < 6; d++) claimDaily(s, T0 + d * DAY);
+    expect(s.basket.free).toBe(0);
+    expect(claimDaily(s, T0 + 6 * DAY).day).toBe(7);
+    expect(s.basket.free).toBe(1);
+  });
   it('7. gün patisi bekleyen pati sayısını korur', () => {
     const s = makeState({ lifetimeEarned: 2.5e11, paws: 5, daily: { lastDay: dayKey(T0 + 5 * DAY), streak: 6 } });
     expect(pawsAvailable(s)).toBe(1);

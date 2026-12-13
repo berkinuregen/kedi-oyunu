@@ -11,6 +11,7 @@ import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
 import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
+import { openBasket, grantFreeBaskets, GOLDEN_PER_FREE } from './core/basket.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 /** Altın kedi coşkusunun süresi (ms). */
@@ -33,7 +34,11 @@ export function createGame({ storage, now, rng = Math.random }) {
     on(event, fn) { (listeners[event] ||= []).push(fn); },
 
     unlocks() {
+      const before = VENUES.indexOf(game.state.venue);
       const r = checkUnlocks(game.state);
+      // turda her yeni mekâna ilk ulaşma bir bedava sepet verir (atlanan mekânlar da sayılır)
+      const reached = VENUES.indexOf(game.state.venue) - before;
+      if (reached > 0) grantFreeBaskets(game.state, reached);
       if (r.venue || r.breeds.length) emit('unlock', r);
       for (const k of growKittens(game.state, game.state.lastSeen)) emit('grown', k);
       // başarımlar tek yerden denetlenir: sayaçlar artınca ilgili işlem unlocks() çağırır
@@ -45,6 +50,20 @@ export function createGame({ storage, now, rng = Math.random }) {
     addPurrs(amount) {
       earn(game.state, amount);
       game.unlocks();
+    },
+
+    /** Kedi Sepeti açar ('paid' mırlamayla, 'free' bedava). Yetmezse null; başarılıysa 'basket' olayı yayar. */
+    openBasket(kind) {
+      const roll = openBasket(game.state, kind, rng);
+      if (!roll) return null;
+      emit('basket', roll);
+      game.unlocks();
+      return roll;
+    },
+
+    /** Test için bedava sepet ekler (yalnızca geliştirme sürümünde düğmesi görünür). */
+    grantFreeBaskets(n) {
+      grantFreeBaskets(game.state, n);
     },
 
     /** Poşetli yoldan geçene dokunuldu. */
@@ -60,6 +79,7 @@ export function createGame({ storage, now, rng = Math.random }) {
     golden(nowMs) {
       game.state.frenzyUntil = nowMs + FRENZY_MS;
       game.state.stats.golden += 1;
+      if (game.state.stats.golden % GOLDEN_PER_FREE === 0) grantFreeBaskets(game.state, 1);
       emit('golden');
       game.unlocks();
     },

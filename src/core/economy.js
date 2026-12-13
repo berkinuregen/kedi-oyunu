@@ -30,6 +30,7 @@ export function globalMultiplier(state, { frenzy = true } = {}) {
     * (1 + 0.02 * (state.achievements?.length || 0))
     * colonyMultiplier(state)
     * (1 + 0.01 * (state.breeds?.length || 0))
+    * (1 + 0.005 * Object.values(state.stars || {}).reduce((a, b) => a + b, 0)) // sepet yıldızları
     * (frenzy && isFrenzy(state) ? FRENZY_MULT : 1);
 }
 

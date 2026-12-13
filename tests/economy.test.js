@@ -82,6 +82,10 @@ describe('ekonomi', () => {
     expect(productionPerSec(s)).toBeCloseTo(10 * 1.3 * 1.1 * 1.04 * 1.04);
     expect(globalMultiplier(s)).toBeCloseTo(1.3 * 1.1 * 1.04 * 1.04);
   });
+  it('yıldızlar üretimi toplam yıldız başına %0,5 artırır', () => {
+    const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: [], stars: { a: 3, b: 2 } });
+    expect(productionPerSec(s)).toBeCloseTo(10 * (1 + 0.005 * 5));
+  });
   it('coşku üretimi ×5 yapar, frenzy:false yok sayar', () => {
     const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: [], lastSeen: 1000, frenzyUntil: 5000 });
     expect(FRENZY_MULT).toBe(5);

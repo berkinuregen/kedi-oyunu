@@ -32,6 +32,14 @@ describe('sahiplendirme', () => {
     achievements: ['a', 'b'], daily: { lastDay: '2026-12-14', streak: 4 },
     settings: { sound: false, lang: 'en' }, stats: { taps: 9, passerby: 1, golden: 2, kittensBorn: 3, adoptions: 1 },
   });
+  it('sepet: paid 0 olur; yıldız, pity, bedava sepet, legacyAdult korunur', () => {
+    const s = rich();
+    s.stars = { sarman: 3, tekir: 1 }; s.basket = { paid: 6, free: 2, pity: 5 }; s.legacyAdult = ['sarman'];
+    adopt(s, 1000);
+    expect(s.basket).toEqual({ paid: 0, free: 2, pity: 5 });
+    expect(s.stars).toEqual({ sarman: 3, tekir: 1 });
+    expect(s.legacyAdult).toEqual(['sarman']);
+  });
   it('0 alınabilirken hiçbir şey yapmaz', () => {
     const s = makeState({ purrs: 5, totalEarned: 5, lifetimeEarned: 5e8 });
     const before = JSON.stringify(s);
