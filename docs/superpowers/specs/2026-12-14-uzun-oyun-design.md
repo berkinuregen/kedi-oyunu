@@ -106,7 +106,7 @@ Mekân eşikleri (bu turun kazancı): Bahçe 5e4, **Kafe 2e8** (şu an 5e7), **�
 ### Doğrulama
 
 - Denge testi (vitest) çok turlu simülasyonla: yukarıdaki hedef aralıkları ve Kedi Oteli 100–250 üretim saati.
-- e2e: bağış akışı, geliştirme alımı, başarım bildirimi, günlük ödül, altın kediye dokunma (debug kısayollarıyla).
+- e2e: sahiplendirme akışı, geliştirme alımı, başarım bildirimi, günlük ödül, altın kediye dokunma (debug kısayollarıyla).
 - Test düğmeleri (geliştirme sürümü) yeni özellikler için: +pati, altın kedi çağır, günü ilerlet.
 
 ## Yapıcıya kalanlar
