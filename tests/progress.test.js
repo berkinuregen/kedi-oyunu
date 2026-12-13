@@ -1,0 +1,37 @@
+import { describe, it, expect } from 'vitest';
+import BREEDS from '../src/data/breeds.json';
+import { ITEMS } from '../src/data/items.js';
+import { checkUnlocks } from '../src/core/progress.js';
+import { makeState } from './helpers.js';
+
+describe('ilerleme', () => {
+  it('her eşyanın ilk alımı tam bir kedi açar', () => {
+    for (const item of ITEMS) {
+      expect(BREEDS.filter((b) => b.unlock.type === 'item' && b.unlock.value === item.id)).toHaveLength(1);
+    }
+  });
+  it('49 999 → sokakta kalır', () => {
+    const s = makeState({ totalEarned: 49_999 });
+    expect(checkUnlocks(s)).toEqual({ venue: null, breeds: [] });
+    expect(s.venue).toBe('sokak');
+  });
+  it('50 000 → bahçeye taşınır ve rus mavisi açılır, ikinci çağrı tekrar etmez', () => {
+    const s = makeState({ totalEarned: 50_000 });
+    expect(checkUnlocks(s)).toEqual({ venue: 'bahce', breeds: ['rusmavisi'] });
+    expect(s.venue).toBe('bahce');
+    expect(s.breeds).toContain('rusmavisi');
+    expect(checkUnlocks(s)).toEqual({ venue: null, breeds: [] });
+  });
+  it('ilk kutu alımından sonra tekir açılır', () => {
+    const s = makeState();
+    s.items.box = 1;
+    expect(checkUnlocks(s).breeds).toEqual(['tekir']);
+  });
+  it('5e7 → kafe ve duman; ara mekân atlanmaz', () => {
+    const s = makeState({ totalEarned: 5e7 });
+    const r = checkUnlocks(s);
+    expect(r.venue).toBe('kafe');
+    expect(r.breeds).toEqual(expect.arrayContaining(['rusmavisi', 'duman', 'lila']));
+    expect(s.venue).toBe('kafe');
+  });
+});

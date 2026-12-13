@@ -1,0 +1,15 @@
+[
+  { "id": "sarman", "sheet": 1, "recolor": null, "unlock": { "type": "start" } },
+  { "id": "siyah", "sheet": 2, "recolor": null, "unlock": { "type": "item", "value": "bowl" } },
+  { "id": "tekir", "sheet": 6, "recolor": null, "unlock": { "type": "item", "value": "box" } },
+  { "id": "kizil", "sheet": 1, "recolor": { "hue": 0.055, "satMul": 1.6, "lmul": 1.15, "ladd": 0.04 }, "unlock": { "type": "item", "value": "yarn" } },
+  { "id": "siyam", "sheet": 3, "recolor": null, "unlock": { "type": "item", "value": "cushion" } },
+  { "id": "krem", "sheet": 1, "recolor": { "hue": 0.09, "satMul": 0.55, "lmul": 1.15, "ladd": 0.18 }, "unlock": { "type": "item", "value": "scratcher" } },
+  { "id": "beyaz", "sheet": 5, "recolor": null, "unlock": { "type": "item", "value": "cathouse" } },
+  { "id": "sfenks", "sheet": 4, "recolor": null, "unlock": { "type": "item", "value": "cattree" } },
+  { "id": "cikolata", "sheet": 3, "recolor": { "hue": 0.06, "satAbs": 0.28, "lmul": 0.75, "ladd": 0, "keep": [[38, 119, 146]] }, "unlock": { "type": "item", "value": "counter" } },
+  { "id": "rusmavisi", "sheet": 2, "recolor": { "hue": 0.6, "satAbs": 0.16, "lmul": 2.6, "ladd": 0.22, "eye": { "from": [181, 170, 48], "to": [90, 200, 110] } }, "unlock": { "type": "venue", "value": "bahce" } },
+  { "id": "duman", "sheet": 5, "recolor": { "hue": null, "satAbs": 0.04, "lmul": 0.6, "ladd": 0, "keep": [[19, 133, 192], [226, 214, 86]] }, "unlock": { "type": "venue", "value": "kafe" } },
+  { "id": "lila", "sheet": 6, "recolor": { "hue": 0.8, "satAbs": 0.14, "lmul": 1.05, "ladd": 0.05, "keep": [[232, 216, 42], [101, 57, 27]] }, "unlock": { "type": "earned", "value": 1000000 } },
+  { "id": "altin", "sheet": 1, "recolor": { "hue": 0.12, "satMul": 1.8, "lmul": 1.2, "ladd": 0.08 }, "unlock": { "type": "earned", "value": 1000000000 } }
+]
