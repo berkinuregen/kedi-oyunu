@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest';
+import { ACHIEVEMENTS, checkAchievements } from '../src/core/achievements.js';
+import { productionPerSec } from '../src/core/economy.js';
+import { deserialize, serialize } from '../src/core/state.js';
+import { makeState } from './helpers.js';
+
+const won = (over) => checkAchievements(makeState(over));
+
+describe('başarımlar', () => {
+  it('24 başarım var, kimlikler benzersiz', () => {
+    expect(ACHIEVEMENTS).toHaveLength(24);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(24);
+  });
+  it('her küme için bir başarım tetiklenir', () => {
+    expect(won({ stats: { taps: 100, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0 } })).toContain('taps100');
+    expect(won({ items: { ...makeState().items, box: 50 } })).toContain('own50');
+    expect(won({ venue: 'kafe' })).toEqual(expect.arrayContaining(['venueBahce', 'venueKafe']));
+    expect(won({ grownCats: 5 })).toContain('grown5');
+    expect(won({ paws: 10 })).toContain('paws10');
+    expect(won({ stats: { taps: 0, passerby: 10, golden: 10, kittensBorn: 1, adoptions: 1 } }))
+      .toEqual(expect.arrayContaining(['passerby10', 'golden10', 'kitten1', 'adopt1']));
+    expect(won({ daily: { lastDay: 'x', streak: 7 } })).toContain('streak7');
+    expect(won({ upgrades: { box: 1 } })).toContain('upgrade1');
+    expect(won({ tapLevel: 10 })).toContain('tapLevel10');
+  });
+  it('hiçbir şey yokken kazanılan yok', () => {
+    expect(won({})).toEqual([]);
+  });
+  it('aynı başarım iki kez verilmez', () => {
+    const s = makeState({ tapLevel: 10 });
+    expect(checkAchievements(s)).toEqual(['tapLevel10']);
+    expect(checkAchievements(s)).toEqual([]);
+    expect(s.achievements).toEqual(['tapLevel10']);
+  });
+  it('her başarım üretimi %2 artırır', () => {
+    const s = makeState({ items: { ...makeState().items, bowl: 10 } });
+    const before = productionPerSec(s);
+    s.achievements = ['taps100', 'taps1000'];
+    expect(productionPerSec(s)).toBeCloseTo(before * 1.04, 9);
+  });
+  it('deserialize bilinmeyen başarım kimliğini atar', () => {
+    const s = makeState({ achievements: ['taps100', 'yok-boyle-bir-sey'] });
+    const r = deserialize(serialize(s), 0);
+    expect(r.state.achievements).toEqual(['taps100']);
+  });
+});

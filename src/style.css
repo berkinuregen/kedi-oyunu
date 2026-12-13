@@ -136,3 +136,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .modal-lists p { font-size: 13px; margin-bottom: 8px; }
 .modal-lists .resets { color: #ff9aa6; }
 .modal-lists .keeps { color: var(--ok); }
+
+.album-bonus { text-align: center; color: #7be08f; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+.ach-title { text-align: center; color: var(--muted); font-weight: 600; margin: 4px 0 8px; }
+.ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding-bottom: 12px; }
+.ach-card { background: var(--row); border-radius: 10px; padding: 6px 8px; opacity: .5; }
+.ach-card.ach-won { opacity: 1; box-shadow: inset 0 0 0 1px #e8c24a; }
+.ach-icon { float: right; font-size: 16px; }
+.ach-name { font-size: 13px; font-weight: 700; }
+.ach-desc { font-size: 11px; color: var(--muted); }

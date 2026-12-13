@@ -9,6 +9,7 @@ import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
 import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
 import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
+import { checkAchievements } from './core/achievements.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
@@ -30,6 +31,8 @@ export function createGame({ storage, now, rng = Math.random }) {
       const r = checkUnlocks(game.state);
       if (r.venue || r.breeds.length) emit('unlock', r);
       for (const k of growKittens(game.state, game.state.lastSeen)) emit('grown', k);
+      // başarımlar tek yerden denetlenir: sayaçlar artınca ilgili işlem unlocks() çağırır
+      for (const id of checkAchievements(game.state)) emit('achievement', id);
       return r;
     },
 
@@ -42,6 +45,7 @@ export function createGame({ storage, now, rng = Math.random }) {
     /** Poşetli yoldan geçene dokunuldu. */
     passerby() {
       const amount = passerbyBonus(game.state);
+      game.state.stats.passerby += 1;
       earn(game.state, amount);
       game.unlocks();
       return amount;
@@ -57,6 +61,7 @@ export function createGame({ storage, now, rng = Math.random }) {
 
     tap() {
       const amount = tapValue(game.state);
+      game.state.stats.taps += 1;
       earn(game.state, amount);
       game.unlocks();
       return amount;
@@ -69,7 +74,11 @@ export function createGame({ storage, now, rng = Math.random }) {
       if (shouldBirth(game.state.items[itemId])) {
         const breeds = game.state.breeds;
         const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen);
-        if (kitten) emit('kitten', kitten);
+        if (kitten) {
+          game.state.stats.kittensBorn += 1;
+          emit('kitten', kitten);
+          game.unlocks();
+        }
       }
       return true;
     },
@@ -77,12 +86,14 @@ export function createGame({ storage, now, rng = Math.random }) {
     buyUpgrade(itemId) {
       if (!buyUpgrade(game.state, itemId)) return false;
       emit('purchase', itemId);
+      game.unlocks();
       return true;
     },
 
     buyTap() {
       if (!buyTapUpgrade(game.state)) return false;
       emit('purchase', 'tap');
+      game.unlocks();
       return true;
     },
 
@@ -91,6 +102,7 @@ export function createGame({ storage, now, rng = Math.random }) {
       const n = adopt(game.state, nowMs);
       if (n > 0) {
         emit('adopt', n);
+        game.unlocks();
         game.save(nowMs);
       }
       return n;

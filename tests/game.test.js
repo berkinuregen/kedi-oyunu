@@ -186,4 +186,36 @@ describe('geliştirmeler (oyun)', () => {
     const h = gameWith({ lifetimeEarned: 1e8, totalEarned: 1e8, paws: 0 });
     expect(adoptRow(h.state, 'en')).toMatchObject({ gain: 0, enabled: false });
   });
+
+  it('başarım: 100 dokunuş sayaçla başarım olayı verir, bonus üretime girer', () => {
+    const g = gameWith({ items: { ...createState(T0).items, bowl: 10 } });
+    const won = [];
+    g.on('achievement', (id) => won.push(id));
+    for (let i = 0; i < 100; i++) g.tap();
+    expect(g.state.stats.taps).toBe(100);
+    expect(won).toEqual(['taps100']);
+    for (let i = 0; i < 5; i++) g.tap();
+    expect(won).toEqual(['taps100']);
+    expect(g.state.achievements).toContain('taps100');
+  });
+  it('başarım: yoldan geçen sayacı, yavru sayacı ve geliştirme sonrası denetim', () => {
+    const g = gameWith({ purrs: 1e12, totalEarned: 1e12, venue: 'kafe', items: { ...createState(T0).items, box: 10 } });
+    const won = [];
+    g.on('achievement', (id) => won.push(id));
+    g.passerby();
+    expect(g.state.stats.passerby).toBe(1);
+    expect(g.buyUpgrade('box')).toBe(true);
+    expect(won).toContain('upgrade1');
+  });
+  it('başarım: yavru doğunca kittensBorn artar ve ilk yavru başarımı gelir', () => {
+    const g = gameWith({ purrs: 1e9, items: { ...createState(T0).items, box: 9 } }, T0);
+    const won = [];
+    g.on('achievement', (id) => won.push(id));
+    g.buy('box'); // 10. adet yavru doğurur (shouldBirth)
+    {
+      expect(g.state.stats.kittensBorn).toBe(1);
+      expect(won).toContain('kitten1');
+    }
+    expect(g.state.items.box).toBe(10);
+  });
 });

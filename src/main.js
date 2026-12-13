@@ -113,6 +113,7 @@ async function start() {
     const n = game.adopt(Date.now());
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
+  game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) })); });
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) })));
 
   // dokunma

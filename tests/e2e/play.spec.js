@@ -205,3 +205,17 @@ test('kedileri sahiplendir: kart etkinleşir, onaylanınca pati gelir, albüm ka
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-sahiplendir-sonra.png` });
   expect(page.errors).toEqual([]);
 });
+
+test('100 dokunuş başarım bildirimi verir, albümde başarım renkli görünür', async ({ page }, info) => {
+  await page.goto('/?debug=1');
+  await sceneSettled(page);
+  await page.evaluate(() => { for (let i = 0; i < 100; i++) window.__kedi.game.tap(); });
+  await expect(page.locator('.toast', { hasText: '🏆' })).toBeVisible();
+  await page.locator('#tabs button[data-tab="album"]').tap();
+  await expect(page.locator('.ach-card.ach-won[data-id="taps100"]')).toBeVisible();
+  await expect(page.locator('.ach-title')).toContainText('1/24');
+  await expect(page.locator('.ach-card:not(.ach-won)').first()).toBeVisible();
+  await page.locator('.ach-title').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-5-screens/${info.project.name}-basarim.png` });
+  expect(page.errors).toEqual([]);
+});

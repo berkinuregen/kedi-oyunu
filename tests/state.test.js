@@ -72,7 +72,7 @@ describe('oyun durumu ve kayıt', () => {
   });
   it('v2 alanları kaydet → yükle korunur', () => {
     const s = createState(NOW);
-    s.lifetimeEarned = 9e30; s.paws = 4; s.upgrades = { bowl: 3 }; s.achievements = ['a1'];
+    s.lifetimeEarned = 9e30; s.paws = 4; s.upgrades = { bowl: 3 }; s.achievements = ['taps100'];
     s.stats.taps = 10; s.daily = { lastDay: '2026-12-14', streak: 3 }; s.frenzyUntil = NOW + 5;
     expect(deserialize(serialize(s), NOW).state).toEqual(s);
   });

@@ -34,3 +34,13 @@
 **Neyi sıfırlayıp neyi tutacağız?** Sıfırlanan: mırlama, eşyalar, geliştirmeler, sevgi eli, mekân, yavrular. Kalan: pati, albüm, büyümüş kediler, başarımlar, günlük seri, ayarlar. Oyuncunun "emeği" (koleksiyon) kaybolmaz, yalnızca ilerleme baştan başlar.
 
 **Denge notu:** Çok turlu simülasyon (`tests/balance.test.js`) ilk sahiplendirmeyi ~20. saatte, Kedi Oteli'ni ise hedeflenen 100–250 saat yerine ~408 saatte veriyor. Sabitleri sessizce değiştirmedik; bu fark ayrıca ele alınacak.
+
+## Eklenti: başarımlar, yani kısa hedefler (Görev 5)
+
+**Başarım nedir?** "100 kez dokun", "ilk yavruyu doğur", "7 gün üst üste gir" gibi küçük hedeflerdir. Oyuncuya her birkaç dakikada ulaşılabilir bir şey gösterir; idle oyunda bekleme sıkıcı olmasın diye. Bizde 24 tane var ve her biri kalıcı +%2 üretim verir, yani hedef sadece rozet değil, gerçekten işe yarar.
+
+**Nasıl çalışır?** Her başarım `{ id, test(state) }` çiftidir: `test` durumu okuyup "kazanıldı mı?" diye doğru ya da yanlış söyler. `checkAchievements` hepsine bakar, yeni kazanılanları listeye ekler. Zaten listede olan bir daha verilmez. Kontrol oyunun tek bir yerinden (`unlocks`) yapılır; dokunuş, alım, sahiplendirme gibi her işlem sayaçları (`stats`) artırıp oraya uğrar. Böylece sonradan eklenen günlük ödül ve altın kedi yalnızca sayaç artırmak zorunda kalır.
+
+**Kayıt güvenliği.** Kayıtta bilinmeyen bir başarım kimliği görülürse sessizce atılır; eski ya da bozuk kayıt oyunu çökertmez.
+
+**Denge de güncellendi.** Başarım bonusu eklenince çok turlu simülasyona da ekledik (simüle edilen oyuncu 14 kadar başarım kazanıyor). Kedi Oteli yine de ~327 saatte açılıyordu (hedef 100–250); eşiği 1e17'den 1e15'e indirince ~200 saate düştü.

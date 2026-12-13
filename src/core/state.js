@@ -1,4 +1,5 @@
 import { ITEMS, VENUES } from '../data/items.js';
+import { ACHIEVEMENT_IDS } from './achievements.js';
 
 export const SAVE_VERSION = 2;
 
@@ -77,9 +78,8 @@ export function deserialize(text, now) {
       }
     }
     if ('achievements' in raw) {
-      // Task 5'te bilinen başarım listesiyle süzülecek
       if (!Array.isArray(raw.achievements) || !raw.achievements.every((a) => typeof a === 'string')) throw new Error('achievements');
-      state.achievements = [...new Set(raw.achievements)];
+      state.achievements = [...new Set(raw.achievements)].filter((id) => ACHIEVEMENT_IDS.has(id)); // bilinmeyen kimlik atılır
     }
     if ('stats' in raw) {
       if (!raw.stats || typeof raw.stats !== 'object') throw new Error('stats');
