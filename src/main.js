@@ -11,7 +11,7 @@ import { createHud } from './ui/hud.js';
 import { createShop } from './ui/shop.js';
 import { createAlbum } from './ui/album.js';
 import { createSettings } from './ui/settings.js';
-import { createBasketCard, showOdds, showOpening, preloadBasketFx } from './ui/basket.js';
+import { createBasketCard, showOdds, showOpening, preloadBasketFx, albumBadge } from './ui/basket.js';
 import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
@@ -95,11 +95,12 @@ async function start() {
 
   // sekmeler
   const tabs = [...document.querySelectorAll('#tabs button')];
-  tabs.forEach((b) => b.addEventListener('click', () => {
+  const selectTab = (name) => {
     setCollapsed(false);
-    tabs.forEach((x) => x.classList.toggle('active', x === b));
-    document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${b.dataset.tab}`));
-  }));
+    tabs.forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+    document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
 
   function celebrate(ev) {
     audio.play('buy');
@@ -124,17 +125,32 @@ async function start() {
     opening = true; // olay dinleyicileri (basket, achievement) bunu görsün diye çekilişten ÖNCE
     const roll = game.openBasket(kind);
     if (!roll) { opening = false; return; }
+    const legacy = game.state.legacyAdult.includes(roll.breed); // eski yetişkin: ★ kazanır ama büyümez
     refreshUi();
     const done = () => { opening = false; afterOpening.splice(0).forEach((fn) => fn()); refreshUi(); };
     // katman yüklenemezse (ör. efekt dosyası alınamadı) kilit açık kalmasın; sonuç zaten kaydedildi
+    // ama oyuncu görsün diye kısa bir bildirimle de söylenir
+    const failed = () => { showToast(basketResultText(roll, lang()), 'basket'); done(); };
     showOpening({
-      roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest,
+      roll, lang: lang(), legacy, cats: assets.cats, catManifest: assets.manifest,
       play: (name) => audio.play(name),
       onClose: done,
-    }).catch(done);
+    }).catch(failed);
+  }
+  /** Sonucun tek satırlık özeti (katman açılamazsa bildirim olarak). */
+  function basketResultText(roll, l) {
+    const breed = t(l, `breed.${roll.breed}`);
+    if (roll.refund > 0) return t(l, 'basket.refund', { n: formatNumber(roll.refund) });
+    return roll.isNew ? t(l, 'basket.fallbackNew', { breed }) : t(l, 'basket.fallbackStar', { breed, n: roll.stars });
   }
   // yıldız arttıysa kedi büyür (yeni cins yavru olarak belirir, iade = 5★ zaten tam boy)
-  game.on('basket', (r) => { if (!r.isNew && !r.refund) later(() => scene.celebrateGrow(r.breed)); });
+  game.on('basket', (r) => {
+    if (r.isNew || r.refund) return;
+    const legacy = game.state.legacyAdult.includes(r.breed);
+    later(() => scene.celebrateGrow(r.breed, { puff: !legacy }));
+  });
+  // bedava sepet hediyeleri: sessiz kalmasın, açılış katmanı açıksa kapanınca bildirilir
+  game.on('freeBasket', ({ n, reason }) => later(() => showToast(t(lang(), `basket.freeGot.${reason}`, { n }), 'basket')));
 
   // kedileri sahiplendir: önce onay penceresi, sonra sahne sokağa döner
   async function confirmAdopt() {
@@ -218,7 +234,9 @@ async function start() {
       const cls = n < r.day ? '.done' : n === r.day ? '.today' : '';
       return el(`div.daily-box${cls}`, {}, el('span.daily-n', {}, String(n)), el('span.daily-ico', {}, icon(n < r.day ? 'check' : n === 7 ? 'paw' : 'fish')));
     }));
-    const extra = el('div.daily-extra', {}, boxes, r.paw ? el('p.daily-paw', {}, icon('paw'), ' ', t(l, 'daily.paw')) : null);
+    const extra = el('div.daily-extra', {}, boxes,
+      r.paw ? el('p.daily-paw', {}, icon('paw'), ' ', t(l, 'daily.paw')) : null,
+      r.basket ? el('p.daily-paw.daily-basket', {}, icon('basket'), ' ', t(l, 'daily.basket')) : null);
     await showModal({
       title: t(l, 'daily.title'),
       body: t(l, r.day === 1 ? 'daily.body1' : 'daily.body', { n: r.day, amount: formatNumber(r.amount) }),
@@ -239,8 +257,23 @@ async function start() {
       });
     }
     // tarayıcı testlerinde (yalnızca geliştirme) günlük pencere __skipDaily ile kapatılabilir
-    if (!(import.meta.env.DEV && window.__skipDaily)) showDaily();
+    if (!(import.meta.env.DEV && window.__skipDaily)) await showDaily();
+    await showWelcomeOnce();
   };
+  // sepet öncesi kayıt ilk kez yüklenince tek seferlik tanıtım (çevrimdışı ve günlük pencerelerden sonra)
+  let welcomePending = game.welcome;
+  async function showWelcomeOnce() {
+    if (!welcomePending) return;
+    welcomePending = false;
+    const l = lang();
+    await showModal({
+      title: t(l, 'welcome.title'),
+      body: t(l, 'welcome.body', { n: game.state.basket.free }),
+      button: t(l, 'welcome.button'),
+      image: icon('basket', '.x4'),
+    });
+    selectTab('album');
+  }
   welcome(game.resume(Date.now()));
 
   // kayıt
@@ -261,7 +294,14 @@ async function start() {
     album.update(game.state, l);
     basketCard.update(game.state, l);
     settings.update(game.state, l);
-    tabs.forEach((b) => { b.textContent = t(l, `tab.${b.dataset.tab}`); });
+    tabs.forEach((b) => {
+      const text = t(l, `tab.${b.dataset.tab}`);
+      const badge = b.dataset.tab === 'album' ? albumBadge(game.state) : '';
+      const key = `${text}|${badge}`;
+      if (b.dataset.key === key) return; // her 0,1 sn'de DOM'u yeniden kurma
+      b.dataset.key = key;
+      b.replaceChildren(text, badge ? el('span.tab-badge', {}, badge) : '');
+    });
   };
   refreshUi();
   fit();

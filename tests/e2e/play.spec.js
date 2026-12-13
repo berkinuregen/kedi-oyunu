@@ -394,6 +394,7 @@ test('eski kayıt 3 bedava sepeti yalnızca bir kez alır', async ({ page }) => 
   });
   await page.goto('/');
   await sceneSettled(page);
+  await page.locator('.modal .primary').tap(); // hoş geldin penceresi (albümü açar)
   await openAlbum(page);
   await expect(page.locator('.basket-free')).toHaveText(/\(3\)/);
   expect(await page.evaluate(() => window.__kedi.game.state.legacyAdult)).toEqual(['sarman', 'siyah', 'tekir']);
@@ -500,5 +501,45 @@ test('sepet ekran görüntüleri: kart, oranlar, her nadirlikte açılış, alb�
   await page.locator('.album-grid').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await shot('album-izgara-dolu');
+  expect(page.errors).toEqual([]);
+});
+
+// ---- ücretsiz sepet bildirimleri, hoş geldin penceresi, albüm rozeti ----
+const FINAL_SHOTS = '.superpowers/sdd/2026-12-14-kedi-sepeti/final-screens';
+/** Sepet öncesi bir kayıt: `basket` alanı yok → bir kerelik hoş geldin + 3 bedava sepet. */
+const oldSave = () => {
+  const s = { version: 2, purrs: 50, totalEarned: 50, lifetimeEarned: 50, items: {}, tapLevel: 0, venue: 'sokak', breeds: ['sarman', 'siyah'], kittens: [], grownCats: 0, lastSeen: Date.now(), settings: { sound: false, lang: null } };
+  if (!localStorage.getItem('kedi-oyunu-save')) localStorage.setItem('kedi-oyunu-save', JSON.stringify(s)); // yeniden yüklemede ezme
+};
+
+test('eski kayıtta hoş geldin penceresi bir kez çıkar, düğme albümü açar; yeniden yüklenince çıkmaz', async ({ page }, info) => {
+  await page.addInitScript(oldSave);
+  await page.goto('/');
+  await expect(page.locator('#loading')).toHaveCount(0);
+  await expect(page.locator('.modal h2')).toHaveText(/Kedi Sepeti geldi!|Kitty Basket is here!/);
+  await expect(page.locator('.modal p').first()).toContainText('3');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${FINAL_SHOTS}/${info.project.name}-hosgeldin.png` });
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('#tab-album')).toHaveClass(/active/);
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  await expect(page.locator('#tabs button[data-tab="album"] .tab-badge')).toHaveText('3');
+  await page.screenshot({ path: `${FINAL_SHOTS}/${info.project.name}-rozet.png` });
+  await page.evaluate(() => window.__kedi.game.save(Date.now()));
+  await page.reload();
+  await expect(page.locator('#loading')).toHaveCount(0);
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  expect(page.errors).toEqual([]);
+});
+
+test('bedava sepet hediyesi bildirimle duyurulur, rozet canlı güncellenir', async ({ page }, info) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await expect(page.locator('#tabs .tab-badge')).toHaveCount(0);
+  await page.evaluate(() => { const g = window.__kedi.game; g.state.stats.golden = 4; g.golden(g.state.lastSeen); });
+  await expect(page.locator('.toast', { hasText: /bedava Kedi Sepeti|free Kitty Basket/ })).toBeVisible();
+  await expect(page.locator('#tabs button[data-tab="album"] .tab-badge')).toHaveText('1');
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${FINAL_SHOTS}/${info.project.name}-bildirim.png` });
   expect(page.errors).toEqual([]);
 });

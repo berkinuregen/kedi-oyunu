@@ -27,13 +27,13 @@ export function dailyDay(state, nowMs) {
   return 1; // gün atlandı ya da 7. günden sonra yeni tur
 }
 
-/** Pencerede gösterilecek ödül: { day, amount, paw } ya da null. */
+/** Pencerede gösterilecek ödül: { day, amount, paw, basket } ya da null. */
 export function dailyPreview(state, nowMs) {
   const day = dailyDay(state, nowMs);
   if (!day) return null;
   // Coşku ödülü şişirmesin
   const amount = Math.max(DAILY_MIN_AMOUNT, Math.floor(productionPerSec(state, { frenzy: false }) * 60 * DAILY_MINUTES[day - 1]));
-  return { day, amount, paw: day === 7 ? 1 : 0 };
+  return { day, amount, paw: day === 7 ? 1 : 0, basket: day === 7 ? 1 : 0 };
 }
 
 /** Ödülü verir (mırlama + 7. günde altın pati) ve seriyi ilerletir. Verilemezse null. */
@@ -46,7 +46,7 @@ export function claimDaily(state, nowMs) {
     state.paws += 1;
     state.bonusPaws = (state.bonusPaws || 0) + 1;
   }
-  if (r.day === 7) grantFreeBaskets(state, 1); // 7. gün bir bedava sepet de verir
+  if (r.basket) grantFreeBaskets(state, r.basket); // 7. gün bir bedava sepet de verir
   state.daily = { lastDay: dayKey(nowMs), streak: r.day };
   return r;
 }

@@ -611,11 +611,12 @@ export function createScene(canvas, assets) {
     },
 
     /** Yıldız artınca: kedinin üstünde puf ve kalp (kedi büyüdü). */
-    celebrateGrow(breedId) {
+    celebrateGrow(breedId, { puff = true } = {}) {
       const cat = cats.get(breedId);
       if (!cat) return;
       const h = 12 * (cat.s ?? 1);
-      for (let i = 0; i < 10; i++) {
+      // eski yetişkinde boy değişmez: büyüme tozu yok, yalnızca kalpler
+      for (let i = 0; puff && i < 10; i++) {
         const a = rand(0, Math.PI * 2);
         const v = rand(15, 35);
         puffs.push({ x: cat.x, y: cat.y - h, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, c: i % 2 ? '#fff4e6' : '#ffd35c' });

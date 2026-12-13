@@ -63,6 +63,36 @@ describe('oyun', () => {
     for (let i = 0; i < 5; i++) g.golden(T0); // 10 → +1
     expect(g.state.basket.free).toBe(2);
   });
+  it('bedava sepet olayları: mekân, altın kedi, günlük 7. gün, her biri nedeniyle', () => {
+    const g = gameWith({ stats: { ...createState(T0).stats, golden: 4 }, daily: { lastDay: '2026-12-13', streak: 6 } });
+    const ev = [];
+    g.on('freeBasket', (e) => ev.push(e));
+    g.golden(T0); // 5. dokunuş
+    g.addPurrs(5e4); // bahçe
+    g.state.daily = { lastDay: new Date(T0 - 86_400_000).toISOString().slice(0, 10), streak: 6 };
+    g.claimDaily(T0);
+    expect(ev).toEqual([{ n: 1, reason: 'golden' }, { n: 1, reason: 'venue' }, { n: 1, reason: 'daily' }]);
+  });
+  it('atlanan mekânlar tek olayda toplanır; olay yoksa (4. dokunuş, 3. gün) hiç yayılmaz', () => {
+    const g = gameWith({});
+    const ev = [];
+    g.on('freeBasket', (e) => ev.push(e));
+    g.addPurrs(2e8);
+    expect(ev).toEqual([{ n: 2, reason: 'venue' }]);
+    g.golden(T0);
+    expect(ev.length).toBe(1);
+  });
+  it('hoş geldin bayrağı yalnızca sepet öncesi kayıtta ve bir kez', () => {
+    const old = { ...createState(T0), breeds: ['sarman', 'siyah'] };
+    delete old.basket; delete old.legacyAdult;
+    const store = memStorage(JSON.stringify(old));
+    const g = createGame({ storage: store, now: T0 });
+    expect(g.welcome).toBe(true);
+    expect(g.state.basket.free).toBe(3);
+    g.save(T0);
+    expect(createGame({ storage: store, now: T0 }).welcome).toBe(false);
+    expect(gameWith({}).welcome).toBe(false);
+  });
   it('grantFreeBaskets bedava sepet ekler, openBasket açar ve basket olayı yayar', () => {
     const g = gameWith({});
     const ev = [];

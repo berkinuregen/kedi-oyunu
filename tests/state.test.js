@@ -111,6 +111,15 @@ describe('oyun durumu ve kayıt', () => {
     first.basket.free = 0; // harcandı
     expect(deserialize(serialize(first), NOW).state.basket.free).toBe(0);
   });
+  it('hoş geldin bayrağı: eski kayıt ilk yüklemede true, kaydedilip yeniden yüklenince false', () => {
+    const old = { ...createState(NOW), breeds: ['sarman', 'siyah'] };
+    delete old.basket; delete old.legacyAdult;
+    const first = deserialize(JSON.stringify(old), NOW);
+    expect(first.welcome).toBe(true);
+    expect(deserialize(serialize(first.state), NOW).welcome).toBe(false);
+    expect(deserialize(null, NOW).welcome).toBe(false); // yeni oyuncu hediye görmez
+    expect(deserialize('{bozuk', NOW).welcome).toBe(false);
+  });
   it('v1 kayıt da eski sayılır (legacyAdult + 3 bedava)', () => {
     const v1 = { version: 1, purrs: 1, totalEarned: 1, items: {}, tapLevel: 0, venue: 'sokak', breeds: ['sarman', 'siyah'], kittens: [], grownCats: 0, lastSeen: 1 };
     const r = deserialize(JSON.stringify(v1), NOW).state;

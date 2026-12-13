@@ -40,11 +40,12 @@ const okNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 /** Kayıt metnini oyun durumuna çevirir. Bozuk kayıt oyunu çökertmez: yeni oyun döner. */
 export function deserialize(text, now) {
   const fresh = createState(now);
-  if (text === null || text === undefined) return { state: fresh, corrupt: false };
+  if (text === null || text === undefined) return { state: fresh, corrupt: false, welcome: false };
   try {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== 'object' || (raw.version !== 1 && raw.version !== SAVE_VERSION)) throw new Error('sürüm');
     const state = createState(now);
+    let welcome = false; // sepet öncesi kayıt: bir kerelik hoş geldin penceresi gösterilir
     for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen', 'grownCats', 'lifetimeEarned', 'paws', 'bonusPaws', 'frenzyUntil']) {
       if (key in raw) {
         if (!okNumber(raw[key])) throw new Error(key);
@@ -118,6 +119,7 @@ export function deserialize(text, now) {
       // `basket` alanı artık yazıldığı için bir sonraki yüklemede tekrar verilmez.
       if (!('legacyAdult' in raw)) state.legacyAdult = [...state.breeds];
       state.basket.free += FREE_WELCOME;
+      welcome = true;
     }
     if ('daily' in raw) {
       const d = raw.daily;
@@ -128,8 +130,8 @@ export function deserialize(text, now) {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;
       if (raw.settings.lang === 'en' || raw.settings.lang === 'tr') state.settings.lang = raw.settings.lang;
     }
-    return { state, corrupt: false };
+    return { state, corrupt: false, welcome };
   } catch {
-    return { state: fresh, corrupt: true };
+    return { state: fresh, corrupt: true, welcome: false };
   }
 }

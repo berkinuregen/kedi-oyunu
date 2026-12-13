@@ -132,6 +132,10 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
   border-top: 2px solid var(--out); border-left: 2px solid var(--out); border-right: 2px solid var(--out); }
 #tabs button { flex: 1; min-height: 46px; padding: 0 4px; color: var(--muted); font-weight: 700; font-size: 20px;
   border: 6px solid transparent; }
+#tabs button { position: relative; }
+.tab-badge { position: absolute; top: -8px; right: 4px; min-width: 24px; height: 24px; padding: 0 4px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 2px 0 var(--out);
+  box-shadow: 0 0 0 2px var(--out), 0 2px 0 2px var(--out); pointer-events: none; }
 #tabs button.active { color: var(--accent); border-image: url('/assets/ui/tab-on.png') 3 fill / 6px stretch; image-rendering: pixelated; text-shadow: 0 2px 0 var(--out); }
 
 /* ---------- dükkân satırları ---------- */

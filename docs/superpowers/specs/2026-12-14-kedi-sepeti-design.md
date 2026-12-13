@@ -58,8 +58,8 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - Her yıldız üretime +%0,5: üretim çarpanına `(1 + 0.005 × toplam yıldız)` eklenir
   (mevcut `(1 + 0.01 × cins sayısı)` aynen kalır).
 - 5 yıldızlı cins tekrar çıkarsa: o anki sepet fiyatı kadar mırlama geri verilir (açılıştan önceki
-  fiyat; ücretli açılışta ödenen tutar). İade `n`'yi değiştirmez; iade ≤ fiyat olduğu için sonsuz
-  döngü olmaz.
+  fiyat; ücretli açılışta ödenen tutar). İadeli ücretli açılış da `n`'yi artırır: mırlamalar geri gelir ama
+  bir sonraki fiyat %15 yüksektir; iade ≤ fiyat olduğu için sonsuz döngü olmaz.
 
 ### Yavru başlar, yıldızla büyür (kullanıcı isteği)
 

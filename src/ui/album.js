@@ -4,6 +4,7 @@ import { colonyMultiplier } from '../core/economy.js';
 import { ACHIEVEMENTS } from '../core/achievements.js';
 import { VENUES } from '../data/items.js';
 import { stageKey, starRow } from './basket.js';
+import { totalStars } from '../core/basket.js';
 
 export function createAlbum(root, breeds, manifest) {
   let key = '';
@@ -54,7 +55,8 @@ export function createAlbum(root, breeds, manifest) {
   };
 }
 
-/** Albümden gelen toplam üretim bonusu (başarımlar × cinsler), yüzde olarak. */
+/** Albümden gelen toplam üretim bonusu (başarımlar × cinsler × sepet yıldızları), yüzde olarak. */
 export function albumBonusPct(state) {
-  return Math.round(((1 + 0.02 * state.achievements.length) * (1 + 0.01 * state.breeds.length) - 1) * 100);
+  const stars = totalStars(state);
+  return Math.round(((1 + 0.02 * state.achievements.length) * (1 + 0.01 * state.breeds.length) * (1 + 0.005 * stars) - 1) * 100);
 }

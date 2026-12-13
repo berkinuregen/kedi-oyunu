@@ -31,6 +31,8 @@ export function createGame({ storage, now, rng = Math.random }) {
 
   const game = {
     state: loaded.state,
+    /** Sepet öncesi kayıt ilk kez yüklendi: arayüz hoş geldin penceresini gösterir. */
+    welcome: loaded.welcome,
     on(event, fn) { (listeners[event] ||= []).push(fn); },
 
     unlocks() {
@@ -38,7 +40,10 @@ export function createGame({ storage, now, rng = Math.random }) {
       const r = checkUnlocks(game.state);
       // turda her yeni mekâna ilk ulaşma bir bedava sepet verir (atlanan mekânlar da sayılır)
       const reached = VENUES.indexOf(game.state.venue) - before;
-      if (reached > 0) grantFreeBaskets(game.state, reached);
+      if (reached > 0) {
+        grantFreeBaskets(game.state, reached);
+        emit('freeBasket', { n: reached, reason: 'venue' });
+      }
       if (r.venue || r.breeds.length) emit('unlock', r);
       for (const k of growKittens(game.state, game.state.lastSeen)) emit('grown', k);
       // başarımlar tek yerden denetlenir: sayaçlar artınca ilgili işlem unlocks() çağırır
@@ -79,7 +84,10 @@ export function createGame({ storage, now, rng = Math.random }) {
     golden(nowMs) {
       game.state.frenzyUntil = nowMs + FRENZY_MS;
       game.state.stats.golden += 1;
-      if (game.state.stats.golden % GOLDEN_PER_FREE === 0) grantFreeBaskets(game.state, 1);
+      if (game.state.stats.golden % GOLDEN_PER_FREE === 0) {
+        grantFreeBaskets(game.state, 1);
+        emit('freeBasket', { n: 1, reason: 'golden' });
+      }
       emit('golden');
       game.unlocks();
     },
@@ -149,6 +157,7 @@ export function createGame({ storage, now, rng = Math.random }) {
       const r = claimDaily(game.state, nowMs);
       if (!r) return null;
       emit('daily', r);
+      if (r.day === 7) emit('freeBasket', { n: 1, reason: 'daily' });
       game.unlocks(); // 7 günlük seri başarımı
       game.save(nowMs);
       return r;

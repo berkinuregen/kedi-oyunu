@@ -19,6 +19,18 @@ export function pityLabel(state, lang) {
   return n === 1 ? t(lang, 'basket.pityNext') : t(lang, 'basket.pity', { n });
 }
 
+/** Sekme düğmesindeki rozet: bekleyen bedava sepet sayısı ('' = rozet yok). */
+export function albumBadge(state) {
+  const n = state.basket?.free || 0;
+  if (n <= 0) return '';
+  return n > 99 ? '99+' : String(n);
+}
+
+/** Açılış katmanındaki büyüme yazısı. Eski yetişkinlerde boy değişmez; kazanılan şey yalnızca yıldızdır. */
+export function growLabel(lang, stars, legacy) {
+  return t(lang, legacy ? 'basket.starEarned' : 'basket.grew', { n: stars });
+}
+
 /** Boy aşaması: 0–1★ yavru, 2–4★ genç, 5★ (ya da eski kayıttan yetişkin) yetişkin. */
 export function stageKey(state, breed) {
   if ((state.legacyAdult || []).includes(breed)) return 'stage.adult';
@@ -153,7 +165,7 @@ function pixelDisc(ctx, cx, cy, r, color) {
  * Tam ekran açılış katmanı. Dokunuş: animasyon sürerken atlar, sonuç görünürken kapatır.
  * `cats[breed].idle` kedi sayfası, `catManifest.idle.frames` kare sayısı.
  */
-export async function showOpening({ roll, lang, cats, catManifest, play = () => {}, onClose = () => {} }) {
+export async function showOpening({ roll, lang, legacy = false, cats, catManifest, play = () => {}, onClose = () => {} }) {
   const assets = await preloadBasketFx();
   const r = roll.rarity;
   const k = Math.max(2, Math.floor(Math.min(innerWidth - 40, innerHeight * 0.42, 336) / S));
@@ -165,7 +177,7 @@ export async function showOpening({ roll, lang, cats, catManifest, play = () => 
     ? [el('div.bo-status.refund', {}, ...withIcons(`♥ ${t(lang, 'basket.refund', { n: formatNumber(roll.refund) })}`)), el('div.bo-note', {}, ...withIcons(t(lang, 'basket.refundNote')))]
     : roll.isNew
       ? [el('div.bo-status.new', {}, t(lang, 'basket.new')), el('div.bo-note', {}, t(lang, 'basket.newNote'))]
-      : [el('div.bo-status.grew', {}, ...withIcons(t(lang, 'basket.grew', { n: roll.stars })))];
+      : [el('div.bo-status.grew', {}, ...withIcons(growLabel(lang, roll.stars, legacy)))];
   const info = el('div.bo-info', {},
     el(`div.bo-rarity.rarity-chip.r-${r}`, { 'data-rarity': r }, t(lang, `rarity.${r}`)),
     el('div.bo-name', {}, t(lang, `breed.${roll.breed}`)),

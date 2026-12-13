@@ -185,8 +185,18 @@
   "odds.title": "Sepet oranları",
   "odds.pool": "Havuzda {n} kedi var: {venue} ve önceki mekânların kedileri.",
   "odds.comes": "{venue} ile gelir",
-  "odds.stars": "Tekrar çıkan kedi ★ ile büyür (en çok 5★). 5★ kedi tekrar çıkarsa sepet parası geri gelir.",
+  "odds.stars": "Tekrar çıkan kedi ★ ile büyür (en çok 5★; her ★ +%0,5 üretim). 5★ kedi tekrar çıkarsa sepet parası geri gelir.",
   "odds.pityTitle": "Yeni kedi garantisi",
   "odds.pityBody": "9 sepet üst üste yeni kedi çıkmazsa 10. sepet sahip olmadığın bir kedi verir; o sepette oranlar yalnızca sahip olmadığın kediler arasında paylaşılır.",
-  "odds.ok": "Tamam"
+  "odds.ok": "Tamam",
+  "basket.starEarned": "Yıldız kazandı! ★{n}",
+  "basket.freeGot.venue": "Yeni mekân: +{n} bedava Kedi Sepeti!",
+  "basket.freeGot.golden": "Altın kedi ödülü: +{n} bedava Kedi Sepeti!",
+  "basket.freeGot.daily": "Günlük ödül: +{n} bedava Kedi Sepeti!",
+  "basket.fallbackNew": "Yeni: {breed}",
+  "basket.fallbackStar": "{breed} ★{n}",
+  "welcome.title": "Kedi Sepeti geldi!",
+  "welcome.body": "Artık yeni kediler eşyalardan değil, Kedi Sepeti'nden çıkıyor. Senin için {n} bedava sepet bekliyor!",
+  "welcome.button": "Albümü aç",
+  "daily.basket": "+1 bedava Kedi Sepeti"
 }

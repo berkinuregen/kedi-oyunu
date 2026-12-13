@@ -133,7 +133,7 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-uzun-oyun-design.md`; öğrenme notu: `ogrenme/08-uzun-oyun.md`.
 
 - **Prestij "Kedileri Sahiplendir":** altın pati = `floor(∛(ömür boyu kazanç / 1e9))`, her pati +%10 üretim ve dokunuş. Albüm, başarımlar, günlük seri, ayarlar kalır.
-- **İçerik:** 2 yeni mekân (Çatı Katı 1e13, Kedi Oteli 1e15; Kafe eşiği 2e8), 7 eşya, 4 cins, eşya başına 4 kademe ×2 geliştirme.
+- **İçerik:** 2 yeni mekân (Çatı Katı 1e13, Kedi Oteli 1e15; Kafe eşiği 2e8), 7 eşya, 4 yeni cins (Kedi Sepeti'nden), eşya başına 4 kademe ×2 geliştirme.
 - **24 başarım:** her biri +%2 üretim. **Albüm bonusu:** cins başına +%1.
 - **Günlük ödül:** 7 günlük seri, 7. gün altın pati; gün atlanırsa seri 1'e döner, aynı gün/geri alınmış saat ödül vermez.
 - **Altın kedi + Kedi Coşkusu:** dokununca 30 sn üretim ×5; çevrimdışı kazanca sayılmaz.
@@ -164,7 +164,7 @@ Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsı
 
 ## Claude'un kararları (değiştirilebilir)
 
-- Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, kedi açılış kuralları, 8 saatlik offline sınırı.
+- Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.
 - Ses efektleri ve ayarlar ekranı 1.0'a dahil.
 - Vite + düz JS + canvas; Vitest; dikey sahne çözünürlüğü.
 
