@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "assets-src" / "pet-cats-pack"
 PUB = ROOT / "public" / "assets"
 F = 50  # paket kare boyutu
-W, H = 112, 110  # sahne boyutu
+W, H = 112, 240  # sahne boyutu (dikey, tam ekran)
 
 # oyundaki animasyon adı → paketteki dosya adı
 ANIM_FILES = {
@@ -196,98 +196,124 @@ ITEM_ART = {
 
 
 # ---------------------------------------------------------------- mekânlar
+# 112×240 dikey sahne. Üst ~%25 gökyüzü/duvar (sayaç bunun üstünde durur), kedilerin
+# dolaştığı zemin ~y 90–116 arasında, alt kısım dükkân panelinin altında kalan zemin devamı.
+
+
+def sky(d, colors, band):
+    for i, c in enumerate(colors):
+        R(d, 0, i * band, W, band, c)
+
+
 def venue_sokak():
     im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
-    for i, c in enumerate([(40, 32, 80), (52, 40, 92), (86, 52, 110), (140, 70, 110), (200, 100, 100), (236, 150, 100)]):
-        R(d, 0, i * 8, W, 8, c)
-    for x, y in [(8, 4), (30, 10), (60, 3), (90, 8), (104, 2)]:
-        im.putpixel((x, y), (255, 240, 200, 255))
+    sky(d, [(30, 24, 62), (40, 32, 80), (52, 40, 92), (70, 46, 102), (100, 56, 112), (140, 70, 110), (200, 100, 100), (236, 150, 100)], 8)
+    random.seed(1)
+    for _ in range(26):
+        im.putpixel((random.randrange(W), random.randrange(0, 34)), (255, 240, 200, 255))
+    d.ellipse([84, 8, 94, 18], fill=(250, 240, 210)); d.ellipse([87, 7, 97, 17], fill=(30, 24, 62))  # hilal
     random.seed(3)
-    for x0, w, h in [(0, 18, 26), (16, 14, 34), (30, 20, 22), (52, 16, 30), (70, 22, 24), (90, 22, 32)]:
-        R(d, x0, 48 - h, w, h, (40, 32, 70))
-        for wy in range(48 - h + 3, 46, 4):
+    for x0, w, h in [(0, 18, 26), (16, 14, 36), (30, 20, 22), (52, 16, 30), (70, 22, 24), (90, 22, 34)]:
+        R(d, x0, 66 - h, w, h, (40, 32, 70))
+        for wy in range(66 - h + 3, 64, 4):
             for wx in range(x0 + 2, x0 + w - 2, 4):
                 if random.random() < 0.35:
                     R(d, wx, wy, 2, 2, (250, 210, 120))
-    for y in range(48, 80):  # tuğla duvar
+    for y in range(66, 92):  # tuğla duvar
         for x in range(W):
-            row = (y - 48) // 4; off = (row % 2) * 4
-            mortar = (y - 48) % 4 == 3 or (x + off) % 8 == 7
+            row = (y - 66) // 4; off = (row % 2) * 4
+            mortar = (y - 66) % 4 == 3 or (x + off) % 8 == 7
             im.putpixel((x, y), (150, 78, 62, 255) if mortar else ((178, 92, 70, 255) if (x // 8 + row) % 3 else (168, 86, 66, 255)))
-    R(d, 0, 48, W, 1, (120, 60, 50))
-    R(d, 0, 80, W, 30, (118, 112, 120)); R(d, 0, 80, W, 1, (150, 145, 150))
-    for x in range(0, W, 14):
-        R(d, x, 81, 1, 29, (104, 98, 108))
-    d.ellipse([34, 102, 58, 107], fill=(140, 125, 165))
-    R(d, 100, 30, 2, 72, (50, 50, 60)); R(d, 94, 28, 10, 2, (50, 50, 60)); R(d, 94, 30, 4, 3, (255, 230, 150))
-    glow = Image.new("RGBA", (W, H)); ImageDraw.Draw(glow).polygon([(96, 33), (80, 104), (110, 104)], fill=(255, 230, 150, 38))
+    R(d, 0, 66, W, 1, (120, 60, 50))
+    for y in range(92, H):  # kaldırım taşları
+        for x in range(W):
+            row = (y - 92) // 10
+            seam = (y - 92) % 10 == 9 or (x + (row % 2) * 7) % 14 == 13
+            shade = 118 - min(30, (y - 92) // 6)
+            im.putpixel((x, y), (shade - 14, shade - 18, shade - 8, 255) if seam else (shade, shade - 6, shade + 2, 255))
+    R(d, 0, 92, W, 1, (150, 145, 150))
+    d.ellipse([34, 116, 58, 121], fill=(130, 115, 155))
+    R(d, 101, 46, 2, 66, (50, 50, 60)); R(d, 95, 44, 10, 2, (50, 50, 60)); R(d, 95, 46, 4, 3, (255, 230, 150))
+    glow = Image.new("RGBA", (W, H)); ImageDraw.Draw(glow).polygon([(97, 49), (78, 118), (112, 118)], fill=(255, 230, 150, 36))
     im.alpha_composite(glow)
-    R(d, 84, 66, 12, 18, (70, 110, 80)); R(d, 83, 64, 14, 3, (60, 95, 70))
-    for x in range(86, 96, 3):
-        R(d, x, 68, 1, 14, (60, 95, 70))
+    R(d, 86, 74, 12, 18, (70, 110, 80)); R(d, 85, 72, 14, 3, (60, 95, 70))
+    for x in range(88, 98, 3):
+        R(d, x, 76, 1, 14, (60, 95, 70))
     return im
 
 
 def venue_bahce():
     im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
-    for i, c in enumerate([(110, 182, 232), (120, 190, 235), (140, 200, 238), (162, 212, 240), (185, 224, 244)]):
-        R(d, 0, i * 9, W, 9, c)
-    for cx, cy in [(10, 8), (60, 4)]:
+    sky(d, [(90, 165, 225), (100, 172, 228), (110, 182, 232), (120, 190, 235), (140, 200, 238), (162, 212, 240), (185, 224, 244)], 9)
+    d.ellipse([12, 6, 26, 20], fill=(255, 236, 150)); d.ellipse([14, 8, 24, 18], fill=(255, 248, 200))
+    for cx, cy in [(40, 14), (80, 30), (4, 38)]:
         for dx, dy, w in [(0, 2, 16), (3, 0, 9), (8, -1, 6)]:
             R(d, cx + dx, cy + dy, w, 3, (255, 255, 255))
-    d.ellipse([72, 6, 112, 42], fill=(70, 140, 70)); d.ellipse([78, 10, 102, 32], fill=(95, 165, 80))
+    d.ellipse([70, 24, 112, 62], fill=(70, 140, 70)); d.ellipse([76, 28, 102, 50], fill=(95, 165, 80))
     for x in range(0, W, 7):
-        R(d, x, 40, 5, 36, (222, 196, 150)); d.polygon([(x, 40), (x + 2, 37), (x + 4, 40)], fill=(222, 196, 150))
-        R(d, x + 4, 41, 1, 35, (190, 160, 115))
-    R(d, 0, 48, W, 2, (190, 160, 115)); R(d, 0, 64, W, 2, (190, 160, 115))
-    R(d, 89, 36, 6, 40, (110, 75, 45))
-    R(d, 0, 76, W, 34, (110, 175, 85)); R(d, 0, 76, W, 2, (90, 155, 70))
+        R(d, x, 56, 5, 38, (222, 196, 150)); d.polygon([(x, 56), (x + 2, 53), (x + 4, 56)], fill=(222, 196, 150))
+        R(d, x + 4, 57, 1, 37, (190, 160, 115))
+    R(d, 0, 64, W, 2, (190, 160, 115)); R(d, 0, 82, W, 2, (190, 160, 115))
+    R(d, 89, 54, 6, 40, (110, 75, 45))
+    for y in range(94, H):
+        g = max(0, (y - 94) // 8) * 3
+        R(d, 0, y, W, 1, (110 - g // 2, 175 - g, 85 - g // 3))
+    R(d, 0, 94, W, 2, (90, 155, 70))
     random.seed(5)
-    for _ in range(110):
-        im.putpixel((random.randrange(W), random.randrange(79, H)), (90, 150, 70, 255))
-    for x, y, c in [(4, 84, (240, 90, 110)), (14, 100, (250, 220, 90)), (50, 106, (240, 240, 255)), (104, 88, (240, 90, 110)), (70, 104, (250, 220, 90))]:
+    for _ in range(260):
+        x, y = random.randrange(W), random.randrange(97, H)
+        im.putpixel((x, y), (80, 140, 62, 255))
+    random.seed(9)
+    for _ in range(22):
+        x, y = random.randrange(2, W - 4), random.randrange(98, H - 6)
+        c = random.choice([(240, 90, 110), (250, 220, 90), (240, 240, 255), (200, 140, 240)])
         R(d, x, y, 3, 3, c); im.putpixel((x + 1, y + 1), (250, 240, 150, 255)); R(d, x + 1, y + 3, 1, 2, (70, 130, 60))
-    for x in range(34, 100, 12):
-        d.ellipse([x, 94, x + 8, 98], fill=(190, 185, 175))
+    for x in range(30, 100, 12):
+        d.ellipse([x, 118, x + 8, 122], fill=(190, 185, 175))
     return im
 
 
 def venue_kafe():
     im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
     for x in range(W):
-        R(d, x, 0, 1, 74, (236, 206, 170) if (x // 6) % 2 else (228, 196, 160))
-    R(d, 0, 60, W, 14, (170, 110, 80)); R(d, 0, 60, W, 1, (140, 90, 65))
-    R(d, 40, 12, 30, 28, (120, 80, 60)); R(d, 42, 14, 26, 24, (150, 200, 235))
-    R(d, 54, 14, 2, 24, (120, 80, 60)); R(d, 42, 25, 26, 2, (120, 80, 60)); d.ellipse([60, 15, 66, 21], fill=(255, 230, 140))
-    R(d, 80, 26, 28, 2, (120, 80, 60))
+        R(d, x, 0, 1, 92, (236, 206, 170) if (x // 6) % 2 else (228, 196, 160))
+    R(d, 0, 0, W, 4, (200, 160, 120))
+    for x in (28, 84):  # sarkan lambalar
+        R(d, x, 0, 1, 14, (80, 60, 50)); d.polygon([(x - 5, 19), (x, 13), (x + 5, 19)], fill=(90, 140, 120)); R(d, x - 1, 19, 3, 2, (255, 230, 150))
+    R(d, 0, 76, W, 16, (170, 110, 80)); R(d, 0, 76, W, 1, (140, 90, 65))
+    R(d, 40, 28, 30, 30, (120, 80, 60)); R(d, 42, 30, 26, 26, (150, 200, 235))
+    R(d, 54, 30, 2, 26, (120, 80, 60)); R(d, 42, 42, 26, 2, (120, 80, 60)); d.ellipse([60, 31, 66, 37], fill=(255, 230, 140))
+    R(d, 80, 44, 28, 2, (120, 80, 60))
     for x, c in [(83, (90, 160, 90)), (93, (70, 140, 80)), (102, (110, 170, 90))]:
-        R(d, x, 21, 4, 5, (200, 110, 80)); d.ellipse([x - 2, 15, x + 5, 22], fill=c)
-    R(d, 6, 14, 26, 14, (90, 60, 50)); R(d, 7, 15, 24, 12, (250, 240, 220))
-    for x, y in [(10, 18), (14, 18), (18, 18), (22, 18), (26, 18), (10, 22), (16, 22), (22, 22)]:
+        R(d, x, 39, 4, 5, (200, 110, 80)); d.ellipse([x - 2, 33, x + 5, 40], fill=c)
+    R(d, 6, 32, 26, 14, (90, 60, 50)); R(d, 7, 33, 24, 12, (250, 240, 220))
+    for x, y in [(10, 36), (14, 36), (18, 36), (22, 36), (26, 36), (10, 40), (16, 40), (22, 40)]:
         R(d, x, y, 3, 2, (200, 110, 80))
-    for y in range(74, H):
+    for y in range(92, H):
         for x in range(W):
-            plank = (y - 74) // 6; seam = (x + plank * 13) % 28 == 0 or (y - 74) % 6 == 5
-            im.putpixel((x, y), (150, 100, 65, 255) if seam else ((190, 135, 90, 255) if plank % 2 else (182, 128, 84, 255)))
-    d.ellipse([28, 88, 84, 106], fill=(200, 90, 90)); d.ellipse([34, 91, 78, 103], fill=(235, 180, 110))
+            plank = (y - 92) // 7; seam = (x + plank * 13) % 28 == 0 or (y - 92) % 7 == 6
+            k = min(24, (y - 92) // 8 * 2)
+            im.putpixel((x, y), (150 - k, 100 - k, 65 - k // 2, 255) if seam else ((190 - k, 135 - k, 90 - k // 2, 255) if plank % 2 else (182 - k, 128 - k, 84 - k // 2, 255)))
+    d.ellipse([24, 100, 88, 122], fill=(200, 90, 90)); d.ellipse([30, 103, 82, 119], fill=(235, 180, 110))
     return im
 
 
 VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe}
 
 # Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı).
+# zone: kedilerin dolaştığı alan; dükkân paneli açıkken de görünür kalacak şekilde ekranın üst yarısında.
 VENUE_LAYOUT = {
     "sokak": {
-        "itemSlots": {"box": {"x": 20, "y": 92}, "bowl": {"x": 60, "y": 101}, "yarn": {"x": 76, "y": 106}},
-        "catSpots": [{"x": 32, "y": 96}, {"x": 48, "y": 104}, {"x": 66, "y": 90}, {"x": 88, "y": 100}, {"x": 14, "y": 106}, {"x": 80, "y": 108}],
+        "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "itemSlots": {"box": {"x": 20, "y": 104}, "bowl": {"x": 60, "y": 112}, "yarn": {"x": 80, "y": 116}},
     },
     "bahce": {
-        "itemSlots": {"cathouse": {"x": 20, "y": 90}, "cushion": {"x": 56, "y": 100}, "scratcher": {"x": 98, "y": 98}},
-        "catSpots": [{"x": 40, "y": 92}, {"x": 60, "y": 104}, {"x": 78, "y": 90}, {"x": 28, "y": 106}, {"x": 90, "y": 106}, {"x": 48, "y": 84}],
+        "zone": {"minX": 10, "maxX": 100, "minY": 98, "maxY": 116},
+        "itemSlots": {"cathouse": {"x": 20, "y": 106}, "cushion": {"x": 58, "y": 114}, "scratcher": {"x": 98, "y": 112}},
     },
     "kafe": {
-        "itemSlots": {"counter": {"x": 22, "y": 86}, "cattree": {"x": 98, "y": 104}},
-        "catSpots": [{"x": 44, "y": 92}, {"x": 62, "y": 100}, {"x": 74, "y": 88}, {"x": 36, "y": 106}, {"x": 58, "y": 108}, {"x": 80, "y": 104}],
+        "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "itemSlots": {"counter": {"x": 22, "y": 100}, "cattree": {"x": 98, "y": 116}},
     },
 }
 

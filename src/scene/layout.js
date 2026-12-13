@@ -1,5 +1,6 @@
+// Sahne dikey: telefonun tamamını kaplayacak şekilde çizilir; zemin (kedilerin dolaştığı yer) üst yarıda.
 export const SCENE_W = 112;
-export const SCENE_H = 110;
+export const SCENE_H = 240;
 export const MAX_VISIBLE_CATS = 6;
 
 /** Sahnede görünecek kediler: en son açılan 6 cins. */
@@ -7,7 +8,28 @@ export function visibleCats(state) {
   return state.breeds.slice(-MAX_VISIBLE_CATS);
 }
 
-/** Sahneyi verilen alana sığdıran en büyük tam sayı büyütme (en az 1). */
-export function computeScale(cssWidth, cssHeight) {
-  return Math.max(1, Math.floor(Math.min(cssWidth / SCENE_W, cssHeight / SCENE_H)));
+/** Ekranı boşluk bırakmadan dolduran büyütme (taşan kısım kırpılır). */
+export function coverScale(cssWidth, cssHeight) {
+  return Math.max(cssWidth / SCENE_W, cssHeight / SCENE_H);
+}
+
+/** Yürüme alanında rastgele bir nokta. */
+export function randomPoint(zone, rnd = Math.random) {
+  return {
+    x: zone.minX + rnd() * (zone.maxX - zone.minX),
+    y: zone.minY + rnd() * (zone.maxY - zone.minY),
+  };
+}
+
+/** Kediyi hedefe doğru speed (px/sn) hızla yürütür; vardıysa true. dir: 1 sağa, -1 sola. */
+export function stepToward(cat, target, speed, dt) {
+  const dx = target.x - cat.x;
+  const dy = target.y - cat.y;
+  const dist = Math.hypot(dx, dy);
+  if (Math.abs(dx) > 0.01) cat.dir = dx > 0 ? 1 : -1;
+  const step = speed * dt;
+  if (dist <= step) { cat.x = target.x; cat.y = target.y; return true; }
+  cat.x += (dx / dist) * step;
+  cat.y += (dy / dist) * step;
+  return false;
 }

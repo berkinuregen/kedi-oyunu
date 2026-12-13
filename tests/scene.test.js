@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, computeScale } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
   it('en fazla 6 kedi, en son açılanlar öncelikli', () => {
-    const s = makeState({ breeds: BREEDS.map((b) => b.id) });
-    const v = visibleCats(s);
+    const v = visibleCats(makeState({ breeds: BREEDS.map((b) => b.id) }));
     expect(v).toHaveLength(6);
     expect(v).toContain('altin');
     expect(v).not.toContain('sarman');
@@ -14,9 +13,41 @@ describe('sahne yerleşimi', () => {
   it('tek kedi varsa yalnızca o', () => {
     expect(visibleCats(makeState())).toEqual(['sarman']);
   });
-  it('112×110 sahneyi sığdıran en büyük tam sayı ölçek', () => {
-    expect(computeScale(390, 380)).toBe(3);
-    expect(computeScale(100, 100)).toBe(1);
-    expect(computeScale(1000, 300)).toBe(2);
+  it('sahne dikey ve tam ekranı kaplar (cover)', () => {
+    expect(SCENE_W).toBe(112);
+    expect(SCENE_H).toBe(240);
+    // iPhone 390×844: yükseklik belirler
+    expect(coverScale(390, 844)).toBeCloseTo(844 / 240);
+    // küçük Android 360×640: genişlik belirler
+    expect(coverScale(360, 640)).toBeCloseTo(360 / 112);
+    // her iki kenar da dolar
+    for (const [w, h] of [[390, 844], [360, 640], [1024, 768]]) {
+      const s = coverScale(w, h);
+      expect(SCENE_W * s).toBeGreaterThanOrEqual(w - 0.001);
+      expect(SCENE_H * s).toBeGreaterThanOrEqual(h - 0.001);
+    }
+  });
+});
+
+describe('kedilerin dolaşması', () => {
+  const zone = { minX: 8, maxX: 104, minY: 94, maxY: 114 };
+  it('rastgele hedef her zaman yürüme alanının içinde', () => {
+    for (let i = 0; i < 200; i++) {
+      const p = randomPoint(zone);
+      expect(p.x).toBeGreaterThanOrEqual(zone.minX);
+      expect(p.x).toBeLessThanOrEqual(zone.maxX);
+      expect(p.y).toBeGreaterThanOrEqual(zone.minY);
+      expect(p.y).toBeLessThanOrEqual(zone.maxY);
+    }
+  });
+  it('hedefe doğru hızla ilerler, geçmez, varınca true döner', () => {
+    const cat = { x: 10, y: 100 };
+    expect(stepToward(cat, { x: 30, y: 100 }, 12, 1)).toBe(false);
+    expect(cat.x).toBeCloseTo(22);
+    expect(cat.dir).toBe(1);
+    expect(stepToward(cat, { x: 30, y: 100 }, 12, 1)).toBe(true);
+    expect(cat.x).toBe(30);
+    stepToward(cat, { x: 0, y: 100 }, 12, 0.5);
+    expect(cat.dir).toBe(-1);
   });
 });

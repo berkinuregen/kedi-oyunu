@@ -1,9 +1,11 @@
 import VENUE_LAYOUT from '../data/venues.json';
-import { SCENE_W, SCENE_H, visibleCats, computeScale } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward } from './layout.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
-const IDLE_CHOICES = ['idle', 'sit', 'lick', 'lay', 'stretch', 'eat', 'sit', 'idle'];
+const POSES = ['idle', 'sit', 'lick', 'lay', 'stretch', 'eat', 'sit', 'meow'];
+const WALK_CHANCE = 0.5;
+const WALK_SPEED = 11; // sahne pikseli / sn
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -16,59 +18,74 @@ export function createScene(canvas, assets) {
 
   let scale = 1;
   let venue = null;
-  const cats = new Map(); // breedId → {spot, anim, t, frame, until, flip}
+  const cats = new Map(); // breedId → {x, y, dir, target, anim, t, frame, until}
   const hearts = [];
   const puffs = []; // eşya alınınca çıkan toz
-  const motes = Array.from({ length: 10 }, () => ({ x: Math.random() * SCENE_W, y: rand(20, 90), p: Math.random() * 6.28 }));
+  const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(10, 118), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
     return assets.manifest[anim]?.frames ?? Math.round(assets.cats[breed][anim].width / FRAME);
   }
 
-  function setAnim(cat, anim) {
-    cat.anim = anim; cat.t = 0; cat.frame = 0; cat.until = rand(4, 8);
+  function setAnim(cat, anim, hold = rand(3, 7)) {
+    cat.anim = anim; cat.t = 0; cat.frame = 0; cat.until = hold;
+  }
+
+  /** Sıradaki davranış: ya rastgele bir yere yürü ya da bir poz al. */
+  function chooseNext(cat, zone) {
+    if (Math.random() < WALK_CHANCE) {
+      cat.target = randomPoint(zone);
+      setAnim(cat, 'walk', Infinity);
+    } else {
+      cat.target = null;
+      setAnim(cat, POSES[Math.floor(Math.random() * POSES.length)]);
+    }
   }
 
   function syncCats(state) {
     const wanted = visibleCats(state);
-    const spots = VENUE_LAYOUT[state.venue].catSpots;
+    const zone = VENUE_LAYOUT[state.venue].zone;
     if (venue !== state.venue) { cats.clear(); venue = state.venue; }
     for (const id of [...cats.keys()]) if (!wanted.includes(id)) cats.delete(id);
-    wanted.forEach((id, i) => {
-      if (!cats.has(id)) {
-        const cat = { spot: spots[i % spots.length], flip: i % 2 === 1 };
-        setAnim(cat, IDLE_CHOICES[i % IDLE_CHOICES.length]);
-        cats.set(id, cat);
-      } else {
-        cats.get(id).spot = spots[i % spots.length];
-      }
-    });
+    for (const id of wanted) {
+      if (cats.has(id)) continue;
+      const p = randomPoint(zone);
+      const cat = { x: p.x, y: p.y, dir: Math.random() < 0.5 ? 1 : -1, target: null };
+      chooseNext(cat, zone);
+      cats.set(id, cat);
+    }
   }
 
   return {
+    /** Sahneyi ekranı boşluk bırakmadan kaplayacak şekilde büyütür; yatayda ortalar, fazlası alttan kırpılır. */
     resize(cssWidth, cssHeight) {
-      scale = computeScale(cssWidth, cssHeight);
+      scale = coverScale(cssWidth, cssHeight);
       canvas.style.width = `${SCENE_W * scale}px`;
       canvas.style.height = `${SCENE_H * scale}px`;
+      canvas.style.left = `${(cssWidth - SCENE_W * scale) / 2}px`;
     },
 
     update(dt, state) {
       syncCats(state);
+      const zone = VENUE_LAYOUT[state.venue].zone;
       for (const [id, cat] of cats) {
         cat.t += dt;
         const n = frameCount(id, cat.anim);
         const fps = FPS[cat.anim] ?? FPS.default;
         const f = Math.floor(cat.t * fps);
+        if (cat.anim === 'walk' && cat.target) {
+          cat.frame = f % n;
+          if (stepToward(cat, cat.target, WALK_SPEED, dt)) chooseNext(cat, zone);
+          continue;
+        }
         if (ONCE[cat.anim] && f >= n) { setAnim(cat, ONCE[cat.anim]); continue; }
         cat.frame = n > 1 ? f % n : 0;
         cat.until -= dt;
-        if (cat.until <= 0 && !ONCE[cat.anim]) {
-          setAnim(cat, IDLE_CHOICES[Math.floor(Math.random() * IDLE_CHOICES.length)]);
-        }
+        if (cat.until <= 0 && !ONCE[cat.anim]) chooseNext(cat, zone);
       }
       for (const m of motes) {
         m.p += dt; m.x += Math.sin(m.p * 0.7) * dt * 3; m.y += Math.cos(m.p * 0.5) * dt * 2 - (state.venue === 'bahce' ? dt * 1.5 : 0);
-        if (m.y < 4) m.y = 96;
+        if (m.y < 4) m.y = 118;
         if (m.x < 0) m.x += SCENE_W; if (m.x > SCENE_W) m.x -= SCENE_W;
       }
       for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
@@ -93,13 +110,14 @@ export function createScene(canvas, assets) {
       for (const [id, cat] of cats) {
         const img = assets.cats[id][cat.anim];
         const footY = assets.manifest[cat.anim]?.footY ?? 32;
-        const x = cat.spot.x - FRAME / 2;
-        const y = cat.spot.y - footY;
+        const cx = Math.round(cat.x);
+        const x = cx - FRAME / 2;
+        const y = Math.round(cat.y) - footY;
         drawables.push({
-          y: cat.spot.y + 0.5,
+          y: cat.y + 0.5,
           draw: () => {
             ctx.save();
-            if (cat.flip) { ctx.translate(cat.spot.x * 2, 0); ctx.scale(-1, 1); }
+            if (cat.dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
             ctx.drawImage(img, cat.frame * FRAME, 0, FRAME, FRAME, x, y, FRAME, FRAME);
             ctx.restore();
           },
@@ -133,7 +151,7 @@ export function createScene(canvas, assets) {
       let best = null;
       let bestD = Infinity;
       for (const [id, cat] of cats) {
-        const d = Math.hypot(cat.spot.x - x, cat.spot.y - 8 - y);
+        const d = Math.hypot(cat.x - x, cat.y - 8 - y);
         if (d < bestD) { bestD = d; best = id; }
       }
       return best;
@@ -153,8 +171,9 @@ export function createScene(canvas, assets) {
     react(breedId) {
       const cat = cats.get(breedId);
       if (!cat) return;
+      cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
-      hearts.push({ x: cat.spot.x + rand(-4, 4), y: cat.spot.y - 20, t: 0 });
+      hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20, t: 0 });
     },
   };
 }

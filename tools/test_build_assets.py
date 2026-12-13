@@ -25,13 +25,15 @@ def main():
             if manifest.get(a, {}).get("frames") is None: errors.append(f"manifest: {a}")
     for v in ["sokak", "bahce", "kafe"]:
         im = Image.open(PUB / "venues" / f"{v}.png")
-        if im.size != (112, 110): errors.append(f"mekân boyutu: {v} {im.size}")
+        if im.size != (112, 240): errors.append(f"mekân boyutu: {v} {im.size}")
     iv = item_venues()
     for item in iv:
         if not (PUB / "items" / f"{item}.png").exists(): errors.append(f"eşya eksik: {item}")
     venues = json.loads((ROOT / "src/data/venues.json").read_text())
     for v in ["sokak", "bahce", "kafe"]:
-        if len(venues[v]["catSpots"]) != 6: errors.append(f"{v}: 6 catSpot değil")
+        z = venues[v].get("zone")
+        if not z or not (0 < z["minX"] < z["maxX"] < 112 and 60 < z["minY"] < z["maxY"] <= 118):
+            errors.append(f"{v}: yürüme alanı (zone) yok ya da ekranın üst yarısında değil")
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")
     lic = (ROOT / "assets/LISANSLAR.md").read_text()

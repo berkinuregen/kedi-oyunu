@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 const count = (page) => page.locator('.hud-count').textContent().then(Number);
+/** Kedilerin dolaştığı zemine dokun (sahne pikseli y≈105, dükkân panelinin üstü). */
+async function tapFloor(page) {
+  const scene = page.locator('#scene');
+  const box = await scene.boundingBox();
+  const vw = page.viewportSize().width;
+  await scene.tap({ position: { x: vw / 2 - box.x, y: box.height * (105 / 240) } });
+}
 
 test.beforeEach(async ({ page }) => {
   page.errors = [];
@@ -18,16 +25,13 @@ test('açılır, konsol hatası yok', async ({ page }, info) => {
 
 test('kediye 20 dokunuş sayacı artırır', async ({ page }) => {
   await page.goto('/');
-  const scene = page.locator('#scene');
-  const box = await scene.boundingBox();
-  for (let i = 0; i < 20; i++) await scene.tap({ position: { x: box.width * 0.3, y: box.height * 0.85 } });
+  for (let i = 0; i < 20; i++) await tapFloor(page);
   await expect.poll(() => count(page)).toBeGreaterThanOrEqual(20);
 });
 
 test('15 mırlamayla kap alınır ve yenilemeden sonra durur', async ({ page }) => {
   await page.goto('/');
-  const scene = page.locator('#scene');
-  for (let i = 0; i < 16; i++) await scene.tap();
+  for (let i = 0; i < 16; i++) await tapFloor(page);
   await page.locator('.row').nth(1).locator('.row-buy').tap();
   await expect(page.locator('.row').nth(1).locator('.row-owned')).toHaveText('x1');
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
@@ -44,6 +48,26 @@ test('bahçe açılınca taşınma penceresi çıkar', async ({ page }, info) =>
   await expect(page.locator('.modal-overlay')).toHaveCount(0);
   await expect(page.locator('.row.locked')).toHaveCount(2); // yalnızca kafe eşyaları kilitli
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce.png` });
+});
+
+test('sahne bütün ekranı boşluksuz kaplar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#loading')).toHaveCount(0);
+  const { w, h } = page.viewportSize() ? { w: page.viewportSize().width, h: page.viewportSize().height } : {};
+  const box = await page.locator('#scene').boundingBox();
+  expect(box.x).toBeLessThanOrEqual(0.5);
+  expect(box.y).toBeLessThanOrEqual(0.5);
+  expect(box.x + box.width).toBeGreaterThanOrEqual(w - 0.5);
+  expect(box.y + box.height).toBeGreaterThanOrEqual(h - 0.5);
+});
+
+test('kediler yürüyerek yer değiştirir', async ({ page }) => {
+  await page.goto('/?debug=1&purrs=1e6');
+  await page.locator('.modal .primary').tap();
+  const shot = () => page.locator('#scene').evaluate((c) => c.toDataURL());
+  const a = await shot();
+  await page.waitForTimeout(2500);
+  expect(await shot()).not.toBe(a);
 });
 
 test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
