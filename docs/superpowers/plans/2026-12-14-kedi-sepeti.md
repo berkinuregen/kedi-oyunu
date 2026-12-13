@@ -17,7 +17,7 @@
 - Havuz = turdaki mekâna kadar (dahil) mekânların cinsleri; sahiplendirmede sokağa döner.
 - Garanti: `pity` 9 iken açılan sepet, havuzda sahip olunmayan cins varsa yeni cins verir; yeni cins çıkınca `pity` 0, değilse +1.
 - Yıldız: tekrar çıkan sahip olunan cins +1 yıldız, en fazla 5; üretim çarpanına `(1 + 0.005 × toplam yıldız)`; 5★ tekrar çıkarsa o anki sepet fiyatı kadar mırlama iadesi (n değişmez).
-- Fiyat: `max(100, 120 × coşkusuz üretim/sn) × 1.35^n`, n = turdaki ücretli açılış; sabitler denge simülasyonuyla ayarlanabilir ama spec hedefleri korunur.
+- Fiyat: `max(100, 20 × coşkusuz üretim/sn) × 1.15^n` (simülasyonla ayarlandı), n = turdaki ücretli açılış; sabitler denge simülasyonuyla ayarlanabilir ama spec hedefleri korunur.
 - Bedava sepet: turda yeni mekâna ilk ulaşınca +1; günlük 7. gün +1; her 5. altın kedi dokunuşunda +1; eski kayıt ilk yüklemede bir kerelik +3.
 - Sahne ölçeği: cins kedisi `0.5 + 0.1 × yıldız`; `legacyAdult` listesindeki cinsler tam boy.
 - Kayıt: v2 içinde isteğe bağlı `stars {}`, `basket {paid, free, pity}`, `legacyAdult []`, `stats.baskets`; eksik → varsayılan; geçersiz → diğer alanlar gibi reddedilir; şema sürümü artmaz.

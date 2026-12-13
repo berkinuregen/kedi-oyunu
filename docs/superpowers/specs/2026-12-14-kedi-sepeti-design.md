@@ -78,7 +78,7 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - Fiyat üretime bağlıdır, böylece her mekânda anlamlı kalır:
   `fiyat = max(TABAN, SÜRE_SN × coşkusuz üretim/sn) × BÜYÜME^n`, `n` = bu turda mırlamayla açılan
   sepet sayısı (sahiplendirmede 0'a döner). Bedava sepetler `n`'yi artırmaz. Başlangıç değerleri
-  (simülasyonla ayarlanır): TABAN 100, SÜRE_SN 120, BÜYÜME 1.35. *(Bizim kararımız — sabit tabanlı
+  (simülasyonla ayarlanır): TABAN 100, SÜRE_SN 20, BÜYÜME 1.15 (simülasyonla ayarlandı; ilk önerilen 120 sn / 1.35 ilk turda yalnızca 4–6/10 cins topluyordu). *(Bizim kararımız — sabit tabanlı
   fiyat kafe/otelde anlamsızlaşırdı.)*
 - Denge hedefleri (sabitleri plan aşamasında simülasyonla ayarla): ilk sepet oyunun ilk ~2 dakikasında
   alınabilir; denge simülasyonundaki ilk turda oyuncu, gelirinin ~%10'unu sepete ayırarak kafeye
