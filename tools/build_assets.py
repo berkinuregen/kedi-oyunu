@@ -296,6 +296,531 @@ ITEM_ART = {
 }
 
 
+# ---------------------------------------------------------------- eşya kademeleri (geliştirme 1–4)
+# Her kademe bir öncekinin üstüne çizilir (birikimli): 1 = dolgunluk/detay, 2 = renk/kenar,
+# 3 = altın/özel süs, 4 = parıltı/taç. Tuval kademe 0'dan en çok 4 px geniş/yüksek; taban
+# alt-ortaya yapıştırılır, böylece sahnedeki alt kenar ve yatay merkez aynı kalır.
+GOLD, GOLD_L, GOLD_D = (240, 196, 70), (255, 236, 150), (170, 120, 40)
+WHITE, RUBY, SAPPHIRE, EMERALD = (255, 255, 255), (220, 50, 80), (70, 130, 240), (60, 200, 120)
+SPARK = (255, 244, 170)
+
+
+class Tier:
+    """Kademe tuvali: çizimler kademe 0 koordinatlarında yapılır, kaydırma burada eklenir."""
+
+    def __init__(self, base, pw=4, ph=4):
+        self.ox, self.oy = pw // 2, ph
+        self.im = Image.new("RGBA", (base.width + pw, base.height + ph))
+        self.im.alpha_composite(base, (self.ox, self.oy))
+        self.d = ImageDraw.Draw(self.im)
+
+    def _xy(self, pts):
+        return [(x + self.ox, y + self.oy) for x, y in pts]
+
+    def R(self, x, y, w, h, c):
+        R(self.d, x + self.ox, y + self.oy, w, h, c)
+
+    def p(self, x, y, c):
+        x, y = x + self.ox, y + self.oy
+        if 0 <= x < self.im.width and 0 <= y < self.im.height:
+            self.im.putpixel((x, y), c if len(c) == 4 else (*c, 255))
+
+    def pts(self, pts, c):
+        for x, y in pts:
+            self.p(x, y, c)
+
+    def ellipse(self, box, c):
+        x0, y0, x1, y1 = box; self.d.ellipse([x0 + self.ox, y0 + self.oy, x1 + self.ox, y1 + self.oy], fill=c)
+
+    def polygon(self, pts, c):
+        self.d.polygon(self._xy(pts), fill=c)
+
+    def line(self, pts, c):
+        self.d.line(self._xy(pts), fill=c)
+
+    def rows(self, x, y, rows, colors):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    self.p(x + i, y + j, colors[ch])
+
+    def recolor(self, mapping, box=None):
+        """Birebir renk eşlemesi (isteğe bağlı kutu içinde, kademe 0 koordinatlarında)."""
+        px = self.im.load()
+        x0, y0, x1, y1 = (0, 0, self.im.width, self.im.height) if box is None else (
+            box[0] + self.ox, box[1] + self.oy, box[2] + self.ox, box[3] + self.oy)
+        for y in range(max(0, y0), min(self.im.height, y1)):
+            for x in range(max(0, x0), min(self.im.width, x1)):
+                r, g, b, a = px[x, y]
+                if a and (r, g, b) in mapping:
+                    c = mapping[(r, g, b)]
+                    px[x, y] = c if len(c) == 4 else (*c, a)
+
+    def sparkle(self, x, y, big=False):
+        self.p(x, y, WHITE)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            self.p(x + dx, y + dy, SPARK)
+            if big:
+                self.p(x + 2 * dx, y + 2 * dy, (255, 220, 120, 200))
+
+    def crown(self, x, y, small=False):
+        if small:  # 5×3
+            self.rows(x, y, ["L.L.L", "GGRGG", "DDDDD"], {"L": GOLD_L, "G": GOLD, "R": RUBY, "D": GOLD_D})
+        else:  # 7×4
+            self.rows(x, y, ["L..L..L", "GL.G.LG", "GGGRGGG", "DDDDDDD"], {"L": GOLD_L, "G": GOLD, "R": RUBY, "D": GOLD_D})
+
+    def fish(self, x, y, body=(160, 200, 230), dark=(90, 140, 190), flip=False):
+        rows = ["t..bbb.", "ttbbbeb", "t..bbb."]
+        if flip:
+            rows = [r[::-1] for r in rows]
+        self.rows(x, y, rows, {"t": dark, "b": body, "e": (30, 30, 40)})
+
+    def bell(self, x, y):  # 3×4 altın çıngırak
+        self.rows(x, y, [".D.", "GLG", "GGG", "DdD"], {"D": GOLD_D, "G": GOLD, "L": GOLD_L, "d": (90, 60, 20)})
+
+
+def tiers(base_fn, layers, pw=4, ph=4):
+    t = Tier(base_fn(), pw, ph); out = []
+    for layer in layers:
+        layer(t); out.append(t.im.copy())
+    return out
+
+
+# --- Mama Kabı: mama tepesi → kırmızı şerit → altın kenar + balık → altın kap, parıltı
+def bowl_tiers():
+    A, AL, AD = (150, 95, 45), (200, 140, 75), (105, 62, 28)
+    c, b, B = (30, 70, 110), (60, 130, 190), (110, 180, 230)
+
+    def t1(t):
+        t.R(2, 0, 8, 1, A); t.R(3, -1, 6, 1, A); t.R(4, -2, 4, 1, A)
+        t.pts([(4, -2), (6, -1), (3, 0), (8, 0), (5, 1), (9, 1)], AL); t.pts([(6, -2), (4, -1), (7, 0), (2, 1)], AD)
+
+    def t2(t):
+        t.R(1, 4, 10, 1, (220, 60, 70)); t.pts([(2, 4), (5, 4), (8, 4)], WHITE)
+        t.pts([(1, 3), (2, 3)], (190, 230, 250)); t.recolor({c: (24, 50, 96)})
+
+    def t3(t):
+        t.recolor({(24, 50, 96): GOLD_D}); t.R(1, 2, 10, 1, GOLD); t.R(0, 3, 1, 1, GOLD); t.R(11, 3, 1, 1, GOLD)
+        t.p(2, 2, GOLD_L); t.p(3, 2, GOLD_L)
+        t.fish(2, -3)
+
+    def t4(t):
+        t.recolor({b: GOLD, B: GOLD_L, (24, 50, 96): GOLD_D, (190, 230, 250): WHITE})
+        t.pts([(2, 4), (5, 4), (8, 4)], SAPPHIRE); t.p(5, 4, RUBY)
+        t.sparkle(-1, 0); t.sparkle(12, -2); t.p(10, -4, SPARK); t.p(0, -3, WHITE)
+    return tiers(item_bowl, [t1, t2, t3, t4])
+
+
+# --- Karton Kutu: battaniye → kalp çıkartmalı mavi bant → altın köşe + isim levhası → taç
+def box_tiers():
+    def t1(t):
+        pink, pinkd = (230, 120, 130), (190, 80, 100)
+        t.R(7, 3, 20, 3, pink); t.R(7, 5, 20, 1, pinkd)
+        for x in range(8, 26, 3):
+            t.R(x, 3, 1, 3, (250, 200, 200))
+        t.R(9, 6, 5, 6, pink); t.R(9, 11, 5, 1, pinkd)
+        for x in (10, 12): t.R(x, 6, 1, 6, (250, 200, 200))
+        t.pts([(9, 12), (11, 12), (13, 12)], pinkd)
+
+    def t2(t):
+        tape = (90, 160, 210)
+        t.R(16, 6, 2, 14, tape); t.R(6, 6, 22, 2, tape); t.R(16, 6, 2, 1, (150, 200, 235))
+        t.rows(20, 10, [".r.r.", "rrrrr", "rrrrr", ".rrr.", "..r.."], {"r": (220, 60, 80)}); t.p(21, 11, (255, 170, 180))
+        t.R(6, 19, 22, 1, (110, 80, 50))
+
+    def t3(t):
+        for x, y in ((6, 6), (25, 6), (6, 17), (25, 17)):
+            t.R(x, y, 3, 3, GOLD); t.p(x, y, GOLD_L)
+        t.R(6, 6, 22, 1, GOLD_L); t.R(6, 7, 22, 1, GOLD)
+        t.R(14, 13, 6, 4, GOLD); t.R(14, 13, 6, 1, GOLD_L); t.R(14, 16, 6, 1, GOLD_D); t.R(15, 14, 4, 2, (120, 80, 30))
+        t.pts([(0, 1), (33, 1)], GOLD)
+
+    def t4(t):
+        t.crown(14, -3)
+        t.sparkle(1, -2); t.sparkle(32, -2); t.sparkle(29, 12, True); t.p(3, 10, SPARK)
+        t.p(16, 14, RUBY); t.p(17, 14, SAPPHIRE)
+    return tiers(item_box, [t1, t2, t3, t4])
+
+
+# --- Yün Yumak: şiş + dolgun → ikinci renk yumak → altın çıngırak → taç
+def yarn_tiers():
+    p, P = (200, 70, 120), (240, 120, 160)
+
+    def t1(t):
+        wood, knob = (200, 160, 100), (140, 90, 50)
+        t.line([(6, 2), (10, -2)], wood); t.line([(7, 3), (12, 0)], wood)
+        t.p(10, -2, knob); t.p(11, -3, knob); t.p(12, 0, knob); t.p(13, -1, knob)
+        t.pts([(3, 1), (6, 2), (4, 4), (7, 4)], (255, 190, 210))
+
+    def t2(t):
+        bl, BL = (60, 110, 200), (120, 170, 240)
+        t.rows(-2, 3, [".bbb.", "bBbBb", "bBBbb", ".bbb."], {"b": bl, "B": BL})
+        t.recolor({p: (180, 50, 110)}, (0, 0, 11, 6))
+        t.pts([(2, 2), (3, 3), (4, 3), (6, 4), (7, 4)], (250, 210, 90))
+
+    def t3(t):
+        t.R(8, 6, 3, 1, GOLD); t.p(8, 7, GOLD)
+        t.bell(9, 4)
+        t.pts([(10, -2), (11, -3), (12, 0), (13, -1)], GOLD)
+
+    def t4(t):
+        t.crown(2, -3, small=True)
+        t.sparkle(-1, -2); t.sparkle(8, -3); t.p(13, 3, WHITE); t.p(-2, 1, SPARK)
+    return tiers(item_yarn, [t1, t2, t3, t4])
+
+
+# --- Minder: düğmeli dolgun → beyaz biye + desen → altın püskül saçak → taç
+def cushion_tiers():
+    pu, PU, dk = (120, 95, 175), (165, 140, 215), (90, 70, 140)
+
+    def t1(t):
+        t.ellipse([2, -1, 25, 6], PU); t.ellipse([4, -1, 23, 3], (190, 170, 235))
+        for x in (7, 13, 19):
+            t.p(x, 3, dk); t.p(x + 1, 3, dk); t.p(x, 2, (210, 195, 245))
+
+    def t2(t):
+        t.recolor({pu: (150, 60, 140), PU: (210, 120, 190), (190, 170, 235): (240, 170, 215), dk: (110, 40, 100), (210, 195, 245): (255, 220, 240)})
+        for x in range(2, 26):
+            t.p(x, 8, WHITE)
+        for x in range(4, 24, 4):
+            t.p(x, 6, (255, 220, 240)); t.p(x + 1, 5, (255, 220, 240)) if x % 8 == 4 else None
+
+    def t3(t):
+        for x in range(3, 25, 2):
+            t.p(x, 10, GOLD)
+        t.recolor({(240, 210, 120): GOLD})
+        for x in (-2, 28):
+            t.R(x, 3, 2, 1, GOLD_D); t.R(x, 4, 2, 4, GOLD); t.p(x, 8, GOLD_D); t.p(x + 1, 8, GOLD_D)
+
+    def t4(t):
+        t.crown(11, -4)
+        t.sparkle(4, -2); t.sparkle(24, -2, False); t.p(-1, 0, WHITE); t.p(28, 0, SPARK)
+        t.p(13, 3, RUBY); t.p(14, 3, RUBY)
+    return tiers(item_cushion, [t1, t2, t3, t4])
+
+
+# --- Tırmalama Tahtası (tepe tahtası = oturma yeri, üstüne çizilmez)
+def scratcher_tiers():
+    board = (130, 170, 190)
+
+    def t1(t):
+        t.R(-1, 29, 18, 1, (180, 150, 110)); t.R(-2, 30, 20, 4, board); t.R(-2, 33, 20, 1, (100, 140, 160))
+        for y in range(4, 30, 3):
+            t.R(5, y, 6, 1, (175, 150, 105))
+        t.line([(2, 3), (1, 12)], (200, 70, 120)); t.rows(0, 13, [".m.", "mmm", "mmm"], {"m": (150, 150, 160)}); t.p(0, 13, (240, 160, 180))
+
+    def t2(t):
+        nb, nbl = (120, 90, 180), (170, 140, 225)
+        t.recolor({board: nb, (100, 140, 160): (80, 60, 130)})
+        t.R(2, 0, 12, 1, nbl); t.R(-2, 30, 20, 1, nbl)
+        for x in range(-1, 17, 3):
+            t.p(x, 32, WHITE)
+
+    def t3(t):
+        t.R(4, 3, 8, 1, GOLD); t.R(4, 28, 8, 2, GOLD); t.R(4, 28, 8, 1, GOLD_L)
+        t.R(-2, 33, 20, 1, GOLD_D); t.R(2, 2, 12, 1, GOLD)
+        t.recolor({(200, 70, 120): GOLD_D}, (10, 6, 13, 14))
+        t.bell(10, 14)
+
+    def t4(t):
+        t.R(6, 31, 4, 2, RUBY); t.p(6, 31, (255, 140, 160))
+        t.sparkle(-1, 22, True); t.sparkle(16, 8); t.p(15, 20, WHITE); t.p(-2, 5, SPARK); t.p(14, 25, SPARK)
+    return tiers(item_scratcher, [t1, t2, t3, t4])
+
+
+# --- Kedi Evi: baca + paspas → mavi kiremit + çiçek → altın kapı kemeri → taç
+def cathouse_tiers():
+    roof, roofd, wall = (120, 70, 60), (95, 55, 48), (200, 90, 70)
+
+    def t1(t):
+        t.R(24, 2, 4, 8, (150, 80, 60)); t.R(23, 1, 6, 2, (110, 60, 50))
+        t.R(9, 33, 16, 1, (90, 140, 90)); t.R(10, 33, 1, 1, (140, 190, 120)); t.R(16, 33, 1, 1, (140, 190, 120)); t.R(22, 33, 1, 1, (140, 190, 120))
+        t.R(5, 18, 4, 4, (250, 230, 150)); t.R(5, 20, 4, 1, (170, 70, 55)); t.R(7, 18, 1, 4, (170, 70, 55))
+        t.R(25, 18, 4, 4, (250, 230, 150)); t.R(25, 20, 4, 1, (170, 70, 55)); t.R(27, 18, 1, 4, (170, 70, 55))
+
+    def t2(t):
+        t.recolor({roof: (60, 110, 160), roofd: (40, 80, 120)}, (0, 0, 34, 16))
+        px = t.im.load()
+        for y in range(4, 15):  # kiremit sıraları
+            for x in range(34):
+                X, Y = x + t.ox, y + t.oy
+                if px[X, Y][:3] == (60, 110, 160) and (y % 3 == 0 or (y % 3 == 1 and (x + y) % 4 == 0)):
+                    px[X, Y] = (40, 80, 120, 255)
+        t.R(12, 8, 10, 3, (250, 240, 220))
+        t.line([(0, 15), (16, 2), (33, 15)], WHITE)
+        for x0 in (4, 24):
+            t.R(x0, 23, 6, 2, (120, 80, 50))
+            for i, c in enumerate([(240, 80, 100), (250, 220, 80), (240, 80, 100)]):
+                t.p(x0 + 1 + i * 2, 22, c)
+
+    def t3(t):
+        t.line([(11, 26), (11, 33)], GOLD); t.line([(23, 26), (23, 33)], GOLD)
+        t.d.arc([11 + t.ox, 20 + t.oy, 23 + t.ox, 32 + t.oy], 180, 360, fill=GOLD)
+        t.R(12, 8, 10, 3, GOLD); t.R(12, 8, 10, 1, GOLD_L); t.R(16, 9, 2, 1, (120, 80, 30))
+        t.p(16, 2, GOLD_L); t.p(15, 3, GOLD); t.p(17, 3, GOLD)
+
+    def t4(t):
+        t.crown(13, -2)
+        t.sparkle(2, 8); t.sparkle(31, 9, True); t.p(5, 2, WHITE); t.p(9, 0, SPARK)
+        t.p(14, 9, RUBY); t.p(19, 9, SAPPHIRE)
+    return tiers(item_cathouse, [t1, t2, t3, t4])
+
+
+# --- Kedi Ağacı (tepe ve orta raf oturma yeri): oyuncak fare → halı rengi → altın halkalar → parıltı
+def cattree_tiers():
+    board, boardd = (130, 170, 190), (100, 140, 160)
+
+    def t1(t):
+        t.line([(23, 24), (23, 31)], (200, 70, 120)); t.rows(21, 32, [".gg.", "gggg", ".gg.", "...g"], {"g": (150, 150, 160)}); t.p(22, 32, (240, 160, 180))
+        for y in range(4, 46, 3):
+            t.R(11, y, 4, 1, (180, 160, 120))
+        t.R(-1, 43, 28, 1, (180, 150, 110))
+
+    def t2(t):
+        t.recolor({board: (200, 110, 90), boardd: (150, 70, 60)})
+        for y, x, w in [(0, 3, 22), (20, 5, 18), (44, 1, 25)]:
+            for i in range(x, x + w, 2):
+                t.p(i, y + 3, (240, 180, 150))
+            t.R(x, y, w, 1, (240, 160, 130))
+
+    def t3(t):
+        for y in (8, 16, 32, 40):
+            t.R(11, y, 4, 1, GOLD); t.p(11, y, GOLD_L)
+        t.recolor({(200, 70, 120): GOLD_D}, (22, 23, 25, 32)); t.bell(22, 34)
+        t.recolor({(150, 150, 160): (0, 0, 0, 0)}, (20, 30, 26, 37))
+        for y, x, w in [(0, 3, 22), (20, 5, 18), (44, 1, 25)]:
+            t.p(x, y + 1, GOLD); t.p(x + w - 1, y + 1, GOLD); t.p(x, y + 2, GOLD); t.p(x + w - 1, y + 2, GOLD)
+
+    def t4(t):
+        t.R(10, 46, 6, 2, GOLD); t.p(12, 46, RUBY); t.p(13, 46, RUBY)
+        t.sparkle(1, 10, True); t.sparkle(25, 14); t.sparkle(2, 34); t.p(25, 40, WHITE); t.p(-1, 25, SPARK)
+    return tiers(item_cattree, [t1, t2, t3, t4])
+
+
+# --- Kafe Tezgâhı: pasta + kurabiye kavanozu → çizgili önlük → altın kasa → taç
+def counter_tiers():
+    wood, woodd = (140, 90, 60), (90, 60, 45)
+
+    def t1(t):
+        t.R(17, 4, 4, 8, (200, 230, 240, 200)); t.R(17, 3, 4, 1, (120, 90, 60)); t.R(18, 7, 2, 2, (190, 130, 70)); t.R(18, 10, 2, 1, (190, 130, 70))
+        t.R(33, 2, 5, 2, (250, 245, 235)); t.p(35, 1, (220, 40, 60)); t.R(32, 11, 7, 1, (200, 200, 210))
+        t.R(33, 6, 5, 1, (230, 120, 150))
+
+    def t2(t):
+        for x in range(0, 40, 4):
+            t.R(x, 15, 2, 15, (220, 90, 90)); t.R(x + 2, 15, 2, 15, (250, 240, 225))
+        t.R(0, 12, 40, 3, (60, 40, 32)); t.R(0, 12, 40, 1, (180, 130, 90))
+
+    def t3(t):
+        t.recolor({(170, 175, 185): GOLD}, (4, 2, 16, 12)); t.R(4, 2, 12, 1, GOLD_L); t.R(4, 11, 12, 1, GOLD_D)
+        t.R(0, 12, 40, 1, GOLD_L); t.R(0, 14, 40, 1, GOLD)
+        t.R(17, 3, 4, 1, GOLD)
+
+    def t4(t):
+        t.crown(7, -3)
+        t.sparkle(1, 4); t.sparkle(38, -2, True); t.p(26, 3, WHITE); t.p(23, 0, SPARK)
+        t.R(18, 22, 4, 3, GOLD); t.p(19, 23, RUBY); t.p(20, 23, RUBY)
+    return tiers(item_counter, [t1, t2, t3, t4])
+
+
+# --- Espresso Makinesi: fincanlar üstte + buhar → kırmızı retro gövde → altın kubbe → parıltı
+def espresso_tiers():
+    body, bl, bd = (176, 182, 194), (214, 220, 230), (130, 136, 150)
+
+    def t1(t):
+        for x in (2, 9, 16):
+            t.R(x, -3, 5, 3, (250, 245, 235)); t.p(x + 5, -2, (250, 245, 235)); t.R(x + 1, -3, 3, 1, (110, 70, 45)); t.R(x, -1, 5, 1, (200, 190, 180))
+        t.R(1, 23, 4, 1, (250, 245, 235)); t.R(19, 23, 4, 1, (250, 245, 235))
+        t.pts([(10, 14), (12, 13), (11, 11)], (255, 255, 255, 170))
+
+    def t2(t):
+        t.recolor({body: (200, 60, 60), bl: (240, 110, 100), bd: (150, 36, 44)}, (0, 3, 24, 24))
+        t.R(0, 10, 24, 1, (250, 240, 225)); t.R(0, 3, 24, 1, (250, 240, 225))
+
+    def t3(t):
+        t.R(1, -3, 23, 3, (0, 0, 0, 0))
+        t.ellipse([4, -4, 19, 4], GOLD); t.R(4, 1, 16, 2, GOLD_D); t.R(7, -3, 6, 1, GOLD_L); t.R(11, -4, 2, 1, GOLD_L)
+        t.R(0, 3, 24, 1, GOLD); t.R(0, 24, 24, 1, GOLD); t.R(6, 13, 12, 1, GOLD)
+
+    def t4(t):
+        t.R(10, -4, 4, 1, RUBY); t.p(11, -4, (255, 140, 160))
+        t.sparkle(1, -2); t.sparkle(22, -1, True); t.p(-2, 12, WHITE); t.p(25, 16, SPARK)
+        t.p(4, 6, (255, 255, 255)); t.R(13, 20, 1, 1, SPARK)
+    return tiers(item_espresso, [t1, t2, t3, t4])
+
+
+# --- Hamak: yastık + battaniye → turkuaz çizgi → altın topuzlar → bayrak süsü
+def hammock_tiers():
+    def t1(t):
+        t.ellipse([7, 6, 15, 11], (250, 240, 220)); t.ellipse([8, 7, 13, 9], (255, 255, 245))
+        for x in range(5, 37, 2):
+            tt = (x - 4) / 33; sag = int(4 + 9 * (1 - (2 * tt - 1) ** 2)); t.p(x, 11 + sag, (236, 120, 130))
+
+    def t2(t):
+        t.recolor({(214, 84, 96): (50, 160, 170), (236, 120, 130): (250, 240, 200), (250, 170, 176): (140, 220, 220),
+                   (160, 56, 72): (30, 100, 120), (180, 64, 82): (40, 120, 140)})
+        t.recolor({(120, 82, 54): (240, 240, 235), (160, 118, 82): WHITE, (88, 58, 38): (190, 190, 200), (70, 46, 30): (150, 150, 160)})
+
+    def t3(t):
+        for x in (0, 38):
+            t.R(x - 1, 0, 6, 3, (0, 0, 0, 0))
+            t.ellipse([x - 1, -3, x + 4, 2], GOLD); t.p(x + 1, -2, GOLD_L); t.p(x, -1, GOLD_L)
+            t.R(x, 24, 4, 2, GOLD_D)
+        t.pts([(4, 3), (4, 4), (37, 3), (37, 4)], GOLD)
+
+    def t4(t):
+        cols = [RUBY, (250, 220, 80), SAPPHIRE, EMERALD, (240, 120, 200)]
+        for x in range(4, 38):
+            tt = (x - 4) / 33; y = int(1 + 3 * (1 - (2 * tt - 1) ** 2)); t.p(x, y, (230, 220, 200))
+        for i, x in enumerate(range(7, 36, 5)):
+            tt = (x - 4) / 33; y = int(1 + 3 * (1 - (2 * tt - 1) ** 2))
+            t.rows(x - 1, y + 1, ["fff", ".f."], {"f": cols[i % len(cols)]})
+        t.sparkle(-2, 8); t.sparkle(41, 10); t.p(20, -2, WHITE)
+    return tiers(item_hammock, [t1, t2, t3, t4])
+
+
+# --- Kedi Tüneli: ponpon oyuncak → sarı-mor şerit → altın ağız halkası → taç
+def tunnel_tiers():
+    body, ring, ringl = (88, 150, 184), (60, 108, 138), (130, 190, 220)
+
+    def t1(t):
+        t.R(31, 1, 1, 6, (230, 220, 200)); t.ellipse([29, 7, 33, 11], (250, 130, 60)); t.p(30, 8, (255, 200, 120))
+        t.pts([(12, 6), (17, 9), (22, 5)], (160, 210, 235))
+
+    def t2(t):
+        t.recolor({body: (150, 90, 190), ring: (250, 200, 70), ringl: (255, 236, 150), (140, 200, 228): (190, 140, 230), (52, 94, 120): (100, 50, 140),
+                   (70, 120, 150): (120, 70, 160), (40, 74, 96): (70, 40, 100)}, (0, 0, 38, 18))
+        t.recolor({(160, 210, 235): (230, 200, 255)})
+
+    def t3(t):
+        t.d.ellipse([24 + t.ox, 0 + t.oy, 36 + t.ox, 17 + t.oy], outline=GOLD); t.d.arc([24 + t.ox, 0 + t.oy, 36 + t.ox, 17 + t.oy], 200, 290, fill=GOLD_L)
+        t.d.ellipse([0 + t.ox, 3 + t.oy, 10 + t.ox, 17 + t.oy], outline=GOLD)
+        t.recolor({(250, 130, 60): GOLD, (255, 200, 120): GOLD_L}, (28, 6, 35, 12))
+
+    def t4(t):
+        t.crown(14, -4)
+        t.sparkle(2, 0); t.sparkle(37, 1, False); t.p(9, -3, WHITE); t.p(24, -2, SPARK)
+        t.p(17, 9, RUBY); t.p(18, 9, RUBY)
+    return tiers(item_tunnel, [t1, t2, t3, t4])
+
+
+# --- Teleskop: yıldız haritası → lacivert yıldızlı gövde → altın halkalar → kayan yıldız
+def telescope_tiers():
+    tube, tubel, tubed = (230, 190, 90), (255, 232, 150), (168, 124, 50)
+
+    def t1(t):
+        t.R(18, 35, 8, 6, (240, 225, 190)); t.R(18, 35, 8, 1, (200, 170, 120)); t.R(18, 40, 8, 1, (200, 170, 120))
+        t.pts([(20, 37), (23, 36), (22, 38)], (60, 70, 140)); t.line([(20, 37), (23, 36)], (60, 70, 140))
+        t.R(13, 25, 5, 1, (150, 150, 162)); t.R(11, 25, 2, 2, (110, 110, 120))
+
+    def t2(t):
+        t.recolor({tube: (50, 60, 120), tubel: (90, 110, 180), tubed: (30, 36, 80)})
+        t.pts([(10, 13), (16, 9), (21, 8), (13, 14)], (255, 240, 170)); t.p(19, 6, WHITE)
+
+    def t3(t):
+        for x0 in (9, 18):
+            y0 = 15 - (x0 - 6) * 9 // 18
+            t.line([(x0, y0 - 3), (x0 + 1, y0 + 3)], GOLD); t.line([(x0 + 1, y0 - 3), (x0 + 2, y0 + 3)], GOLD_D)
+        t.R(2, 15, 3, 5, GOLD); t.R(2, 15, 1, 5, GOLD_L)
+        t.R(3, 40, 3, 2, GOLD_D); t.R(24, 40, 3, 2, GOLD_D); t.R(12, 21, 7, 4, GOLD)
+
+    def t4(t):
+        t.line([(2, -2), (9, 1)], (255, 220, 120, 200)); t.line([(5, -2), (9, 0)], (255, 244, 170, 140))
+        t.sparkle(10, 1, True)
+        t.sparkle(29, 13); t.sparkle(1, 27); t.p(27, -3, WHITE); t.p(22, -2, SPARK); t.p(30, 30, SPARK)
+    return tiers(item_telescope, [t1, t2, t3, t4])
+
+
+# --- Kral Dairesi: yastıklar + yorgan → mor kadife perde → altın başlık arması → taç
+def suite_tiers():
+    def t1(t):
+        t.ellipse([19, 13, 28, 19], (255, 250, 250)); t.ellipse([20, 14, 26, 17], (200, 220, 245))
+        t.R(7, 19, 25, 5, (110, 170, 220)); t.R(7, 19, 25, 1, (170, 210, 240))
+        for x in range(9, 31, 4):
+            t.p(x, 21, WHITE)
+
+    def t2(t):
+        t.recolor({(214, 76, 108): (120, 60, 170), (170, 46, 78): (80, 36, 130), (200, 60, 90): (120, 60, 170), (150, 38, 66): (80, 36, 130)})
+        for x in (3, 29):
+            t.R(x, 16, 6, 2, (255, 224, 140))
+
+    def t3(t):
+        t.R(13, 6, 12, 1, GOLD_D); t.ellipse([14, 5, 23, 13], GOLD); t.ellipse([16, 7, 21, 11], GOLD_L)
+        t.p(18, 9, RUBY); t.p(19, 9, RUBY)
+        t.R(4, 30, 30, 1, GOLD); t.R(5, 33, 3, 1, GOLD_D); t.R(30, 33, 3, 1, GOLD_D)
+        t.R(7, 23, 25, 1, GOLD)
+
+    def t4(t):
+        t.crown(15, -4)
+        t.sparkle(-1, 10, True); t.sparkle(38, 12); t.p(10, -2, WHITE); t.p(28, -3, SPARK); t.p(2, -2, SPARK)
+    return tiers(item_suite, [t1, t2, t3, t4])
+
+
+# --- Spa Küveti: lastik ördek + köpük → pembe mermer + gül yaprağı → altın ayak ve musluk → taçlı ördek
+def spa_tiers():
+    def duck(t):
+        t.rows(18, 0, ["..yy.", ".yyeo", "yyyy.", "yyyy."], {"y": (250, 210, 60), "e": (30, 30, 40), "o": (240, 120, 40)})
+
+    def t1(t):
+        duck(t)
+        for cx, cy in [(5, 3), (23, 7), (28, 8)]:
+            t.ellipse([cx - 1, cy - 1, cx + 1, cy + 1], WHITE)
+        t.R(1, 19, 32, 1, (150, 145, 140))
+
+    def t2(t):
+        t.recolor({(236, 232, 226): (246, 200, 210), (196, 190, 184): (220, 150, 170), WHITE: (255, 235, 240)}, (0, 8, 34, 20))
+        for x, y in [(6, 11), (13, 12), (24, 10), (26, 12)]:
+            t.p(x, y, (220, 40, 70)); t.p(x + 1, y, (250, 90, 110))
+        for x in range(3, 31, 5):
+            t.p(x, 17, WHITE)
+
+    def t3(t):
+        for x in (2, 27):
+            t.R(x, 18, 5, 2, GOLD); t.p(x, 19, GOLD_D); t.p(x + 4, 19, GOLD_D)
+        t.recolor({(220, 176, 70): GOLD_L}, (27, 0, 34, 7)); t.R(0, 7, 34, 1, GOLD)
+
+    def t4(t):
+        t.crown(19, -3, small=True)
+        for x in (-2, 33):
+            t.R(x, 13, 2, 6, (250, 240, 220)); t.p(x, 12, (255, 180, 60)); t.p(x + 1, 11, (255, 230, 120)); t.p(x, 11, SPARK)
+        t.sparkle(2, 0); t.sparkle(31, -1, True); t.p(10, -2, WHITE)
+    return tiers(item_spa, [t1, t2, t3, t4])
+
+
+# --- Çeşme: nilüfer + yan fıskiye → mermer + japon balığı → altın kenarlar → yıldız tepelik + parıltı
+def fountain_tiers():
+    stone, stonel, stoned = (176, 176, 188), (214, 214, 226), (126, 126, 140)
+
+    def t1(t):
+        t.ellipse([4, 31, 8, 33], (80, 160, 90)); t.p(6, 31, (240, 150, 190)); t.p(5, 31, WHITE)
+        t.ellipse([19, 31, 23, 33], (80, 160, 90))
+        for x, y in [(2, 19), (1, 21), (25, 19), (26, 21), (5, 15), (22, 15)]:
+            t.p(x, y, (150, 220, 240))
+
+    def t2(t):
+        t.recolor({stone: (236, 228, 220), stonel: WHITE, stoned: (190, 175, 170), (150, 150, 160): (220, 200, 200), (110, 110, 124): (170, 150, 150)})
+        t.fish(11, 31, (250, 130, 50), (220, 80, 30)); t.R(1, 34, 26, 1, (60, 130, 190))
+
+    def t3(t):
+        t.d.arc([0 + t.ox, 28 + t.oy, 27 + t.ox, 37 + t.oy], 0, 180, fill=GOLD)
+        t.d.arc([5 + t.ox, 16 + t.oy, 22 + t.ox, 22 + t.oy], 0, 180, fill=GOLD)
+        t.d.arc([9 + t.ox, 8 + t.oy, 18 + t.ox, 12 + t.oy], 0, 180, fill=GOLD)
+        t.R(11, 26, 6, 2, GOLD); t.R(11, 26, 6, 1, GOLD_L)
+
+    def t4(t):
+        t.rows(11, -4, ["..L..", ".GLG.", "GGRGG", ".G.G."], {"L": GOLD_L, "G": GOLD, "R": RUBY})
+        t.sparkle(2, 8, True); t.sparkle(26, 4); t.p(1, 24, WHITE); t.p(26, 25, SPARK); t.p(20, -2, SPARK)
+    return tiers(item_fountain, [t1, t2, t3, t4])
+
+
+ITEM_TIERS = {
+    "bowl": bowl_tiers, "box": box_tiers, "yarn": yarn_tiers, "cushion": cushion_tiers,
+    "scratcher": scratcher_tiers, "cathouse": cathouse_tiers, "cattree": cattree_tiers, "counter": counter_tiers,
+    "espresso": espresso_tiers, "hammock": hammock_tiers, "tunnel": tunnel_tiers, "telescope": telescope_tiers,
+    "suite": suite_tiers, "spa": spa_tiers, "fountain": fountain_tiers,
+}
+
+
 # ---------------------------------------------------------------- mekânlar
 # 112×240 dikey sahne. Üst ~%25 gökyüzü/duvar (sayaç bunun üstünde durur), kedilerin
 # dolaştığı zemin ~y 90–116 arasında, alt kısım dükkân panelinin altında kalan zemin devamı.
@@ -1173,6 +1698,8 @@ def main():
     (PUB / "items").mkdir(parents=True, exist_ok=True)
     for name, fn in ITEM_ART.items():
         fn().save(PUB / "items" / f"{name}.png")
+        for n, im in enumerate(ITEM_TIERS[name](), 1):
+            im.save(PUB / "items" / f"{name}-t{n}.png")
     (PUB / "venues").mkdir(parents=True, exist_ok=True)
     for name, fn in VENUE_ART.items():
         art = fn(); FOREGROUND[name](art, ImageDraw.Draw(art))

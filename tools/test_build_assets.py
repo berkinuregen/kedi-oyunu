@@ -1,5 +1,5 @@
 """Üretilen asset'leri doğrular. Çalıştır: python3 -I tools/test_build_assets.py"""
-import json, re, sys
+import json, re, subprocess, sys
 from pathlib import Path
 from PIL import Image
 
@@ -20,6 +20,40 @@ VENUES = venue_list()
 def lic_text():
     return (ROOT / "assets/LISANSLAR.md").read_text()
 
+# kedilerin oturduğu yüzeyler: kademe 0 tuvalinde oturma satırı (üstten) ve kedinin yatay merkezi (dx)
+SEATS = {"scratcher": [(0, 0)], "cattree": [(0, 0), (20, -2)]}
+
+
+def item_tier_errors(iv):
+    """Kademe görselleri: dosya var, ayak izi sınırı, her kademe öncekinden farklı, kademe 0 değişmemiş."""
+    errs = []
+    for item in iv:
+        t0p = PUB / "items" / f"{item}.png"
+        if not t0p.exists(): continue
+        try:
+            old = subprocess.run(["git", "show", f"HEAD:public/assets/items/{item}.png"], cwd=ROOT, capture_output=True, check=True).stdout
+            if old != t0p.read_bytes(): errs.append(f"kademe 0 görseli değişmiş: {item}")
+        except subprocess.CalledProcessError:
+            pass
+        prev = Image.open(t0p).convert("RGBA")
+        w0, h0 = prev.size
+        for n in range(1, 5):
+            p = PUB / "items" / f"{item}-t{n}.png"
+            if not p.exists(): errs.append(f"kademe eksik: {item}-t{n}"); break
+            im = Image.open(p).convert("RGBA")
+            if im.width > w0 + 4 or im.height > h0 + 4: errs.append(f"kademe çok büyük: {item}-t{n} {im.size}")
+            if (im.width - w0) % 2: errs.append(f"kademe yatay merkezi kayıyor: {item}-t{n}")
+            if im.size == prev.size and im.tobytes() == prev.tobytes(): errs.append(f"kademe öncekiyle aynı: {item}-t{n}")
+            for top, dx in SEATS.get(item, []):
+                y = im.height - h0 + top; cx = im.width // 2 + dx
+                if im.getpixel((cx, y))[3] == 0: errs.append(f"oturma yüzeyi kaymış: {item}-t{n} y={top}")
+                # en üst oturma yüzeyinin üstü boş kalmalı (kedi orada oturuyor)
+                if top == 0 and any(im.getpixel((x, yy))[3] for x in range(cx - 5, cx + 5) for yy in range(y)):
+                    errs.append(f"oturma yüzeyinin üstü dolu: {item}-t{n}")
+            prev = im
+    return errs
+
+
 def main():
     errors = []
     breeds = json.loads((ROOT / "src/data/breeds.json").read_text())
@@ -38,6 +72,7 @@ def main():
     iv = item_venues()
     for item in iv:
         if not (PUB / "items" / f"{item}.png").exists(): errors.append(f"eşya eksik: {item}")
+    errors += item_tier_errors(iv)
     venues = json.loads((ROOT / "src/data/venues.json").read_text())
     for v in VENUES:
         e = venues[v].get("entry")
