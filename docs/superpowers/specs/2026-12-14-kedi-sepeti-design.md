@@ -33,17 +33,17 @@ uzun vadede de anlamlı kalan bir çekiliş.
 
 | Nadirlik | Ağırlık | Renk | Cinsler (havuza girdiği mekân) |
 |---|---|---|---|
-| Yaygın | 60 | gri/beyaz | siyah, tekir, kızıl, krem (sokak); beyaz (bahçe) |
+| Yaygın | 60 | gri/beyaz | sarman, siyah, tekir, kızıl, krem (sokak); beyaz (bahçe) |
 | Nadir | 28 | mavi | siyam (sokak); sfenks, rus mavisi (bahçe); çikolata, duman (kafe) |
 | Epik | 10 | mor | lila (bahçe); gece, bulut (çatı); inci (otel) |
 | Efsane | 2 | altın | altın (kafe); kraliyet (otel) |
 
-- Havuz = mevcut turda ulaşılan mekâna kadar (dahil) olan mekânların cinsleri. Sarman havuzda yok (başlangıç kedisi).
+- Havuz = mevcut turda ulaşılan mekâna kadar (dahil) olan mekânların cinsleri. Sarman başlangıçta sahip olunur ama havuzdadır (tekrar çıkınca yıldız alır).
 - Çekiliş: önce nadirlik seçilir; ağırlıklar yalnızca havuzda en az bir cinsi olan nadirlikler arasında
   yeniden normalize edilir. Sonra o nadirlikteki havuz cinslerinden biri eşit olasılıkla seçilir.
 - Albümde gösterilen oranlar bu normalize edilmiş, o anki gerçek oranlardır (yüzde, bir ondalık).
 - Veri: `breeds.json` içinde her cinse `rarity` ve `pool` (mekân id) alanı; eski `unlock` kaldırılır
-  (sarman `pool: null`, `start`).
+  (sarman `pool: sokak`, `rarity: yaygin`, başlangıçta sahip).
 
 ### Şans garantisi
 
@@ -60,6 +60,20 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - 5 yıldızlı cins tekrar çıkarsa: o anki sepet fiyatı kadar mırlama geri verilir (açılıştan önceki
   fiyat; ücretli açılışta ödenen tutar). İade `n`'yi değiştirmez; iade ≤ fiyat olduğu için sonsuz
   döngü olmaz.
+
+### Yavru başlar, yıldızla büyür (kullanıcı isteği)
+
+- Sepetten çıkan yeni cins sahneye **yavru** olarak gelir ve yıldız aldıkça büyür:
+  sahne ölçeği `0.5 + 0.1 × yıldız` (0★ %50, 5★ tam boy). Mevcut yavru çizimiyle aynı ölçek mantığı.
+- Yıldız artınca sahnede küçük bir büyüme efekti (puf + kalp) ve açılış ekranında "Büyüdü! ★N".
+- Albümde cins kartında boy aşaması yazar: 0–1★ "Yavru", 2–4★ "Genç", 5★ "Yetişkin".
+- Yeni oyuncunun başlangıç sarmanı da yavru başlar (0★); sarman tekrar çıkamadığı için onun yıldızı
+  havuz dışı: sarman her ücretli sepette +%10 olasılıkla ayrıca bir yıldız alır? — **Hayır**: basit
+  tutmak için sarman `pool: sokak` ve Yaygın olarak havuza girer; böylece o da yıldız toplayıp büyür.
+  *(Bizim kararımız; Yaygın sayısı 6 olur.)*
+- Eski kayıtlarda güncellemeden önce açılmış cinsler (`legacyAdult` listesi) tam boy kalır; yıldızları
+  0'dan başlar ve bonus vermeye devam eder. Kimsenin yetişkin kedisi küçülmez. *(Bizim kararımız.)*
+- Bu, mevcut "eşyanın her 10. alımında doğan yavru" sisteminden ayrıdır; o sistem aynen kalır.
 
 ### Sepet fiyatı
 
