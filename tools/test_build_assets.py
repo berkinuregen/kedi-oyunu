@@ -24,6 +24,9 @@ def lic_text():
 SEATS = {"scratcher": [(0, 0)], "cattree": [(0, 0), (20, -2)]}
 
 
+GIT_NOTE = []
+
+
 def item_tier_errors(iv):
     """Kademe görselleri: dosya var, ayak izi sınırı, her kademe öncekinden farklı, kademe 0 değişmemiş."""
     errs = []
@@ -33,8 +36,9 @@ def item_tier_errors(iv):
         try:
             old = subprocess.run(["git", "show", f"HEAD:public/assets/items/{item}.png"], cwd=ROOT, capture_output=True, check=True).stdout
             if old != t0p.read_bytes(): errs.append(f"kademe 0 görseli değişmiş: {item}")
-        except subprocess.CalledProcessError:
-            pass
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            if not GIT_NOTE:
+                print("not: git yok ya da dosya kayıtlı değil, kademe 0 bayt karşılaştırması atlandı"); GIT_NOTE.append(1)
         prev = Image.open(t0p).convert("RGBA")
         w0, h0 = prev.size
         for n in range(1, 5):
