@@ -44,9 +44,25 @@ async function start() {
     onReset: () => { game.reset(Date.now()); },
   });
 
+  // alt panel: tutamağa dokun ya da aşağı/yukarı kaydır
+  const app = document.getElementById('app');
+  const handle = document.getElementById('handle');
+  const setCollapsed = (on) => app.classList.toggle('collapsed', on);
+  let dragY = null;
+  handle.addEventListener('pointerdown', (e) => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointerup', (e) => {
+    if (dragY === null) return;
+    const dy = e.clientY - dragY;
+    dragY = null;
+    if (dy > 25) setCollapsed(true);
+    else if (dy < -25) setCollapsed(false);
+    else setCollapsed(!app.classList.contains('collapsed'));
+  });
+
   // sekmeler
   const tabs = [...document.querySelectorAll('#tabs button')];
   tabs.forEach((b) => b.addEventListener('click', () => {
+    setCollapsed(false);
     tabs.forEach((x) => x.classList.toggle('active', x === b));
     document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${b.dataset.tab}`));
   }));

@@ -1,8 +1,9 @@
 import { ITEMS } from './data/items.js';
 import { createState, serialize, deserialize } from './core/state.js';
 import {
-  productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen,
+  productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen, itemMultiplier, MILESTONES,
 } from './core/economy.js';
+import { formatNumber } from './core/format.js';
 import { checkUnlocks } from './core/progress.js';
 import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
@@ -93,7 +94,27 @@ export function shopRows(state, lang) {
       cost,
       affordable: !locked && state.purrs >= cost,
       locked,
+      ...itemEffect(item, owned, lang),
       lockedLabel: locked ? t(lang, 'locked', { venue: t(lang, `venue.${item.venue}`) }) : '',
     };
   });
+}
+
+/** Eşyanın ne işe yaradığını anlatan iki satır. */
+function itemEffect(item, owned, lang) {
+  const each = item.pps * itemMultiplier(owned);
+  const effect = t(lang, 'effect.each', { n: formatNumber(each) });
+  if (owned === 0) return { effect, detail: t(lang, 'effect.newCat') };
+  const next = MILESTONES.find((m) => m > owned);
+  const total = formatNumber(owned * each);
+  const detail = next
+    ? t(lang, 'effect.totalMilestone', { n: total, m: next })
+    : t(lang, 'effect.total', { n: total });
+  return { effect, detail };
+}
+
+/** Sevgi eli satırı: dokunma değeri şimdi → sonraki seviyede. */
+export function tapRow(state, lang) {
+  const now = 2 ** state.tapLevel;
+  return { effect: t(lang, 'tapUpgrade.effect', { a: formatNumber(now), b: formatNumber(now * 2) }) };
 }

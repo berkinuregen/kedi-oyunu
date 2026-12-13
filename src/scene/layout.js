@@ -33,3 +33,16 @@ export function stepToward(cat, target, speed, dt) {
   cat.y += (dy / dist) * step;
   return false;
 }
+
+const JUMP_HEIGHT = 10; // sahne pikseli
+
+/** Duvardan zemine atlayış yayında t (0–1) anındaki konum. */
+export function jumpPoint(from, to, t) {
+  const k = Math.min(1, Math.max(0, t));
+  if (k === 0) return { ...from };
+  if (k === 1) return { ...to };
+  return {
+    x: from.x + (to.x - from.x) * k,
+    y: from.y + (to.y - from.y) * k * k - JUMP_HEIGHT * 4 * k * (1 - k),
+  };
+}

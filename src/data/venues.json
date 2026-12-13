@@ -1,5 +1,8 @@
 {
  "sokak": {
+  "entry": {
+   "y": 66
+  },
   "zone": {
    "minX": 10,
    "maxX": 100,
@@ -22,6 +25,9 @@
   }
  },
  "bahce": {
+  "entry": {
+   "y": 56
+  },
   "zone": {
    "minX": 10,
    "maxX": 100,
@@ -44,6 +50,9 @@
   }
  },
  "kafe": {
+  "entry": {
+   "y": 76
+  },
   "zone": {
    "minX": 10,
    "maxX": 100,

@@ -53,5 +53,10 @@
   "settings.reset": "Reset progress",
   "settings.resetConfirm": "Delete all progress? This cannot be undone.",
   "on": "On",
-  "off": "Off"
+  "off": "Off",
+  "effect.each": "+{n} purrs/sec each",
+  "effect.total": "Now: +{n}/sec",
+  "effect.totalMilestone": "Now: +{n}/sec · ×2 at {m}",
+  "effect.newCat": "The first one brings a new cat!",
+  "tapUpgrade.effect": "Pet: +{a} → +{b}"
 }

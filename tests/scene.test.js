@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -49,5 +49,20 @@ describe('kedilerin dolaşması', () => {
     expect(cat.x).toBe(30);
     stepToward(cat, { x: 0, y: 100 }, 12, 0.5);
     expect(cat.dir).toBe(-1);
+  });
+});
+
+describe('duvardan atlama', () => {
+  const from = { x: 40, y: 66 };
+  const to = { x: 50, y: 105 };
+  it('başlangıçta duvarda, sonda zeminde', () => {
+    expect(jumpPoint(from, to, 0)).toEqual(from);
+    expect(jumpPoint(from, to, 1)).toEqual(to);
+  });
+  it('önce yukarı sıçrar (yay çizer)', () => {
+    expect(jumpPoint(from, to, 0.15).y).toBeLessThan(from.y);
+  });
+  it('t sınırların dışındaysa uca kırpılır', () => {
+    expect(jumpPoint(from, to, 2)).toEqual(to);
   });
 });

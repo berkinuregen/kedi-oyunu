@@ -31,6 +31,9 @@ def main():
         if not (PUB / "items" / f"{item}.png").exists(): errors.append(f"eşya eksik: {item}")
     venues = json.loads((ROOT / "src/data/venues.json").read_text())
     for v in ["sokak", "bahce", "kafe"]:
+        e = venues[v].get("entry")
+        if not e or not (40 < e["y"] < venues[v]["zone"]["minY"]):
+            errors.append(f"{v}: duvar girişi (entry) yok ya da zeminin üstünde değil")
         z = venues[v].get("zone")
         if not z or not (0 < z["minX"] < z["maxX"] < 112 and 60 < z["minY"] < z["maxY"] <= 118):
             errors.append(f"{v}: yürüme alanı (zone) yok ya da ekranın üst yarısında değil")

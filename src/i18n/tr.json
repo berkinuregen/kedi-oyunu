@@ -53,5 +53,10 @@
   "settings.reset": "İlerlemeyi sıfırla",
   "settings.resetConfirm": "Tüm ilerleme silinsin mi? Geri alınamaz.",
   "on": "Açık",
-  "off": "Kapalı"
+  "off": "Kapalı",
+  "effect.each": "Her biri +{n} mırlama/sn",
+  "effect.total": "Şu an: +{n}/sn",
+  "effect.totalMilestone": "Şu an: +{n}/sn · {m} adette ×2",
+  "effect.newCat": "İlki yeni bir kedi getirir!",
+  "tapUpgrade.effect": "Sevme: +{a} → +{b}"
 }

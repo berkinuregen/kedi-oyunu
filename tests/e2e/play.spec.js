@@ -70,6 +70,23 @@ test('kediler yürüyerek yer değiştirir', async ({ page }) => {
   expect(await shot()).not.toBe(a);
 });
 
+test('panel tutamakla küçülür, sekmeye dokununca açılır', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#loading')).toHaveCount(0);
+  const panelH = () => page.locator('#panel').evaluate((n) => n.getBoundingClientRect().height);
+  expect(await panelH()).toBeGreaterThan(150);
+  await page.locator('#handle').tap();
+  await expect.poll(panelH).toBeLessThan(2);
+  await page.locator('#tabs button[data-tab="items"]').tap();
+  await expect.poll(panelH).toBeGreaterThan(150);
+});
+
+test('eşya satırları ne işe yaradığını yazar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.row').nth(1).locator('.row-effect')).toHaveText(/\+0\.1/);
+  await expect(page.locator('.row').nth(0).locator('.row-effect')).toHaveText(/\+1 → \+2/);
+});
+
 test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
   await page.goto('/?debug=1&purrs=1e15&venue=kafe');
   await page.locator('.modal .primary').tap();

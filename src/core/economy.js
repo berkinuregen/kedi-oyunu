@@ -1,7 +1,7 @@
 import { ITEMS, ITEM_BY_ID, VENUES } from '../data/items.js';
 
 export const COST_GROWTH = 1.15;
-const MILESTONES = [25, 50, 100];
+export const MILESTONES = [25, 50, 100];
 
 export function itemCost(item, owned) {
   return item.baseCost * COST_GROWTH ** owned;

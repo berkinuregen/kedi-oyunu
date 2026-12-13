@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, shopRows } from '../src/game.js';
+import { createGame, shopRows, tapRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
 import { makeState } from './helpers.js';
 
@@ -89,5 +89,19 @@ describe('dükkân satırları', () => {
     expect(cushion.lockedLabel).toContain('Arka Bahçe');
     const bowl = rows.find((r) => r.id === 'bowl');
     expect(bowl).toMatchObject({ name: 'Mama Kabı', owned: 0, cost: 15, affordable: true, locked: false });
+  });
+  it('her satır eşyanın ne işe yaradığını söyler', () => {
+    const items = { ...makeState().items, box: 30 };
+    const rows = shopRows(makeState({ items }), 'tr');
+    const bowl = rows.find((r) => r.id === 'bowl');
+    expect(bowl.effect).toBe('Her biri +0.1 mırlama/sn');
+    expect(bowl.detail).toBe('İlki yeni bir kedi getirir!');
+    const box = rows.find((r) => r.id === 'box');
+    // 30 kutu: 25'te ×2 olmuş → her biri 2, toplam 60, sıradaki eşik 50
+    expect(box.effect).toBe('Her biri +2 mırlama/sn');
+    expect(box.detail).toBe('Şu an: +60/sn · 50 adette ×2');
+  });
+  it('sevgi eli satırı dokunma değerinin nasıl değişeceğini söyler', () => {
+    expect(tapRow(makeState({ tapLevel: 1 }), 'tr').effect).toBe('Sevme: +2 → +4');
   });
 });

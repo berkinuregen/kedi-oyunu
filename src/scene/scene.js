@@ -1,11 +1,13 @@
 import VENUE_LAYOUT from '../data/venues.json';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint } from './layout.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
 const POSES = ['idle', 'sit', 'lick', 'lay', 'stretch', 'eat', 'sit', 'meow'];
 const WALK_CHANCE = 0.5;
 const WALK_SPEED = 11; // sahne pikseli / sn
+const JUMP_TIME = 0.55; // sn
+const ENTRY_GAP = 1.2; // aynı anda gelen kediler arasındaki süre (sn)
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -42,16 +44,42 @@ export function createScene(canvas, assets) {
     }
   }
 
+  /** Yeni kedi: ekranın kenarından duvarın üstünde yürüyerek gelir, sonra zemine atlar. */
+  function enter(cat, layout, delay) {
+    const fromLeft = Math.random() < 0.5;
+    cat.x = fromLeft ? -14 : SCENE_W + 14;
+    cat.y = layout.entry.y;
+    cat.dir = fromLeft ? 1 : -1;
+    cat.phase = delay > 0 ? 'wait' : 'wall';
+    cat.delay = delay;
+    cat.wallTarget = { x: rand(layout.zone.minX + 10, layout.zone.maxX - 10), y: layout.entry.y };
+    setAnim(cat, 'walk', Infinity);
+  }
+
+  function dust(x, y) {
+    for (let i = 0; i < 8; i++) {
+      const a = rand(Math.PI * 1.1, Math.PI * 1.9);
+      const v = rand(8, 22);
+      puffs.push({ x, y: y - 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, t: 0, c: '#e8dccb' });
+    }
+  }
+
   function syncCats(state) {
     const wanted = visibleCats(state);
-    const zone = VENUE_LAYOUT[state.venue].zone;
+    const layout = VENUE_LAYOUT[state.venue];
+    const firstLoad = venue === null; // açılışta kediler zaten yerinde
     if (venue !== state.venue) { cats.clear(); venue = state.venue; }
     for (const id of [...cats.keys()]) if (!wanted.includes(id)) cats.delete(id);
+    let queued = [...cats.values()].filter((c) => c.phase === 'wait' || c.phase === 'wall').length;
     for (const id of wanted) {
       if (cats.has(id)) continue;
-      const p = randomPoint(zone);
-      const cat = { x: p.x, y: p.y, dir: Math.random() < 0.5 ? 1 : -1, target: null };
-      chooseNext(cat, zone);
+      const cat = { x: 0, y: 0, dir: 1, target: null, phase: null };
+      if (firstLoad) {
+        Object.assign(cat, randomPoint(layout.zone), { dir: Math.random() < 0.5 ? 1 : -1 });
+        chooseNext(cat, layout.zone);
+      } else {
+        enter(cat, layout, queued++ * ENTRY_GAP);
+      }
       cats.set(id, cat);
     }
   }
@@ -73,6 +101,33 @@ export function createScene(canvas, assets) {
         const n = frameCount(id, cat.anim);
         const fps = FPS[cat.anim] ?? FPS.default;
         const f = Math.floor(cat.t * fps);
+        if (cat.phase === 'wait') {
+          cat.delay -= dt;
+          if (cat.delay <= 0) cat.phase = 'wall';
+          continue;
+        }
+        if (cat.phase === 'wall') {
+          cat.frame = f % n;
+          if (stepToward(cat, cat.wallTarget, WALK_SPEED * 1.3, dt)) {
+            cat.phase = 'jump';
+            cat.jumpT = 0;
+            cat.from = { x: cat.x, y: cat.y };
+            cat.to = randomPoint(zone);
+            cat.dir = cat.to.x >= cat.x ? 1 : -1;
+            cat.frame = 2;
+          }
+          continue;
+        }
+        if (cat.phase === 'jump') {
+          cat.jumpT += dt / JUMP_TIME;
+          Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT));
+          if (cat.jumpT >= 1) {
+            cat.phase = null;
+            dust(cat.x, cat.y);
+            setAnim(cat, 'sit', rand(1.5, 3));
+          }
+          continue;
+        }
         if (cat.anim === 'walk' && cat.target) {
           cat.frame = f % n;
           if (stepToward(cat, cat.target, WALK_SPEED, dt)) chooseNext(cat, zone);
@@ -108,6 +163,7 @@ export function createScene(canvas, assets) {
         drawables.push({ y: pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2), pos.y - img.height) });
       }
       for (const [id, cat] of cats) {
+        if (cat.phase === 'wait') continue;
         const img = assets.cats[id][cat.anim];
         const footY = assets.manifest[cat.anim]?.footY ?? 32;
         const cx = Math.round(cat.x);
@@ -151,6 +207,7 @@ export function createScene(canvas, assets) {
       let best = null;
       let bestD = Infinity;
       for (const [id, cat] of cats) {
+        if (cat.phase) continue; // yoldaki kediler dokunmaya tepki vermez
         const d = Math.hypot(cat.x - x, cat.y - 8 - y);
         if (d < bestD) { bestD = d; best = id; }
       }
@@ -170,7 +227,7 @@ export function createScene(canvas, assets) {
 
     react(breedId) {
       const cat = cats.get(breedId);
-      if (!cat) return;
+      if (!cat || cat.phase) return;
       cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
       hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20, t: 0 });

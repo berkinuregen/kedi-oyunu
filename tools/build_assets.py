@@ -301,17 +301,21 @@ def venue_kafe():
 VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe}
 
 # Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı).
+# entry: yeni kedilerin yürüyerek geldiği duvar/çit üstünün yüksekliği.
 # zone: kedilerin dolaştığı alan; dükkân paneli açıkken de görünür kalacak şekilde ekranın üst yarısında.
 VENUE_LAYOUT = {
     "sokak": {
+        "entry": {"y": 66},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
         "itemSlots": {"box": {"x": 20, "y": 104}, "bowl": {"x": 60, "y": 112}, "yarn": {"x": 80, "y": 116}},
     },
     "bahce": {
+        "entry": {"y": 56},
         "zone": {"minX": 10, "maxX": 100, "minY": 98, "maxY": 116},
         "itemSlots": {"cathouse": {"x": 20, "y": 106}, "cushion": {"x": 58, "y": 114}, "scratcher": {"x": 98, "y": 112}},
     },
     "kafe": {
+        "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
         "itemSlots": {"counter": {"x": 22, "y": 100}, "cattree": {"x": 98, "y": 116}},
     },
