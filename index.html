@@ -2,13 +2,27 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#2b2340" />
   <title>Kedi Oyunu</title>
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-  <div id="app"></div>
+  <main id="app">
+    <section id="scene-wrap"><canvas id="scene" aria-label="cats"></canvas></section>
+    <section id="hud"></section>
+    <section id="panel">
+      <div id="tab-items" class="tab-page active"></div>
+      <div id="tab-album" class="tab-page"></div>
+      <div id="tab-settings" class="tab-page"></div>
+    </section>
+    <nav id="tabs">
+      <button data-tab="items" class="active"></button>
+      <button data-tab="album"></button>
+      <button data-tab="settings"></button>
+    </nav>
+  </main>
+  <div id="loading">♥</div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

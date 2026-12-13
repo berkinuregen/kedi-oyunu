@@ -1,0 +1,74 @@
+import { describe, it, expect } from 'vitest';
+import { createGame, shopRows } from '../src/game.js';
+import { createState, serialize } from '../src/core/state.js';
+import { makeState } from './helpers.js';
+
+const T0 = 1_800_000_000_000;
+function memStorage(text = null) {
+  const s = { text, backup: undefined };
+  return { load: () => s.text, save: (t) => { s.text = t; }, backupCorrupt: (t) => { s.backup = t; }, s };
+}
+function gameWith(over, now = T0) {
+  const st = createState(now); Object.assign(st, over);
+  return createGame({ storage: memStorage(serialize(st)), now });
+}
+
+describe('oyun', () => {
+  it('tick adımı 1 saniyeyle sınırlı', () => {
+    const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
+    g.tick(5);
+    expect(g.state.purrs).toBeCloseTo(10);
+  });
+  it('resume aradaki süreyi bir kez sayar', () => {
+    const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
+    const r = g.resume(T0 + 2 * 3600 * 1000);
+    expect(r.amount).toBeCloseTo(72_000);
+    expect(g.state.lastSeen).toBe(T0 + 2 * 3600 * 1000);
+    expect(g.resume(T0 + 2 * 3600 * 1000).amount).toBe(0);
+  });
+  it('tick ile sayılan süre resume ile tekrar sayılmaz', () => {
+    const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
+    for (let i = 0; i < 10; i++) g.tick(1);
+    const r = g.resume(T0 + 10_000);
+    expect(r.amount).toBeCloseTo(0);
+    expect(g.state.purrs).toBeCloseTo(100);
+  });
+  it('alım kilit açılışını tetikler ve unlock olayı yayar', () => {
+    const g = gameWith({ purrs: 15 });
+    const events = [];
+    g.on('unlock', (e) => events.push(e));
+    expect(g.buy('bowl')).toBe(true);
+    expect(events).toEqual([{ venue: null, breeds: ['siyah'] }]);
+  });
+  it('dokunma mırlama kazandırır', () => {
+    const g = gameWith({});
+    expect(g.tap()).toBe(1);
+    expect(g.state.purrs).toBe(1);
+  });
+  it('bozuk kayıt yedeklenir ve yeni oyun başlar', () => {
+    const storage = memStorage('{bozuk');
+    const g = createGame({ storage, now: T0 });
+    expect(storage.s.backup).toBe('{bozuk');
+    expect(g.state.purrs).toBe(0);
+  });
+  it('save kaydı yazar, reset sıfırlar', () => {
+    const storage = memStorage();
+    const g = createGame({ storage, now: T0 });
+    g.tap(); g.save(T0 + 1000);
+    expect(JSON.parse(storage.s.text).purrs).toBe(1);
+    g.reset(T0 + 2000);
+    expect(g.state.purrs).toBe(0);
+    expect(JSON.parse(storage.s.text).purrs).toBe(0);
+  });
+});
+
+describe('dükkân satırları', () => {
+  it('sokakta minder kilitli ve bahçe adını gösterir', () => {
+    const rows = shopRows(makeState({ purrs: 20 }), 'tr');
+    const cushion = rows.find((r) => r.id === 'cushion');
+    expect(cushion.locked).toBe(true);
+    expect(cushion.lockedLabel).toContain('Arka Bahçe');
+    const bowl = rows.find((r) => r.id === 'bowl');
+    expect(bowl).toMatchObject({ name: 'Mama Kabı', owned: 0, cost: 15, affordable: true, locked: false });
+  });
+});

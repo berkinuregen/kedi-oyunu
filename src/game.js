@@ -1,0 +1,95 @@
+import { ITEMS } from './data/items.js';
+import { createState, serialize, deserialize } from './core/state.js';
+import {
+  productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen,
+} from './core/economy.js';
+import { checkUnlocks } from './core/progress.js';
+import { offlineEarnings } from './core/offline.js';
+import { t } from './core/i18n.js';
+
+const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
+
+export function createGame({ storage, now }) {
+  const text = storage.load();
+  const loaded = deserialize(text, now);
+  if (loaded.corrupt) storage.backupCorrupt(text);
+  const listeners = {};
+  const emit = (event, payload) => (listeners[event] || []).forEach((fn) => fn(payload));
+
+  const game = {
+    state: loaded.state,
+    on(event, fn) { (listeners[event] ||= []).push(fn); },
+
+    unlocks() {
+      const r = checkUnlocks(game.state);
+      if (r.venue || r.breeds.length) emit('unlock', r);
+      return r;
+    },
+
+    tick(dtSec) {
+      const dt = Math.min(Math.max(dtSec, 0), MAX_STEP);
+      earn(game.state, productionPerSec(game.state) * dt);
+      game.state.lastSeen += dt * 1000;
+      game.unlocks();
+    },
+
+    tap() {
+      const amount = tapValue(game.state);
+      earn(game.state, amount);
+      game.unlocks();
+      return amount;
+    },
+
+    buy(itemId) {
+      if (!buyItem(game.state, itemId)) return false;
+      emit('purchase', itemId);
+      game.unlocks();
+      return true;
+    },
+
+    buyTap() {
+      if (!buyTapUpgrade(game.state)) return false;
+      emit('purchase', 'tap');
+      return true;
+    },
+
+    resume(nowMs) {
+      const r = offlineEarnings(game.state, nowMs);
+      earn(game.state, r.amount);
+      game.state.lastSeen = nowMs;
+      game.unlocks();
+      if (r.seconds > 0) emit('offline', r);
+      return r;
+    },
+
+    save(nowMs) {
+      game.state.lastSeen = nowMs;
+      storage.save(serialize(game.state));
+    },
+
+    reset(nowMs) {
+      game.state = createState(nowMs);
+      game.save(nowMs);
+    },
+  };
+  return game;
+}
+
+/** Eşya listesinin ekranda gösterilecek hali. */
+export function shopRows(state, lang) {
+  return ITEMS.map((item) => {
+    const owned = state.items[item.id] || 0;
+    const cost = itemCost(item, owned);
+    const locked = !isVenueOpen(state, item.venue);
+    return {
+      id: item.id,
+      name: t(lang, `item.${item.id}.name`),
+      desc: t(lang, `item.${item.id}.desc`),
+      owned,
+      cost,
+      affordable: !locked && state.purrs >= cost,
+      locked,
+      lockedLabel: locked ? t(lang, 'locked', { venue: t(lang, `venue.${item.venue}`) }) : '',
+    };
+  });
+}

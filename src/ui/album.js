@@ -1,0 +1,27 @@
+import { el, assetUrl } from './dom.js';
+import { t } from '../core/i18n.js';
+
+export function createAlbum(root, breeds, manifest) {
+  let key = '';
+  return {
+    update(state, lang) {
+      const k = `${lang}|${state.breeds.join(',')}`;
+      if (k === key) return;
+      key = k;
+      const frames = manifest.idle.frames;
+      root.replaceChildren(
+        el('div.album-count', {}, t(lang, 'album.count', { n: state.breeds.length, total: breeds.length })),
+        el('div.album-grid', {}, breeds.map((b) => {
+          const open = state.breeds.includes(b.id);
+          return el(`div.album-card${open ? '' : '.album-locked'}`, {},
+            el('div.album-sprite', { style: {
+              backgroundImage: `url(${assetUrl(`cats/${b.id}/idle.png`)})`,
+              '--frames': frames,
+            } }),
+            el('div.album-name', {}, open ? t(lang, `breed.${b.id}`) : t(lang, 'album.locked')));
+        })),
+      );
+      root.querySelectorAll('.album-sprite').forEach((s) => s.style.setProperty('--frames', frames));
+    },
+  };
+}
