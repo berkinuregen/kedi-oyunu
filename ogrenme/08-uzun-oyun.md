@@ -18,7 +18,7 @@
 
 ## Denge: önce ölç, sonra ayarla
 
-Denge simülasyonu (`tests/balance.test.js`) çok turlu oynuyor ve her kilometre taşının kaçıncı saatte geldiğini ölçüyor. İlk ölçümde Kedi Oteli ~408 saatteydi; hedefimiz 100–250 saat. Sabitleri sessizce oynatmak yerine ölçtük, sonra **otel eşiğini 1e17'den 1e15'e** indirdik. Sonuç:
+Denge simülasyonu (`tests/balance.test.js`) çok turlu oynuyor ve her kilometre taşının kaçıncı saatte geldiğini ölçüyor. İlk ölçümde Kedi Oteli ~408.5 saatteydi (1e17 eşiği, başarım bonusu yokken; başarım bonusu eklenince ~327 saate indi); hedefimiz 100–250 saat. Sabitleri sessizce oynatmak yerine ölçtük, sonra **otel eşiğini 1e17'den 1e15'e** indirdik (408.5 → 327 → 199.6 saat). Sonuç:
 
 - Kedi Oteli: 408.5 saat → **199.6 saat**
 - Çatı Katı: **97.6 saat**

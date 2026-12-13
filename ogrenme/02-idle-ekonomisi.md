@@ -33,7 +33,7 @@
 
 **Neyi sıfırlayıp neyi tutacağız?** Sıfırlanan: mırlama, eşyalar, geliştirmeler, sevgi eli, mekân, yavrular. Kalan: pati, albüm, büyümüş kediler, başarımlar, günlük seri, ayarlar. Oyuncunun "emeği" (koleksiyon) kaybolmaz, yalnızca ilerleme baştan başlar.
 
-**Denge notu:** Çok turlu simülasyon (`tests/balance.test.js`) ilk sahiplendirmeyi ~20. saatte, Kedi Oteli'ni ise hedeflenen 100–250 saat yerine ~408 saatte veriyor. Sabitleri sessizce değiştirmedik; bu fark ayrıca ele alınacak.
+**Denge notu:** Çok turlu simülasyon (`tests/balance.test.js`) ilk sahiplendirmeyi ~20. saatte, Kedi Oteli'ni ise hedeflenen 100–250 saat yerine ~408 saatte veriyor. Sabitleri sessizce değiştirmedik; bu fark sonradan başarım bonusu ve eşik ayarıyla kapatıldı (aşağıda, Görev 5).
 
 ## Eklenti: başarımlar, yani kısa hedefler (Görev 5)
 

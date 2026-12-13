@@ -83,14 +83,23 @@ Görseller için: yapay zekâ ağırlıklı üretim, elle çizim, sade vektör v
 | 6 | Kedi evi | 1.4M | 1.4K | Bahçe |
 | 7 | Kedi ağacı | 20M | 7.8K | Kafe |
 | 8 | Kafe tezgâhı | 330M | 44K | Kafe |
+| 9 | Espresso Makinesi | 5.1B | 260K | Kafe |
+| 10 | Hamak | 75B | 1.6M | Çatı |
+| 11 | Kedi Tüneli | 1.1T | 10M | Çatı |
+| 12 | Teleskop | 16T | 65M | Çatı |
+| 13 | Kedi Süiti | 2.4e14 | 420M | Otel |
+| 14 | Kedi spası | 3.6e15 | 2.8B | Otel |
+| 15 | Su Çeşmesi | 5.5e16 | 19B | Otel |
 
 ### Mekânlar
 
 1. **Sokak köşesi** (başlangıç) – akşam, tuğla duvar, karton kutu, sokak lambası.
-2. **Arka bahçe** – toplam kazanılan mırlama 50K olunca açılır.
-3. **Kedi kafe** – toplam kazanılan 50M olunca açılır.
+2. **Arka bahçe** – bu turun kazancı 50K olunca açılır.
+3. **Kedi kafe** – bu turun kazancı 200M olunca açılır.
+4. **Çatı katı** – bu turun kazancı 1e13 olunca açılır.
+5. **Kedi oteli** – bu turun kazancı 1e15 (1e15) olunca açılır.
 
-Taşınma kalıcıdır (sıfırlama yok). Eski mekânın eşyaları üretmeye devam eder; sahnede yalnızca güncel mekân gösterilir.
+Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür). Eski mekânın eşyaları üretmeye devam eder; sahnede yalnızca güncel mekân gösterilir.
 
 ### Kediler ve albüm
 
