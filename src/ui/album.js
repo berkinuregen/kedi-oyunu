@@ -1,16 +1,21 @@
 import { el, assetUrl } from './dom.js';
 import { t } from '../core/i18n.js';
+import { colonyMultiplier } from '../core/economy.js';
 
 export function createAlbum(root, breeds, manifest) {
   let key = '';
   return {
     update(state, lang) {
-      const k = `${lang}|${state.breeds.join(',')}`;
+      const k = `${lang}|${state.breeds.join(',')}|${state.grownCats}|${state.kittens.length}`;
       if (k === key) return;
       key = k;
       const frames = manifest.idle.frames;
       root.replaceChildren(
         el('div.album-count', {}, t(lang, 'album.count', { n: state.breeds.length, total: breeds.length })),
+        el('div.album-colony', {}, t(lang, 'colony', {
+          n: state.grownCats + state.kittens.length,
+          p: Math.round((colonyMultiplier(state) - 1) * 100),
+        })),
         el('div.album-grid', {}, breeds.map((b) => {
           const open = state.breeds.includes(b.id);
           return el(`div.album-card${open ? '' : '.album-locked'}`, {},

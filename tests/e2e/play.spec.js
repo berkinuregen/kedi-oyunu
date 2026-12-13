@@ -109,3 +109,18 @@ test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('yavrular sahnede, poşetli yoldan geçene dokununca mırlama gelir', async ({ page }) => {
+  await page.goto('/?debug=1&kittens=2');
+  await sceneSettled(page);
+  expect(await page.evaluate(() => window.__kedi.game.state.kittens.length)).toBe(2);
+  await page.evaluate(() => window.__kedi.scene.spawnPerson(true));
+  // yoldan geçen sahneye girene kadar bekle, sonra üstüne dokun
+  await page.waitForTimeout(2500);
+  const pos = await page.evaluate(() => window.__kedi.scene.debugPerson());
+  const box = await page.locator('#scene').boundingBox();
+  const before = await count(page);
+  await page.touchscreen.tap(box.x + pos.x * box.width / 112, box.y + pos.y * box.height / 320);
+  await expect.poll(() => count(page)).toBeGreaterThanOrEqual(before + 25);
+  await expect(page.locator('.toast')).toBeVisible();
+});

@@ -14,6 +14,7 @@ import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
 import { el } from './ui/dom.js';
+import PEOPLE from './data/people.json';
 
 const SAVE_EVERY_MS = 10_000;
 const OFFLINE_MODAL_MIN_SEC = 60;
@@ -24,7 +25,7 @@ audio.setEnabled(game.state.settings.sound);
 const lang = () => game.state.settings.lang ?? detectLang(navigator.language);
 
 async function start() {
-  const assets = await loadAssets(BREEDS, ITEMS.map((i) => i.id), VENUES);
+  const assets = await loadAssets(BREEDS, ITEMS.map((i) => i.id), VENUES, PEOPLE.people.map((p) => p.id));
   const canvas = document.getElementById('scene');
   const wrap = document.getElementById('scene-wrap');
   const scene = createScene(canvas, assets);
@@ -93,6 +94,13 @@ async function start() {
   canvas.addEventListener('pointerdown', (e) => {
     audio.unlock();
     const rect = canvas.getBoundingClientRect();
+    if (scene.hitPerson(e.clientX - rect.left, e.clientY - rect.top)) {
+      const bonus = game.passerby();
+      audio.play('buy');
+      floatText(e.clientX, e.clientY, `+${formatNumber(bonus)}`);
+      showToast(t(lang(), 'passerby'));
+      return;
+    }
     const cat = scene.hitTest(e.clientX - rect.left, e.clientY - rect.top);
     const amount = game.tap();
     if (cat) scene.react(cat);
@@ -114,6 +122,11 @@ async function start() {
     }
     for (const b of breeds) showToast(t(lang(), 'newBreed', { breed: t(lang(), `breed.${b}`) }));
   });
+
+  // yavrular
+  game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { breed: t(lang(), `breed.${k.breed}`) })); });
+  game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) })));
+  if (import.meta.env.DEV) window.__kedi = { game, scene };
 
   // oyun kapalıyken kazanç
   const welcome = (r) => {
@@ -176,5 +189,9 @@ function applyDebugParams(g) {
   const thresholds = { bahce: 50_000, kafe: 50_000_000 };
   const venue = q.get('venue');
   if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
+  const kittens = Number(q.get('kittens'));
+  for (let i = 0; i < Math.min(3, kittens || 0); i++) {
+    g.state.kittens.push({ breed: g.state.breeds[i % g.state.breeds.length], born: Date.now() - i * 20 * 60 * 1000 });
+  }
   // açılışlar resume() içinde, olay dinleyicileri kurulduktan sonra işlenir
 }

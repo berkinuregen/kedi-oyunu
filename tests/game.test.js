@@ -81,6 +81,31 @@ describe('son gözden geçirme düzeltmeleri', () => {
   });
 });
 
+describe('yavrular oyunda', () => {
+  it('10. kap alımında açılmış bir kedinin yavrusu doğar ve olay yayılır', () => {
+    const g = gameWith({ purrs: 1e6, breeds: ['sarman', 'siyah'] });
+    const born = [];
+    g.on('kitten', (k) => born.push(k));
+    for (let i = 0; i < 10; i++) g.buy('bowl');
+    expect(born).toHaveLength(1);
+    expect(['sarman', 'siyah']).toContain(born[0].breed);
+    expect(g.state.kittens).toHaveLength(1);
+  });
+  it('yavru oyun saatiyle büyür ve grown olayı yayılır', () => {
+    const g = gameWith({ kittens: [{ breed: 'sarman', born: T0 }] });
+    const grown = [];
+    g.on('grown', (k) => grown.push(k));
+    g.resume(T0 + 3600 * 1000);
+    expect(grown).toEqual([{ breed: 'sarman', born: T0 }]);
+    expect(g.state.grownCats).toBe(1);
+  });
+  it('poşetli yoldan geçen bonus verir', () => {
+    const g = gameWith({});
+    expect(g.passerby()).toBe(25);
+    expect(g.state.purrs).toBe(25);
+  });
+});
+
 describe('dükkân satırları', () => {
   it('sokakta minder kilitli ve bahçe adını gösterir', () => {
     const rows = shopRows(makeState({ purrs: 20 }), 'tr');

@@ -7,10 +7,11 @@ import { formatNumber } from './core/format.js';
 import { checkUnlocks } from './core/progress.js';
 import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
+import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
 
-export function createGame({ storage, now }) {
+export function createGame({ storage, now, rng = Math.random }) {
   const text = storage.load();
   const loaded = deserialize(text, now);
   if (loaded.corrupt) storage.backupCorrupt(text);
@@ -26,7 +27,16 @@ export function createGame({ storage, now }) {
     unlocks() {
       const r = checkUnlocks(game.state);
       if (r.venue || r.breeds.length) emit('unlock', r);
+      for (const k of growKittens(game.state, game.state.lastSeen)) emit('grown', k);
       return r;
+    },
+
+    /** Poşetli yoldan geçene dokunuldu. */
+    passerby() {
+      const amount = passerbyBonus(game.state);
+      earn(game.state, amount);
+      game.unlocks();
+      return amount;
     },
 
     tick(dtSec) {
@@ -48,6 +58,11 @@ export function createGame({ storage, now }) {
       if (!buyItem(game.state, itemId)) return false;
       emit('purchase', itemId);
       game.unlocks();
+      if (shouldBirth(game.state.items[itemId])) {
+        const breeds = game.state.breeds;
+        const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen);
+        if (kitten) emit('kitten', kitten);
+      }
       return true;
     },
 

@@ -10,6 +10,9 @@
    "maxY": 196
   },
   "focusY": 180.0,
+  "lane": {
+   "y": 228
+  },
   "itemSlots": {
    "box": {
     "x": 20,
@@ -36,6 +39,9 @@
    "maxY": 196
   },
   "focusY": 181.0,
+  "lane": {
+   "y": 228
+  },
   "itemSlots": {
    "cathouse": {
     "x": 20,
@@ -62,6 +68,9 @@
    "maxY": 196
   },
   "focusY": 180.0,
+  "lane": {
+   "y": 228
+  },
   "itemSlots": {
    "counter": {
     "x": 22,

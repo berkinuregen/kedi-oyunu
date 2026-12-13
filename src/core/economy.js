@@ -11,13 +11,18 @@ export function itemMultiplier(owned) {
   return 2 ** MILESTONES.filter((m) => owned >= m).length;
 }
 
+/** Koloni bonusu: büyümüş her kedi %2, büyüyen her yavru %1 üretim ekler. */
+export function colonyMultiplier(state) {
+  return 1 + 0.02 * (state.grownCats || 0) + 0.01 * (state.kittens?.length || 0);
+}
+
 export function productionPerSec(state) {
   let total = 0;
   for (const item of ITEMS) {
     const owned = state.items[item.id] || 0;
     total += owned * item.pps * itemMultiplier(owned);
   }
-  return total;
+  return total * colonyMultiplier(state);
 }
 
 export function tapValue(state) {

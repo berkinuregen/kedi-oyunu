@@ -299,6 +299,115 @@ def venue_kafe():
     return im
 
 
+
+# ---------------------------------------------------------------- yoldan geçenler
+PW, PH = 20, 44  # kare boyutu; ayak y=43, yüz sağa bakar
+SKINS = [(241, 196, 162), (226, 172, 130), (196, 134, 94), (140, 88, 58)]
+PEOPLE = [
+    # (ten, saç rengi, saç stili, gömlek, pantolon/etek, ayakkabı, poşet)
+    (0, (70, 45, 30), "short", (220, 90, 80), (50, 60, 90), (40, 30, 30), False),
+    (1, (30, 25, 25), "long", (90, 150, 200), (60, 55, 70), (120, 60, 50), False),
+    (2, (20, 20, 20), "short", (240, 200, 90), (70, 90, 60), (30, 30, 30), False),
+    (3, (25, 20, 20), "bun", (160, 110, 200), (40, 40, 50), (200, 200, 210), False),
+    (0, (200, 160, 80), "long", (110, 190, 140), (90, 70, 60), (60, 40, 30), False),
+    (1, (120, 120, 125), "short", (130, 130, 150), (50, 50, 60), (30, 30, 30), False),
+    (2, (90, 50, 30), "bun", (240, 140, 170), (60, 70, 110), (240, 240, 240), True),
+    (0, (40, 30, 25), "short", (80, 120, 90), (110, 90, 70), (50, 35, 25), True),
+]
+
+
+def person_frame(p, phase):
+    skin, hair, style, shirt, pants, shoes, bag = p
+    skin = SKINS[skin]
+    im = Image.new("RGBA", (PW, PH)); d = ImageDraw.Draw(im)
+    dark = lambda c, k=0.75: tuple(int(v * k) for v in c)
+    # bacaklar: arkadaki bacak koyu, öndeki açık; adımda zıt yönlere açılır
+    for leg, off, col in [(0, -phase, dark(pants)), (1, phase, pants)]:
+        x = 8 + off * 2 + leg
+        R(d, x, 27, 3, 14, col); R(d, x + (1 if off >= 0 else -1), 41, 4, 2, dark(shoes, 0.9) if leg == 0 else shoes)
+    # arkadaki kol
+    R(d, 9 + phase, 16, 2, 9, dark(shirt)); R(d, 9 + phase, 25, 2, 2, dark(skin, 0.85))
+    # gövde
+    R(d, 6, 15, 8, 13, shirt); R(d, 6, 27, 8, 1, dark(shirt))
+    # boyun ve kafa
+    R(d, 9, 13, 2, 2, skin); R(d, 7, 5, 6, 8, skin)
+    im.putpixel((11, 8), (40, 30, 30, 255)); im.putpixel((12, 10), dark(skin, 0.8) + (255,))
+    # saç
+    R(d, 6, 3, 7, 3, hair); R(d, 6, 5, 2, 5, hair)
+    if style == "long":
+        R(d, 5, 5, 3, 11, hair)
+    elif style == "bun":
+        R(d, 4, 2, 3, 3, hair)
+    # öndeki kol (+ poşet)
+    ax = 10 - phase
+    R(d, ax, 16, 2, 9, shirt); R(d, ax, 25, 2, 2, skin)
+    if bag:
+        R(d, ax + 1, 24, 6, 7, (205, 170, 115)); R(d, ax + 1, 24, 6, 1, (170, 135, 85))
+        im.putpixel((ax + 3, 27), (235, 90, 110, 255)); im.putpixel((ax + 4, 27), (235, 90, 110, 255)); im.putpixel((ax + 5, 27), (235, 90, 110, 255))
+    return im
+
+
+def build_people():
+    out = PUB / "people"; out.mkdir(parents=True, exist_ok=True)
+    meta = []
+    for i, p in enumerate(PEOPLE):
+        frames = [person_frame(p, ph) for ph in (0, 1, 0, -1)]
+        strip_im = Image.new("RGBA", (PW * 4, PH))
+        for k, f in enumerate(frames):
+            strip_im.paste(f, (k * PW, 0))
+        strip_im.save(out / f"{i}.png")
+        meta.append({"id": i, "bag": p[6]})
+    (ROOT / "src/data/people.json").write_text(json.dumps({"frame": {"w": PW, "h": PH, "count": 4}, "people": meta}, indent=1))
+
+
+# ---------------------------------------------------------------- ön plan (yerel y 140–240)
+def fg_sokak(im, d):
+    for y in range(168, H):
+        for x in range(W):
+            n = (x * 7 + y * 13) % 17
+            im.putpixel((x, y), (58, 56, 66, 255) if n else (64, 62, 72, 255))
+    R(d, 0, 166, W, 3, (170, 165, 165)); R(d, 0, 169, W, 1, (110, 105, 110))
+    for x in range(4, W, 18):
+        R(d, x, 204, 10, 2, (230, 220, 150))
+    d.ellipse([20, 146, 36, 152], fill=(80, 80, 88)); d.ellipse([22, 147, 34, 151], fill=(96, 96, 104))
+    for x in range(24, 34, 3):
+        R(d, x, 149, 1, 1, (70, 70, 78))
+    R(d, 84, 165, 12, 3, (40, 40, 46))
+    for x in range(85, 96, 2):
+        R(d, x, 165, 1, 3, (90, 90, 96))
+    random.seed(21)
+    for _ in range(14):
+        x, y = random.randrange(2, W - 3), random.randrange(124, 164)
+        c = random.choice([(200, 120, 50), (220, 160, 60), (170, 80, 40)])
+        R(d, x, y, 2, 1, c); im.putpixel((x + 1, y + 1), c + (255,))
+    d.ellipse([60, 214, 86, 220], fill=(80, 85, 110))
+
+
+def fg_bahce(im, d):
+    R(d, 0, 150, W, 18, (120, 80, 50)); R(d, 0, 150, W, 2, (95, 62, 38)); R(d, 0, 166, W, 2, (95, 62, 38))
+    random.seed(31)
+    for x in range(3, W - 3, 6):
+        c = random.choice([(240, 90, 110), (250, 220, 90), (200, 140, 240), (250, 150, 80), (255, 255, 255)])
+        R(d, x + 1, 155, 1, 8, (70, 130, 60)); R(d, x, 156, 1, 2, (90, 160, 70))
+        R(d, x, 152, 3, 3, c); im.putpixel((x + 1, 153), (250, 240, 150, 255))
+    d.ellipse([62, 192, 104, 212], fill=(70, 130, 190)); d.ellipse([66, 194, 100, 208], fill=(110, 170, 220))
+    R(d, 74, 198, 6, 1, (200, 230, 250)); R(d, 88, 202, 4, 1, (200, 230, 250))
+    d.ellipse([80, 196, 86, 199], fill=(80, 160, 80))
+    R(d, 16, 186, 10, 8, (120, 160, 190)); R(d, 26, 186, 5, 2, (120, 160, 190)); R(d, 18, 183, 6, 3, (100, 140, 170))
+
+
+def fg_kafe(im, d):
+    for tx, ty in [(22, 176), (84, 206)]:
+        d.ellipse([tx - 12, ty - 4, tx + 12, ty + 3], fill=(235, 230, 220)); d.ellipse([tx - 12, ty - 5, tx + 12, ty + 1], fill=(250, 246, 238))
+        R(d, tx - 1, ty + 1, 3, 16, (90, 70, 60)); R(d, tx - 6, ty + 16, 13, 2, (90, 70, 60))
+        R(d, tx - 4, ty - 7, 4, 3, (255, 255, 255)); R(d, tx, ty - 6, 1, 1, (255, 255, 255)); R(d, tx - 3, ty - 8, 2, 1, (130, 80, 50))
+        for cx in (tx - 17, tx + 13):
+            R(d, cx, ty - 6, 4, 14, (170, 100, 70)); R(d, cx, ty + 4, 4, 2, (140, 80, 55)); R(d, cx, ty + 6, 1, 10, (120, 70, 50)); R(d, cx + 3, ty + 6, 1, 10, (120, 70, 50))
+
+
+FOREGROUND = {"sokak": fg_sokak, "bahce": fg_bahce, "kafe": fg_kafe}
+
+
 def extend_top(im, venue):
     """Mekânın üstüne TOP satır gökyüzü/duvar ekler."""
     out = Image.new("RGBA", (W, TOP + H)); d = ImageDraw.Draw(out)
@@ -361,6 +470,7 @@ def shift_layout(layout, dy):
             "entry": {"y": L["entry"]["y"] + dy},
             "zone": zone,
             "focusY": (zone["minY"] + zone["maxY"]) / 2 - 6,
+            "lane": {"y": L["zone"]["maxY"] + 32 + dy},
             "itemSlots": {k: {"x": p["x"], "y": p["y"] + dy} for k, p in L["itemSlots"].items()},
         }
     return out
@@ -368,12 +478,14 @@ def shift_layout(layout, dy):
 
 def main():
     breeds = build_cats()
+    build_people()
     (PUB / "items").mkdir(parents=True, exist_ok=True)
     for name, fn in ITEM_ART.items():
         fn().save(PUB / "items" / f"{name}.png")
     (PUB / "venues").mkdir(parents=True, exist_ok=True)
     for name, fn in VENUE_ART.items():
-        extend_top(fn(), name).save(PUB / "venues" / f"{name}.png")
+        art = fn(); FOREGROUND[name](art, ImageDraw.Draw(art))
+        extend_top(art, name).save(PUB / "venues" / f"{name}.png")
     sit = Image.open(PUB / "cats" / "sarman" / "sit.png").crop((0, 0, F, F))
     sit = sit.crop(sit.getbbox())
     icon = Image.new("RGBA", (64, 64), (43, 35, 64, 255))

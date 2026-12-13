@@ -109,3 +109,5 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 @keyframes burst { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); opacity: 0; } }
 .row.flash { animation: rowflash .35s ease-out; }
 @keyframes rowflash { 0% { background: #6d5a99; } }
+
+.album-colony { text-align: center; color: #7be08f; font-size: 13px; margin: -4px 0 10px; }

@@ -39,6 +39,13 @@ def main():
             errors.append(f"{v}: yürüme alanı (zone) yok ya da ekranın üst yarısında değil")
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")
+    people = json.loads((ROOT / "src/data/people.json").read_text())
+    if len(people["people"]) < 6 or not any(p["bag"] for p in people["people"]): errors.append("yoldan geçenler eksik")
+    for p in people["people"]:
+        im = Image.open(PUB / "people" / f"{p['id']}.png")
+        if im.size != (people["frame"]["w"] * people["frame"]["count"], people["frame"]["h"]): errors.append(f"kişi boyutu {p['id']}")
+    for v in ["sokak", "bahce", "kafe"]:
+        if venues[v]["lane"]["y"] <= venues[v]["zone"]["maxY"]: errors.append(f"{v}: yürüyüş yolu kedilerin önünde değil")
     lic = (ROOT / "assets/LISANSLAR.md").read_text()
     if "Pet Cats Pack" not in lic or "CC0" not in lic: errors.append("lisans kaydı eksik")
     if errors:

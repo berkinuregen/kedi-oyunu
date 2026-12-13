@@ -1,4 +1,6 @@
 import VENUE_LAYOUT from '../data/venues.json';
+import PEOPLE from '../data/people.json';
+import { kittenProgress } from '../core/kittens.js';
 import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset } from './layout.js';
 
 const FRAME = 50;
@@ -8,6 +10,10 @@ const WALK_CHANCE = 0.5;
 const WALK_SPEED = 11; // sahne pikseli / sn
 const JUMP_TIME = 0.55; // sn
 const ENTRY_GAP = 1.2; // aynı anda gelen kediler arasındaki süre (sn)
+const KITTEN_SPEED = 15;
+const PERSON_SPEED = 16;
+const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
+const BAG_CHANCE = 0.3;
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -23,6 +29,9 @@ export function createScene(canvas, assets) {
   const cats = new Map(); // breedId → {x, y, dir, target, anim, t, frame, until}
   const hearts = [];
   const puffs = []; // eşya alınınca çıkan toz
+  const kittens = new Map(); // anahtar → {breed, x, y, dir, target, anim, ..., leaving}
+  const people = []; // {id, bag, x, dir, t, used}
+  let nextPerson = 4;
   const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(70, 200), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
@@ -33,9 +42,13 @@ export function createScene(canvas, assets) {
     cat.anim = anim; cat.t = 0; cat.frame = 0; cat.until = hold;
   }
 
-  /** Sıradaki davranış: ya rastgele bir yere yürü ya da bir poz al. */
+  /** Sıradaki davranış: ya rastgele bir yere yürü ya da bir poz al. Yavrular annesinin yanına gider. */
   function chooseNext(cat, zone) {
-    if (Math.random() < WALK_CHANCE) {
+    const mother = cat.kitten ? cats.get(cat.breed) : null;
+    if (mother && !mother.phase && Math.random() < 0.75) {
+      cat.target = { x: Math.min(zone.maxX, Math.max(zone.minX, mother.x + rand(-9, 9))), y: Math.min(zone.maxY, mother.y + rand(1, 4)) };
+      setAnim(cat, 'walk', Infinity);
+    } else if (Math.random() < WALK_CHANCE) {
       cat.target = randomPoint(zone);
       setAnim(cat, 'walk', Infinity);
     } else {
@@ -84,7 +97,86 @@ export function createScene(canvas, assets) {
     }
   }
 
+  function syncKittens(state) {
+    const zone = VENUE_LAYOUT[state.venue].zone;
+    const keys = new Set();
+    for (const k of state.kittens) {
+      const key = `${k.breed}:${k.born}`;
+      keys.add(key);
+      if (!kittens.has(key)) {
+        const mother = cats.get(k.breed);
+        const p = mother && !mother.phase ? { x: mother.x + rand(-6, 6), y: Math.min(zone.maxY, mother.y + 2) } : randomPoint(zone);
+        const kit = { ...p, dir: Math.random() < 0.5 ? 1 : -1, kitten: true, breed: k.breed, born: k.born, target: null, phase: null };
+        chooseNext(kit, zone);
+        kittens.set(key, kit);
+        if (venue !== null && Date.now() - k.born < 5000) hearts.push({ x: kit.x, y: kit.y - 10, t: 0 });
+      }
+      kittens.get(key).grow = kittenProgress(k, state.lastSeen);
+    }
+    // büyüyen yavru koloniye katılmak için yürüyüp gider
+    for (const [key, kit] of kittens) {
+      if (keys.has(key) || kit.leaving) continue;
+      kit.leaving = true; kit.grow = 1;
+      kit.target = { x: kit.x < SCENE_W / 2 ? -20 : SCENE_W + 20, y: kit.y };
+      setAnim(kit, 'walk', Infinity);
+    }
+  }
+
+  function updateKittens(dt, zone) {
+    for (const [key, kit] of kittens) {
+      kit.t += dt;
+      const n = frameCount(kit.breed, kit.anim);
+      const f = Math.floor(kit.t * (kit.anim === 'walk' ? 11 : FPS[kit.anim] ?? FPS.default));
+      if (kit.anim === 'walk' && kit.target) {
+        kit.frame = f % n;
+        if (stepToward(kit, kit.target, kit.leaving ? WALK_SPEED : KITTEN_SPEED, dt)) {
+          if (kit.leaving) { kittens.delete(key); continue; }
+          chooseNext(kit, zone);
+        }
+        continue;
+      }
+      if (ONCE[kit.anim] && f >= n) { setAnim(kit, ONCE[kit.anim]); continue; }
+      kit.frame = n > 1 ? f % n : 0;
+      kit.until -= dt;
+      if (kit.until <= 0 && !ONCE[kit.anim]) chooseNext(kit, zone);
+    }
+  }
+
+  function spawnPerson(forceBag = false) {
+    const pool = PEOPLE.people.filter((p) => (forceBag || Math.random() < BAG_CHANCE ? p.bag : !p.bag));
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    people.push({ id: p.id, bag: p.bag, x: dir > 0 ? -12 : SCENE_W + 12, dir, t: 0, used: false });
+  }
+
+  function updatePeople(dt) {
+    nextPerson -= dt;
+    if (nextPerson <= 0) { spawnPerson(); nextPerson = rand(...PERSON_GAP); }
+    for (const p of people) { p.t += dt; p.x += p.dir * PERSON_SPEED * dt; }
+    for (let i = people.length - 1; i >= 0; i--) if (people[i].x < -20 || people[i].x > SCENE_W + 20) people.splice(i, 1);
+  }
+
+  function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
+    const w = Math.max(1, Math.round(frameW * s));
+    const h = Math.max(1, Math.round(frameH * s));
+    const x = Math.round(cx - w / 2);
+    const y = Math.round(footY - footRow * s);
+    ctx.save();
+    if (dir < 0) { ctx.translate(Math.round(cx) * 2, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(img, frame * frameW, 0, frameW, frameH, x, y, w, h);
+    ctx.restore();
+  }
+
   return {
+    /** Hata ayıklama ve test için: hemen poşetli biri geçsin. */
+    spawnPerson,
+    /** Test için: ilk poşetli kişinin gövde ortası (sahne koordinatı). */
+    debugPerson() {
+      const p = people.find((q) => q.bag && !q.used);
+      const lane = VENUE_LAYOUT[venue ?? 'sokak'].lane.y;
+      return p && { x: p.x, y: lane - 18 };
+    },
+
     /**
      * Sahneyi ekranı boşluk bırakmadan kaplayacak şekilde büyütür ve kedilerin alanı
      * görünür bölgenin (sayacın altı ile panelin üstü arası) ortasına gelecek şekilde kaydırır.
@@ -101,6 +193,9 @@ export function createScene(canvas, assets) {
 
     update(dt, state) {
       syncCats(state);
+      syncKittens(state);
+      updateKittens(dt, VENUE_LAYOUT[state.venue].zone);
+      updatePeople(dt);
       const zone = VENUE_LAYOUT[state.venue].zone;
       for (const [id, cat] of cats) {
         cat.t += dt;
@@ -185,6 +280,27 @@ export function createScene(canvas, assets) {
           },
         });
       }
+      for (const kit of kittens.values()) {
+        const img = assets.cats[kit.breed][kit.anim];
+        const footY = assets.manifest[kit.anim]?.footY ?? 32;
+        const sc = 0.5 + 0.5 * (kit.grow ?? 0);
+        drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc) });
+      }
+      const lane = layout.lane.y;
+      const pf = PEOPLE.frame;
+      for (const p of people) {
+        const img = assets.people[p.id];
+        const frame = Math.floor(p.t * 6) % pf.count;
+        drawables.push({ y: lane, draw: () => {
+          drawSprite(img, frame, p.x, lane, pf.w, pf.h, pf.h - 1, p.dir);
+          if (p.bag && !p.used) {
+            // poşetin üstünde parlayan kalp: dokunulabilir olduğunu gösterir
+            ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p.t * 6);
+            drawHeart(ctx, Math.round(p.x), lane - pf.h - 6);
+            ctx.globalAlpha = 1;
+          }
+        } });
+      }
       drawables.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
       const moteColor = { sokak: '#ffe38a', bahce: '#ffffff', kafe: '#fff0cc' }[state.venue];
       for (const m of motes) {
@@ -203,6 +319,23 @@ export function createScene(canvas, assets) {
         drawHeart(ctx, Math.round(h.x), Math.round(h.y - h.t * 14));
         ctx.globalAlpha = 1;
       }
+    },
+
+    /** Poşetli yoldan geçene dokunulduysa true (bir kez); mama atar. */
+    hitPerson(cssX, cssY) {
+      const x = cssX / scale;
+      const y = cssY / scale;
+      const lane = VENUE_LAYOUT[venue ?? 'sokak'].lane.y;
+      for (const p of people) {
+        if (!p.bag || p.used) continue;
+        if (Math.abs(p.x - x) <= 12 && y >= lane - PEOPLE.frame.h - 10 && y <= lane + 3) {
+          p.used = true;
+          for (let i = 0; i < 4; i++) hearts.push({ x: p.x + rand(-6, 6), y: lane - 30 - i * 3, t: -i * 0.12 });
+          for (let i = 0; i < 12; i++) puffs.push({ x: p.x + p.dir * 6, y: lane - 16, vx: rand(-20, 20), vy: rand(-30, -5), t: 0, c: i % 2 ? '#c9934f' : '#8a5a2b' });
+          return true;
+        }
+      }
+      return false;
     },
 
     /** Dokunulan kediyi bulur; yoksa dokunulan noktaya en yakın kedi. Sahne dışı → null. */

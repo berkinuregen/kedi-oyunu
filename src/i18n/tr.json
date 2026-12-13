@@ -58,5 +58,9 @@
   "effect.total": "Şu an: +{n}/sn",
   "effect.totalMilestone": "Şu an: +{n}/sn · {m} adette ×2",
   "effect.newCat": "İlki yeni bir kedi getirir!",
-  "tapUpgrade.effect": "Sevme: +{a} → +{b}"
+  "tapUpgrade.effect": "Sevme: +{a} → +{b}",
+  "passerby": "Komşu kedilere mama attı!",
+  "kitten.born": "Yeni bir {breed} yavrusu doğdu!",
+  "kitten.grown": "{breed} yavrusu büyüdü! Koloni büyüyor",
+  "colony": "Koloni: {n} kedi, +{p}% üretim"
 }

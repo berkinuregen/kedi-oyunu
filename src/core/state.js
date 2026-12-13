@@ -11,6 +11,8 @@ export function createState(now) {
     tapLevel: 0,
     venue: 'sokak',
     breeds: ['sarman'],
+    kittens: [],
+    grownCats: 0,
     lastSeen: now,
     settings: { sound: true, lang: null },
   };
@@ -30,7 +32,7 @@ export function deserialize(text, now) {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== 'object' || raw.version !== SAVE_VERSION) throw new Error('sürüm');
     const state = createState(now);
-    for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen']) {
+    for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen', 'grownCats']) {
       if (key in raw) {
         if (!okNumber(raw[key])) throw new Error(key);
         state[key] = raw[key];
@@ -50,6 +52,11 @@ export function deserialize(text, now) {
     }
     if (Array.isArray(raw.breeds) && raw.breeds.every((b) => typeof b === 'string')) {
       state.breeds = [...new Set(['sarman', ...raw.breeds])];
+    }
+    if ('kittens' in raw) {
+      const ok = Array.isArray(raw.kittens) && raw.kittens.every((k) => k && typeof k.breed === 'string' && okNumber(k.born));
+      if (!ok) throw new Error('kittens');
+      state.kittens = raw.kittens.slice(0, 3).map((k) => ({ breed: k.breed, born: k.born }));
     }
     if (raw.settings && typeof raw.settings === 'object') {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;

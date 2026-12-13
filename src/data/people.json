@@ -1,0 +1,41 @@
+{
+ "frame": {
+  "w": 20,
+  "h": 44,
+  "count": 4
+ },
+ "people": [
+  {
+   "id": 0,
+   "bag": false
+  },
+  {
+   "id": 1,
+   "bag": false
+  },
+  {
+   "id": 2,
+   "bag": false
+  },
+  {
+   "id": 3,
+   "bag": false
+  },
+  {
+   "id": 4,
+   "bag": false
+  },
+  {
+   "id": 5,
+   "bag": false
+  },
+  {
+   "id": 6,
+   "bag": true
+  },
+  {
+   "id": 7,
+   "bag": true
+  }
+ ]
+}
