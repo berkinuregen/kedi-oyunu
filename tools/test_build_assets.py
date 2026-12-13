@@ -1,0 +1,43 @@
+"""Üretilen asset'leri doğrular. Çalıştır: python3 -I tools/test_build_assets.py"""
+import json, re, sys
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB = ROOT / "public" / "assets"
+ANIMS = ["idle", "sit", "lick", "lay", "sleep", "stretch", "meow", "walk", "eat"]
+
+def item_venues():
+    src = (ROOT / "src/data/items.js").read_text()
+    return dict(re.findall(r"id: '(\w+)'.*?venue: '(\w+)'", src))
+
+def main():
+    errors = []
+    breeds = json.loads((ROOT / "src/data/breeds.json").read_text())
+    manifest = json.loads((PUB / "cats/manifest.json").read_text())
+    for b in breeds:
+        for a in ANIMS:
+            p = PUB / "cats" / b["id"] / f"{a}.png"
+            if not p.exists():
+                errors.append(f"eksik: {p}"); continue
+            im = Image.open(p)
+            if im.height != 50 or im.width % 50: errors.append(f"boyut: {p} {im.size}")
+            if manifest.get(a, {}).get("frames") is None: errors.append(f"manifest: {a}")
+    for v in ["sokak", "bahce", "kafe"]:
+        im = Image.open(PUB / "venues" / f"{v}.png")
+        if im.size != (112, 110): errors.append(f"mekân boyutu: {v} {im.size}")
+    iv = item_venues()
+    for item in iv:
+        if not (PUB / "items" / f"{item}.png").exists(): errors.append(f"eşya eksik: {item}")
+    venues = json.loads((ROOT / "src/data/venues.json").read_text())
+    for v in ["sokak", "bahce", "kafe"]:
+        if len(venues[v]["catSpots"]) != 6: errors.append(f"{v}: 6 catSpot değil")
+        want = sorted(k for k, vv in iv.items() if vv == v)
+        if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")
+    lic = (ROOT / "assets/LISANSLAR.md").read_text()
+    if "Pet Cats Pack" not in lic or "CC0" not in lic: errors.append("lisans kaydı eksik")
+    if errors:
+        print("\n".join(errors)); sys.exit(1)
+    print(f"asset testi geçti: {len(breeds)} kedi × {len(ANIMS)} animasyon, 3 mekân, {len(iv)} eşya")
+
+main()
