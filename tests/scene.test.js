@@ -62,6 +62,12 @@ describe('duvardan atlama', () => {
   it('önce yukarı sıçrar (yay çizer)', () => {
     expect(jumpPoint(from, to, 0.15).y).toBeLessThan(from.y);
   });
+  it('yavru (lift 0.5) yarı yükseklikte sıçrar', () => {
+    const tam = from.y - jumpPoint(from, to, 0.15).y;
+    const yavru = from.y - jumpPoint(from, to, 0.15, 0.5).y;
+    expect(yavru).toBeLessThan(tam);
+    expect(jumpPoint(from, to, 1, 0.5)).toEqual(to);
+  });
   it('t sınırların dışındaysa uca kırpılır', () => {
     expect(jumpPoint(from, to, 2)).toEqual(to);
   });

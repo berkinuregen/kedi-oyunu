@@ -1,6 +1,7 @@
 import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
+import { breedScale } from '../core/basket.js';
 import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed } from './layout.js';
 
 const FRAME = 50;
@@ -255,7 +256,7 @@ export function createScene(canvas, assets) {
     }
     if (cat.phase === 'perchUp' || cat.phase === 'perchDown') {
       cat.jumpT += dt / JUMP_TIME;
-      Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT));
+      Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT, cat.s ?? 1));
       if (cat.jumpT >= 1) {
         if (cat.phase === 'perchUp') {
           cat.phase = 'perched';
@@ -408,6 +409,7 @@ export function createScene(canvas, assets) {
       const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
       if (key !== perchKey) { perchKey = key; perches = fresh; }
       for (const [id, cat] of cats) {
+        cat.s = breedScale(state, id); // yavru boy: yıldızla büyür; zıplama yüksekliği de buna göre
         cat.t += dt;
         const n = frameCount(id, cat.anim);
         const fps = FPS[cat.anim] ?? FPS.default;
@@ -432,7 +434,7 @@ export function createScene(canvas, assets) {
         if (updatePerch(cat, dt, zone, n, f)) continue;
         if (cat.phase === 'jump') {
           cat.jumpT += dt / JUMP_TIME;
-          Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT));
+          Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT, cat.s ?? 1));
           if (cat.jumpT >= 1) {
             cat.phase = null;
             dust(cat.x, cat.y);
@@ -480,18 +482,12 @@ export function createScene(canvas, assets) {
         if (cat.phase === 'wait') continue;
         const img = assets.cats[id][cat.anim];
         const footY = assets.manifest[cat.anim]?.footY ?? 32;
-        const cx = Math.round(cat.x);
-        const x = cx - FRAME / 2;
-        const y = Math.round(cat.y) - footY;
         const onPerch = cat.perch && (cat.phase === 'perched' || cat.phase === 'perchUp' || cat.phase === 'perchDown');
         drawables.push({
           // oyuncağın üstündeki kedi oyuncağın önünde çizilir
           y: onPerch ? layout.itemSlots[cat.perch.item].y + 0.5 : cat.y + 0.5,
           draw: () => {
-            ctx.save();
-            if (cat.dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
-            ctx.drawImage(img, cat.frame * FRAME, 0, FRAME, FRAME, x, y, FRAME, FRAME);
-            ctx.restore();
+            drawSprite(img, cat.frame, cat.x, cat.y, FRAME, FRAME, footY, cat.dir, cat.s ?? 1);
           },
         });
       }
@@ -597,7 +593,7 @@ export function createScene(canvas, assets) {
       let bestD = Infinity;
       for (const [id, cat] of cats) {
         if (cat.phase && cat.phase !== 'perched') continue; // yoldaki ya da zıplayan kediler tepki vermez
-        const d = Math.hypot(cat.x - x, cat.y - 8 - y);
+        const d = Math.hypot(cat.x - x, cat.y - 8 * (cat.s ?? 1) - y);
         if (d < bestD) { bestD = d; best = id; }
       }
       return best;
@@ -614,12 +610,25 @@ export function createScene(canvas, assets) {
       }
     },
 
+    /** Yıldız artınca: kedinin üstünde puf ve kalp (kedi büyüdü). */
+    celebrateGrow(breedId) {
+      const cat = cats.get(breedId);
+      if (!cat) return;
+      const h = 12 * (cat.s ?? 1);
+      for (let i = 0; i < 10; i++) {
+        const a = rand(0, Math.PI * 2);
+        const v = rand(15, 35);
+        puffs.push({ x: cat.x, y: cat.y - h, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, c: i % 2 ? '#fff4e6' : '#ffd35c' });
+      }
+      for (let i = 0; i < 3; i++) hearts.push({ x: cat.x + rand(-6, 6), y: cat.y - 2 * h - 4, t: -i * 0.12 });
+    },
+
     react(breedId) {
       const cat = cats.get(breedId);
       if (!cat || (cat.phase && cat.phase !== 'perched')) return;
       if (!cat.phase) cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
-      hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20, t: 0 });
+      hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20 * (cat.s ?? 1), t: 0 });
     },
   };
 }

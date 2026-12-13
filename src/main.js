@@ -100,6 +100,8 @@ async function start() {
     }
   }
   game.on('purchase', (id) => scene.puff(id));
+  // yıldız arttıysa kedi büyür (yeni cins yavru olarak belirir, iade = 5★ zaten tam boy)
+  game.on('basket', (r) => { if (!r.isNew && !r.refund) scene.celebrateGrow(r.breed); });
 
   // kedileri sahiplendir: önce onay penceresi, sonra sahne sokağa döner
   async function confirmAdopt() {

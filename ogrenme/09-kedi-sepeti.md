@@ -25,3 +25,11 @@
 **Lisans:** CC0 zorunlu kılmasa da kaynağı `assets/LISANSLAR.md`ye yazarız; neyi nereden aldığımız belli olsun.
 
 **Kodla sepet çizmek:** Sepeti gövde + kapak olarak ayrı çiziyoruz. Sallanma için her kareyi baştan çizmek yerine satırları kaydırıyoruz: alt sabit, üst yana kayar (eğim). Aynı çizimden birkaç kare böyle ucuza çıkar.
+
+## Sprite'ı bulanıklaştırmadan ölçeklemek (Görev 3)
+
+**Kesirli ölçek:** Cins kedisi `0.5 + 0.1 × yıldız` boyunda; 50 pikselik kare 0.7 ile 35 piksel olur ama 0.3 gibi bir sayıyla 15 piksel olurdu, kesirli sonuçlar pikseli yarım piksele düşürür. Çözüm: hedef genişlik/yüksekliği ve sol-üst köşeyi `Math.round` ile tam sayıya yuvarlayıp çizmek; `imageSmoothingEnabled = false` ile de ara renk üretimini kapatmak. Ölçek ne olursa olsun çizim tam piksel sınırlarına oturur, kenarlar keskin kalır.
+
+**Ayaklar yerinde kalsın:** Ölçek kedinin ortasından değil ayak noktasından uygulanır: `y = ayakY - ayakSatırı × ölçek`. Böylece yavru ve yetişkin aynı zemin çizgisinde durur.
+
+**Ölçeğe bağlı her şey:** Çizim, dokunma kutusu (gövde merkezi `8 × ölçek` yukarıda) ve zıplama yayı (`jumpPoint`'e `lift` çarpanı) aynı ölçeği kullanır; yoksa küçük kedi tünekte dev gibi zıplar. Ölçeği tek yerde (`breedScale`) hesaplayıp sahnede `cat.s`'e koymak bunları tutarlı tutar.
