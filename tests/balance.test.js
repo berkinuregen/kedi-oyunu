@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { ITEMS } from '../src/data/items.js';
 import {
@@ -8,6 +9,7 @@ import { availableUpgrades, buyUpgrade } from '../src/core/upgrades.js';
 import { VENUE_THRESHOLDS } from '../src/core/progress.js';
 import { VENUES } from '../src/data/items.js';
 import { pawsAvailable, adopt } from '../src/core/prestige.js';
+import { checkAchievements } from '../src/core/achievements.js';
 import { makeState } from './helpers.js';
 
 const TAPS_PER_SEC = 2;
@@ -87,10 +89,14 @@ function simulateRuns(maxHours) {
   const out = { firstAdoptionH: null, venueH: {}, adoptions: [] };
   for (let t = 0; t < maxHours * 3600; t += dt) {
     earn(s, (productionPerSec(s) + 0.5 * tapValue(s)) * dt);
+    s.stats.taps += 0.5 * dt;
+    // oyuncunun kazanacağı başarımlar (yavru, günlük seri, altın kedi hesaba katılmaz: temkinli yaklaşım)
+    checkAchievements(s);
     for (const v of VENUES) {
       const need = VENUE_THRESHOLDS[v];
       if (need !== undefined && s.totalEarned >= need && VENUES.indexOf(v) > VENUES.indexOf(s.venue)) {
         s.venue = v;
+        out.achievements = s.achievements.length;
         out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
         if (!(v in out.venueH)) out.venueH[v] = t / 3600;
       }
@@ -108,14 +114,16 @@ function simulateRuns(maxHours) {
 
 describe('çok turlu denge (sahiplendirme)', () => {
   const r = simulateRuns(Number(process.env.SIM_H) || 300);
+  if (process.env.SIM_LOG) writeFileSync(process.env.SIM_LOG, JSON.stringify(r));
   it('ilk sahiplendirme 6–20 saatte olur', () => {
     expect(r.firstAdoptionH).toBeGreaterThanOrEqual(6);
     expect(r.firstAdoptionH).toBeLessThanOrEqual(20);
   });
-  // BİLİNEN SORUN: spec sabitleriyle Kedi Oteli ~408 saatte açılıyor (hedef 100–250). Sabitler sessizce
-  // değiştirilmedi; denge ayarlanınca bu test geçer ve `it.fails` kırılıp bizi uyarır.
-  it.fails('Kedi Oteli 100–250 saatlik toplam üretimde açılır', () => {
+  it('Kedi Oteli 100–250 saatte açılır (başarım bonuslu)', () => {
     expect(r.venueH.otel).toBeGreaterThanOrEqual(100);
     expect(r.venueH.otel).toBeLessThanOrEqual(250);
+  });
+  it('Çatı Katı Kedi Otelinden önce açılır', () => {
+    expect(r.venueH.cati).toBeLessThan(r.venueH.otel);
   });
 }, 120_000);

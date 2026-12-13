@@ -57,7 +57,7 @@ dokunuş = 2^tapLevel × (1 + 0.10 × altın_pati) + üretimin %5'i
 
 ### B. Yeni içerik
 
-Mekân eşikleri (bu turun kazancı): Bahçe 5e4, **Kafe 2e8** (şu an 5e7), **Çatı Katı 1e13**, **Kedi Oteli 1e17**.
+Mekân eşikleri (bu turun kazancı): Bahçe 5e4, **Kafe 2e8** (şu an 5e7), **Çatı Katı 1e13**, **Kedi Oteli 1e15** (ilk plan 1e17; başarım bonuslu çok turlu simülasyonda Otel 327 saatte açılıyordu, hedef 100–250).
 
 | Eşya | Mekân | baseCost | pps |
 |---|---|---|---|
