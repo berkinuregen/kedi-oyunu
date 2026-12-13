@@ -1,7 +1,7 @@
 import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed } from './layout.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
@@ -124,8 +124,11 @@ export function createScene(canvas, assets) {
       if (!kittens.has(key)) {
         const mother = cats.get(k.breed);
         const p = mother && !mother.phase ? { x: mother.x + rand(-6, 6), y: Math.min(zone.maxY, mother.y + 2) } : randomPoint(zone);
-        const kit = { ...p, dir: Math.random() < 0.5 ? 1 : -1, kitten: true, breed: k.breed, born: k.born, target: null, phase: null };
-        chooseNext(kit, zone);
+        const kit = {
+          ...p, dir: Math.random() < 0.5 ? 1 : -1, kitten: true, breed: k.breed, born: k.born, target: null, phase: null,
+          side: rand(7, 12) * (Math.random() < 0.5 ? 1 : 0.6), playIn: rand(6, 16), play: false,
+        };
+        setAnim(kit, 'idle', Infinity);
         kittens.set(key, kit);
         if (venue !== null && Date.now() - k.born < 5000) hearts.push({ x: kit.x, y: kit.y - 10, t: 0 });
       }
@@ -142,22 +145,65 @@ export function createScene(canvas, assets) {
 
   function updateKittens(dt, zone) {
     for (const [key, kit] of kittens) {
-      kit.t += dt;
-      const n = frameCount(kit.breed, kit.anim);
-      const f = Math.floor(kit.t * (kit.anim === 'walk' ? 11 : FPS[kit.anim] ?? FPS.default));
+      const mother = cats.get(kit.breed);
+      const sc = 0.5 + 0.5 * (kit.grow ?? 0);
+      // annesi yerdeyse onun biraz arkasından sürekli izler
+      if (!kit.leaving && mother && !mother.phase && !kit.play) {
+        const goal = {
+          x: Math.min(zone.maxX, Math.max(zone.minX, mother.x - mother.dir * kit.side)),
+          y: Math.min(zone.maxY, mother.y + 2),
+        };
+        const dist = Math.hypot(goal.x - kit.x, goal.y - kit.y);
+        const speed = followSpeed(dist);
+        if (speed > 0) {
+          if (kit.anim !== 'walk') setAnim(kit, 'walk', Infinity);
+          stepToward(kit, goal, speed, dt);
+          advanceWalk(kit, speed * dt, sc);
+        } else {
+          if (kit.anim === 'walk') { setAnim(kit, mother.anim === 'walk' ? 'idle' : mother.anim, Infinity); kit.dir = mother.dir; }
+          animateInPlace(kit, dt);
+        }
+        // arada bir oyuna dalar (birkaç saniye kendi başına)
+        kit.playIn -= dt;
+        if (kit.playIn <= 0) { kit.play = true; kit.playIn = rand(10, 20); chooseKittenPlay(kit, zone); }
+        continue;
+      }
       if (kit.anim === 'walk' && kit.target) {
-        kit.frame = f % n;
-        if (stepToward(kit, kit.target, kit.leaving ? WALK_SPEED : KITTEN_SPEED, dt)) {
+        const speed = kit.leaving ? WALK_SPEED : KITTEN_SPEED;
+        const before = { x: kit.x, y: kit.y };
+        const arrived = stepToward(kit, kit.target, speed, dt);
+        advanceWalk(kit, Math.hypot(kit.x - before.x, kit.y - before.y), sc);
+        if (arrived) {
           if (kit.leaving) { kittens.delete(key); continue; }
-          chooseNext(kit, zone);
+          kit.target = null;
+          setAnim(kit, POSES[Math.floor(Math.random() * POSES.length)], rand(1.5, 3));
         }
         continue;
       }
-      if (ONCE[kit.anim] && f >= n) { setAnim(kit, ONCE[kit.anim]); continue; }
-      kit.frame = n > 1 ? f % n : 0;
+      animateInPlace(kit, dt);
       kit.until -= dt;
-      if (kit.until <= 0 && !ONCE[kit.anim]) chooseNext(kit, zone);
+      if (kit.until <= 0) kit.play = false; // annesinin yanına döner
     }
+  }
+
+  function chooseKittenPlay(kit, zone) {
+    const p = randomPoint(zone);
+    kit.target = { x: (kit.x + p.x) / 2, y: (kit.y + p.y) / 2 }; // yakın bir yere koşar
+    setAnim(kit, 'walk', Infinity);
+  }
+
+  /** Yürüme karesini gidilen yola göre ilerletir (olduğu yerde koşma olmaz). */
+  function advanceWalk(kit, moved, sc) {
+    kit.walkPhase = (kit.walkPhase ?? 0) + moved / Math.max(0.5, sc);
+    kit.frame = Math.floor(kit.walkPhase) % frameCount(kit.breed, 'walk');
+  }
+
+  function animateInPlace(kit, dt) {
+    kit.t += dt;
+    const n = frameCount(kit.breed, kit.anim);
+    const f = Math.floor(kit.t * (FPS[kit.anim] ?? FPS.default));
+    if (ONCE[kit.anim] && f >= n) { setAnim(kit, ONCE[kit.anim], kit.until); return; }
+    kit.frame = n > 1 ? f % n : 0;
   }
 
   function spawnPerson(forceBag = false) {
@@ -250,6 +296,13 @@ export function createScene(canvas, assets) {
       forcePerch = true;
       const cat = [...cats.values()].find((c) => !c.phase);
       if (cat) chooseNext(cat, VENUE_LAYOUT[venue].zone);
+    },
+    /** Test için: ilk yavrunun ve annesinin konumu, animasyonu. */
+    debugKitten() {
+      const kit = kittens.values().next().value;
+      if (!kit) return null;
+      const m = cats.get(kit.breed);
+      return { kx: kit.x, ky: kit.y, kanim: kit.anim, frame: kit.frame, play: kit.play, mx: m?.x, manim: m?.anim, mphase: m?.phase ?? null };
     },
     debugPerches() { return { perches: perches.length, perched: [...cats.values()].filter((c) => c.phase === 'perched').length }; },
     /** Test için: ilk poşetli kişinin gövde ortası (sahne koordinatı). */

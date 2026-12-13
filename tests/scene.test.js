@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -102,5 +102,24 @@ describe('yol ve tünekler', () => {
       { item: 'cattree', x: 98, y: 149 }, { item: 'cattree', x: 96, y: 169 },
     ]);
     expect(perchPoints(layout, { box: 3 })).toEqual([]);
+  });
+});
+
+describe('yavru takibi', () => {
+  it('hız mesafeyle orantılı, sınırlı; çok yakınken 0', () => {
+    expect(followSpeed(1)).toBe(0);
+    expect(followSpeed(6)).toBeCloseTo(9);
+    expect(followSpeed(100)).toBe(18);
+  });
+  it('anne 11 px/sn yürürken yavru durmadan aynı hızda izler', () => {
+    let mother = 0; let kit = -20;
+    const speeds = [];
+    for (let i = 0; i < 300; i++) {
+      mother += 11 / 60;
+      const v = followSpeed(mother - kit);
+      kit += v / 60;
+      if (i > 120) speeds.push(v);
+    }
+    expect(Math.min(...speeds)).toBeGreaterThan(10);
   });
 });

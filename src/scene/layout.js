@@ -75,3 +75,9 @@ export function jumpPoint(from, to, t) {
     y: from.y + (to.y - from.y) * k * k - JUMP_HEIGHT * 4 * k * (1 - k),
   };
 }
+
+/** Yavrunun annesini izleme hızı (px/sn): uzaktayken hızlı, yaklaştıkça yavaş; 2 px'ten yakında durur. */
+export function followSpeed(dist) {
+  if (dist < 2) return 0;
+  return Math.min(18, dist * 1.5);
+}
