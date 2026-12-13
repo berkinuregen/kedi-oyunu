@@ -114,6 +114,8 @@ test('yavrular sahnede, poşetli yoldan geçene dokununca mırlama gelir', async
   await page.goto('/?debug=1&kittens=2');
   await sceneSettled(page);
   expect(await page.evaluate(() => window.__kedi.game.state.kittens.length)).toBe(2);
+  await page.locator('#handle').tap(); // kaldırım panel kapalıyken görünür
+  await sceneSettled(page);
   await page.evaluate(() => window.__kedi.scene.spawnPerson(true));
   // yoldan geçen sahneye girene kadar bekle, sonra üstüne dokun
   await page.waitForTimeout(2500);
