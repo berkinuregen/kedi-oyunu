@@ -18,6 +18,8 @@ export function createScene(canvas, assets) {
   let venue = null;
   const cats = new Map(); // breedId → {spot, anim, t, frame, until, flip}
   const hearts = [];
+  const puffs = []; // eşya alınınca çıkan toz
+  const motes = Array.from({ length: 10 }, () => ({ x: Math.random() * SCENE_W, y: rand(20, 90), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
     return assets.manifest[anim]?.frames ?? Math.round(assets.cats[breed][anim].width / FRAME);
@@ -64,6 +66,13 @@ export function createScene(canvas, assets) {
           setAnim(cat, IDLE_CHOICES[Math.floor(Math.random() * IDLE_CHOICES.length)]);
         }
       }
+      for (const m of motes) {
+        m.p += dt; m.x += Math.sin(m.p * 0.7) * dt * 3; m.y += Math.cos(m.p * 0.5) * dt * 2 - (state.venue === 'bahce' ? dt * 1.5 : 0);
+        if (m.y < 4) m.y = 96;
+        if (m.x < 0) m.x += SCENE_W; if (m.x > SCENE_W) m.x -= SCENE_W;
+      }
+      for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
+      while (puffs.length && puffs[0].t > 0.6) puffs.shift();
       for (const h of hearts) h.t += dt;
       while (hearts.length && hearts[0].t > 0.9) hearts.shift();
       this.state = state;
@@ -97,6 +106,18 @@ export function createScene(canvas, assets) {
         });
       }
       drawables.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+      const moteColor = { sokak: '#ffe38a', bahce: '#ffffff', kafe: '#fff0cc' }[state.venue];
+      for (const m of motes) {
+        ctx.globalAlpha = 0.35 + 0.35 * Math.sin(m.p * 3);
+        ctx.fillStyle = moteColor;
+        ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1);
+      }
+      for (const p of puffs) {
+        ctx.globalAlpha = 1 - p.t / 0.6;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+      }
+      ctx.globalAlpha = 1;
       for (const h of hearts) {
         ctx.globalAlpha = 1 - h.t / 0.9;
         drawHeart(ctx, Math.round(h.x), Math.round(h.y - h.t * 14));
@@ -116,6 +137,17 @@ export function createScene(canvas, assets) {
         if (d < bestD) { bestD = d; best = id; }
       }
       return best;
+    },
+
+    /** Eşya alınınca slotunda toz ve yıldız parçacıkları. */
+    puff(itemId) {
+      const pos = VENUE_LAYOUT[this.state?.venue]?.itemSlots[itemId];
+      if (!pos) return;
+      for (let i = 0; i < 14; i++) {
+        const a = rand(Math.PI, Math.PI * 2);
+        const v = rand(15, 40);
+        puffs.push({ x: pos.x, y: pos.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c: i % 3 ? '#fff4e6' : '#ffd35c' });
+      }
     },
 
     react(breedId) {

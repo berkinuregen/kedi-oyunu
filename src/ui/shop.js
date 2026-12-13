@@ -22,12 +22,12 @@ export function createShop(root, { onBuy, onBuyTap }) {
 
   function build(state, lang) {
     root.replaceChildren();
-    tapRow = rowNode({ icon: assetUrl('cats/sarman/meow.png'), onClick: () => onBuyTap() });
+    tapRow = rowNode({ icon: assetUrl('cats/sarman/meow.png'), onClick: (e) => onBuyTap(e) });
     tapRow.img.classList.add('row-icon-sprite');
     root.append(tapRow.node);
     rows = {};
     for (const r of shopRows(state, lang)) {
-      rows[r.id] = rowNode({ icon: assetUrl(`items/${r.id}.png`), onClick: () => onBuy(r.id) });
+      rows[r.id] = rowNode({ icon: assetUrl(`items/${r.id}.png`), onClick: (e) => onBuy(r.id, e) });
       root.append(rows[r.id].node);
     }
   }

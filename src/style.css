@@ -91,3 +91,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 @keyframes floatUp { to { transform: translate(-50%, -220%); opacity: 0; } }
 
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; color: var(--heart); background: var(--bg); z-index: 40; }
+
+.burst { position: fixed; pointer-events: none; color: var(--heart); font-size: 14px; transform: translate(-50%, -50%); animation: burst .6s ease-out forwards; z-index: 16; }
+@keyframes burst { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); opacity: 0; } }
+.row.flash { animation: rowflash .35s ease-out; }
+@keyframes rowflash { 0% { background: #6d5a99; } }

@@ -11,13 +11,16 @@ import { createShop } from './ui/shop.js';
 import { createAlbum } from './ui/album.js';
 import { createSettings } from './ui/settings.js';
 import { showModal } from './ui/modal.js';
-import { showToast, floatText } from './ui/toast.js';
+import { showToast, floatText, burstAt } from './ui/toast.js';
+import { audio } from './audio.js';
 import { el } from './ui/dom.js';
 
 const SAVE_EVERY_MS = 10_000;
 const OFFLINE_MODAL_MIN_SEC = 60;
 
 const game = createGame({ storage, now: Date.now() });
+if (import.meta.env.DEV) applyDebugParams(game);
+audio.setEnabled(game.state.settings.sound);
 const lang = () => game.state.settings.lang ?? detectLang(navigator.language);
 
 async function start() {
@@ -31,12 +34,12 @@ async function start() {
 
   const hud = createHud(document.getElementById('hud'));
   const shop = createShop(document.getElementById('tab-items'), {
-    onBuy: (id) => game.buy(id),
-    onBuyTap: () => game.buyTap(),
+    onBuy: (id, ev) => { if (game.buy(id)) celebrate(ev); },
+    onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
   });
   const album = createAlbum(document.getElementById('tab-album'), BREEDS, assets.manifest);
   const settings = createSettings(document.getElementById('tab-settings'), {
-    onSound: (on) => { game.state.settings.sound = on; },
+    onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
     onReset: () => { game.reset(Date.now()); },
   });
@@ -48,17 +51,33 @@ async function start() {
     document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${b.dataset.tab}`));
   }));
 
+  function celebrate(ev) {
+    audio.play('buy');
+    const btn = ev?.currentTarget;
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      burstAt(r.left + r.width / 2, r.top + r.height / 2);
+      const row = btn.closest('.row');
+      row?.classList.remove('flash'); void row?.offsetWidth; row?.classList.add('flash');
+    }
+  }
+  game.on('purchase', (id) => scene.puff(id));
+
   // dokunma
+  let taps = 0;
   canvas.addEventListener('pointerdown', (e) => {
+    audio.unlock();
     const rect = canvas.getBoundingClientRect();
     const cat = scene.hitTest(e.clientX - rect.left, e.clientY - rect.top);
     const amount = game.tap();
     if (cat) scene.react(cat);
+    audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
     floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
   });
 
   // kilit açılışları
   game.on('unlock', ({ venue, breeds }) => {
+    audio.play('unlock');
     if (venue) {
       showModal({
         title: t(lang(), `venue.${venue}`),
@@ -119,3 +138,15 @@ start().catch((err) => {
   console.error(err);
   document.getElementById('loading').textContent = '😿';
 });
+
+/** Yalnızca geliştirmede: ?debug=1&purrs=1e6&venue=bahce */
+function applyDebugParams(g) {
+  const q = new URLSearchParams(location.search);
+  if (q.get('debug') !== '1') return;
+  const purrs = Number(q.get('purrs'));
+  if (purrs > 0) { g.state.purrs = purrs; g.state.totalEarned = Math.max(g.state.totalEarned, purrs); }
+  const thresholds = { bahce: 50_000, kafe: 50_000_000 };
+  const venue = q.get('venue');
+  if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
+  // açılışlar resume() içinde, olay dinleyicileri kurulduktan sonra işlenir
+}

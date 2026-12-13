@@ -300,6 +300,12 @@ def main():
     (PUB / "venues").mkdir(parents=True, exist_ok=True)
     for name, fn in VENUE_ART.items():
         fn().save(PUB / "venues" / f"{name}.png")
+    sit = Image.open(PUB / "cats" / "sarman" / "sit.png").crop((0, 0, F, F))
+    sit = sit.crop(sit.getbbox())
+    icon = Image.new("RGBA", (64, 64), (43, 35, 64, 255))
+    big = sit.resize((sit.width * 3, sit.height * 3), Image.NEAREST)
+    icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 4))
+    icon.save(ROOT / "public" / "favicon.png")
     (ROOT / "src/data/venues.json").write_text(json.dumps(VENUE_LAYOUT, indent=1))
     print(f"üretildi: {len(breeds)} kedi, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")
 
