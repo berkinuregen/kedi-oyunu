@@ -59,6 +59,7 @@ async function start() {
     // test parası: yalnızca geliştirme sürümünde (npm run dev); mağaza sürümüne girmez
     onCheat: import.meta.env.DEV ? (v) => {
       if (v === 'paw') game.addPaw();
+      else if (v === 'day') { game.advanceDay(); showDaily(); }
       else game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
       refreshUi();
     } : undefined,
@@ -157,13 +158,40 @@ async function start() {
   if (import.meta.env.DEV) window.__kedi = { game, scene };
 
   // oyun kapalıyken kazanç
-  const welcome = (r) => {
-    if (r.seconds < OFFLINE_MODAL_MIN_SEC || r.amount <= 0) return;
-    showModal({
+  // günlük ödül penceresi: aynı anda tek pencere (çevrimdışı pencere bitince açılır)
+  let dailyOpen = false;
+  async function showDaily() {
+    const r = game.dailyAvailable(Date.now());
+    if (!r || dailyOpen) return;
+    dailyOpen = true;
+    const l = lang();
+    const boxes = el('div.daily-days', {}, ...Array.from({ length: 7 }, (_, i) => {
+      const n = i + 1;
+      const cls = n < r.day ? '.done' : n === r.day ? '.today' : '';
+      return el(`div.daily-box${cls}`, {}, el('span.daily-n', {}, String(n)), el('span.daily-ico', {}, n < r.day ? '✓' : n === 7 ? '🐾' : '🐟'));
+    }));
+    const extra = el('div.daily-extra', {}, boxes, r.paw ? el('p.daily-paw', {}, t(l, 'daily.paw')) : null);
+    await showModal({
+      title: t(l, 'daily.title'),
+      body: t(l, 'daily.body', { n: r.day, amount: formatNumber(r.amount) }),
+      extra,
+      button: t(l, 'daily.claim'),
+    });
+    dailyOpen = false;
+    if (game.claimDaily(Date.now())) { audio.play('unlock'); refreshUi(); }
+  }
+  game.on('daily', (r) => showToast(t(lang(), 'daily.got', { n: formatNumber(r.amount) })));
+
+  const welcome = async (r) => {
+    if (r.seconds >= OFFLINE_MODAL_MIN_SEC && r.amount > 0) {
+      await showModal({
       title: t(lang(), 'offline.title'),
       body: t(lang(), 'offline.body', { n: formatNumber(r.amount) }),
       button: t(lang(), 'offline.ok'),
-    });
+      });
+    }
+    // tarayıcı testlerinde (yalnızca geliştirme) günlük pencere __skipDaily ile kapatılabilir
+    if (!(import.meta.env.DEV && window.__skipDaily)) showDaily();
   };
   welcome(game.resume(Date.now()));
 

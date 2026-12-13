@@ -145,3 +145,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .ach-icon { float: right; font-size: 16px; }
 .ach-name { font-size: 13px; font-weight: 700; }
 .ach-desc { font-size: 11px; color: var(--muted); }
+
+/* günlük ödül penceresi */
+.daily-extra { margin-bottom: 14px; }
+.daily-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.daily-box { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 8px; background: rgba(255, 255, 255, .06); border: 2px solid transparent; font-size: 11px; color: var(--muted); }
+.daily-box .daily-ico { font-size: 16px; }
+.daily-box.done { background: rgba(120, 220, 150, .18); color: var(--ok); }
+.daily-box.today { border-color: #ffd36b; color: #fff; background: rgba(255, 211, 107, .18); }
+.daily-paw { margin: 10px 0 0; color: #ffd36b; font-weight: 700; }

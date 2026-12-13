@@ -10,6 +10,7 @@ import { t } from './core/i18n.js';
 import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
 import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
+import { claimDaily, dailyPreview } from './core/daily.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
@@ -106,6 +107,27 @@ export function createGame({ storage, now, rng = Math.random }) {
         game.save(nowMs);
       }
       return n;
+    },
+
+    /** Bugünün ödülü alınabilir mi? { day, amount, paw } ya da null (durumu değiştirmez). */
+    dailyAvailable(nowMs) { return dailyPreview(game.state, nowMs); },
+
+    /** Günlük ödülü alır; aynı gün ya da saat geri alınmışsa null. */
+    claimDaily(nowMs) {
+      const r = claimDaily(game.state, nowMs);
+      if (!r) return null;
+      emit('daily', r);
+      game.unlocks(); // 7 günlük seri başarımı
+      game.save(nowMs);
+      return r;
+    },
+
+    /** Test: seriyi bir gün geri iter; sonraki kontrol bir sonraki seri gününü verir. */
+    advanceDay() {
+      const d = game.state.daily;
+      if (!d.lastDay) return;
+      const t = Date.parse(`${d.lastDay}T00:00:00Z`) - 86_400_000;
+      d.lastDay = new Date(t).toISOString().slice(0, 10);
     },
 
     /** Test için altın pati ekler (yalnızca geliştirme sürümünde düğmesi görünür). */

@@ -16,7 +16,7 @@ export function createSettings(root, { onSound, onLang, onReset, onCheat }) {
             el(`button${lang === 'tr' ? '.active' : ''}`, { onClick: () => onLang('tr') }, 'Türkçe'),
             el(`button${lang === 'en' ? '.active' : ''}`, { onClick: () => onLang('en') }, 'English'))),
         ...(onCheat ? [el('div.setting.cheat', {}, el('span', {}, 'Test ♥'),
-          el('div.seg', {}, ...[['+1K', 1e3], ['+1M', 1e6], ['+1B', 1e9], ['×10', 'x10'], ['+1 pati', 'paw']].map(([label, v]) =>
+          el('div.seg', {}, ...[['+1K', 1e3], ['+1M', 1e6], ['+1B', 1e9], ['×10', 'x10'], ['+1 pati', 'paw'], ['günü ilerlet', 'day']].map(([label, v]) =>
             el('button', { onClick: () => onCheat(v) }, label))))] : []),
         el('button.danger', { onClick: () => { if (confirm(t(lang, 'settings.resetConfirm'))) onReset(); } }, t(lang, 'settings.reset')),
       );

@@ -8,3 +8,13 @@
 **Hata ayıklama kısayolu** (yalnızca `npm run dev` ile): `http://localhost:5173/?debug=1&purrs=1e6` → 1 milyon mırlamayla başlar; `&venue=kafe` → kafeye kadar açar. Saatlerce oynamadan ileri seviyeleri denemek için.
 
 **Testler sayesinde bulduğumuz bir hata:** hata ayıklama kısayolu mekânı ekran hazır olmadan açıyordu ve "taşındın" penceresi hiç çıkmıyordu. Uçtan uca test yakaladı, düzelttik.
+
+## Günlük ödül ve seri (Görev 6)
+
+**Fikir:** Oyuna her gün gelene küçük bir hediye verilir. Üst üste gelirsen seri uzar (1→7. gün), ödül büyür; 7. gün altın pati de var. Bir gün gelmezsen seri 1'e döner.
+
+**"Gün" nedir?** Saat 00:00'da değişen *yerel* takvim günü. Bunun için tarihi `YYYY-MM-DD` yazısına çeviriyoruz (`dayKey`). UTC değil yerel gün kullanıyoruz; yoksa Türkiye'de gece 03:00'te "gün değişir". Saat dilimi farkını (`getTimezoneOffset`) çıkarıp tarihi o kaydırılmış saatten okuyoruz.
+
+**Kural üç soruya iner:** Son ödül günüyle bugün arasında kaç gün var? 0 ya da eksi (aynı gün ya da saat geri alınmış) → ödül yok, seri aynen kalır; 1 → seri +1 (7'den sonra 1); fazlası → seri 1. Bu yüzden telefonun saatini geri alıp tekrar ödül almak mümkün değil.
+
+**Test ve hile düğmesi:** Takvimi beklemeden denemek için ayarlarda "günü ilerlet" var (yalnızca geliştirme sürümü): son ödül gününü 1 gün geriye çeker, böylece oyun "yarın oldu" sanır. E2e testlerinde günlük pencere diğer testleri bölmesin diye `window.__skipDaily` bayrağıyla kapatılıyor.

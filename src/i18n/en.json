@@ -148,5 +148,11 @@
   "ach.upgrades10.name": "Engineer",
   "ach.upgrades10.desc": "Buy 10 upgrades",
   "ach.tapLevel10.name": "Golden Hands",
-  "ach.tapLevel10.desc": "Raise the love hand to level 10"
+  "ach.tapLevel10.desc": "Raise the love hand to level 10",
+  "daily.title": "Daily reward",
+  "daily.day": "Day {n}",
+  "daily.body": "{n} days in a row! Today's reward: {amount} purrs.",
+  "daily.paw": "+1 golden paw",
+  "daily.claim": "Claim",
+  "daily.got": "Daily reward: +{n} purrs"
 }

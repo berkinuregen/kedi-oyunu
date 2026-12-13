@@ -15,7 +15,9 @@ async function tapFloor(page) {
   await page.touchscreen.tap(page.viewportSize().width / 2, box.y + box.height * (186 / 320));
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
+  // günlük ödül penceresi her açılışta çıkar; kendi testi dışında kapalı (yalnızca geliştirme bayrağı)
+  if (!testInfo.title.startsWith('günlük')) await page.addInitScript(() => { window.__skipDaily = true; });
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
@@ -217,5 +219,31 @@ test('100 dokunuş başarım bildirimi verir, albümde başarım renkli görün�
   await expect(page.locator('.ach-card:not(.ach-won)').first()).toBeVisible();
   await page.locator('.ach-title').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-5-screens/${info.project.name}-basarim.png` });
+  expect(page.errors).toEqual([]);
+});
+
+test('günlük ödül: ilk açılışta pencere, al mırlamayı artırır, yenileyince yok, günü ilerletince yine çıkar', async ({ page }, info) => {
+  await page.goto('/?debug=1');
+  await expect(page.locator('.modal h2')).toHaveText(/Günlük ödül|Daily reward/);
+  await expect(page.locator('.daily-box')).toHaveCount(7);
+  await expect(page.locator('.daily-box.today')).toHaveCount(1);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-6-screens/${info.project.name}-gunluk.png` });
+  const before = await page.evaluate(() => window.__kedi.game.state.totalEarned);
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  const after = await page.evaluate(() => window.__kedi.game.state.totalEarned);
+  expect(after - before).toBeGreaterThanOrEqual(100);
+  expect(await page.evaluate(() => window.__kedi.game.state.daily.streak)).toBe(1);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await page.reload();
+  await expect(page.locator('#loading')).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  // test düğmesi: günü ilerlet -> 2. gün
+  await page.locator('#tabs button[data-tab="settings"]').tap();
+  await page.locator('.cheat button', { hasText: 'günü ilerlet' }).tap();
+  await expect(page.locator('.daily-box.done')).toHaveCount(1);
+  await expect(page.locator('.daily-box.today .daily-n')).toHaveText('2');
   expect(page.errors).toEqual([]);
 });

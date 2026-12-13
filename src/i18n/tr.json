@@ -148,5 +148,11 @@
   "ach.upgrades10.name": "Mühendis",
   "ach.upgrades10.desc": "10 geliştirme al",
   "ach.tapLevel10.name": "Altın Eller",
-  "ach.tapLevel10.desc": "Sevgi elini 10. seviyeye çıkar"
+  "ach.tapLevel10.desc": "Sevgi elini 10. seviyeye çıkar",
+  "daily.title": "Günlük ödül",
+  "daily.day": "{n}. gün",
+  "daily.body": "{n} gün üst üste geldin! Bugünün ödülü: {amount} mırlama.",
+  "daily.paw": "+1 altın pati",
+  "daily.claim": "Al",
+  "daily.got": "Günlük ödül: +{n} mırlama"
 }
