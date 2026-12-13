@@ -1,0 +1,61 @@
+import { ITEMS, ITEM_BY_ID, VENUES } from '../data/items.js';
+
+export const COST_GROWTH = 1.15;
+const MILESTONES = [25, 50, 100];
+
+export function itemCost(item, owned) {
+  return item.baseCost * COST_GROWTH ** owned;
+}
+
+export function itemMultiplier(owned) {
+  return 2 ** MILESTONES.filter((m) => owned >= m).length;
+}
+
+export function productionPerSec(state) {
+  let total = 0;
+  for (const item of ITEMS) {
+    const owned = state.items[item.id] || 0;
+    total += owned * item.pps * itemMultiplier(owned);
+  }
+  return total;
+}
+
+export function tapValue(state) {
+  return 2 ** state.tapLevel + 0.05 * productionPerSec(state);
+}
+
+export function tapUpgradeCost(level) {
+  return 100 * 5 ** level;
+}
+
+export function isVenueOpen(state, venue) {
+  return VENUES.indexOf(venue) <= VENUES.indexOf(state.venue);
+}
+
+export function canBuyItem(state, itemId) {
+  const item = ITEM_BY_ID[itemId];
+  if (!item || !isVenueOpen(state, item.venue)) return false;
+  return state.purrs >= itemCost(item, state.items[itemId] || 0);
+}
+
+export function buyItem(state, itemId) {
+  if (!canBuyItem(state, itemId)) return false;
+  state.purrs -= itemCost(ITEM_BY_ID[itemId], state.items[itemId] || 0);
+  if (state.purrs < 0) state.purrs = 0;
+  state.items[itemId] = (state.items[itemId] || 0) + 1;
+  return true;
+}
+
+export function buyTapUpgrade(state) {
+  const cost = tapUpgradeCost(state.tapLevel);
+  if (state.purrs < cost) return false;
+  state.purrs -= cost;
+  state.tapLevel += 1;
+  return true;
+}
+
+export function earn(state, amount) {
+  if (!(amount > 0)) return;
+  state.purrs += amount;
+  state.totalEarned += amount;
+}
