@@ -850,9 +850,9 @@ UI_FRAMES = {
     "tab-on": ((74, 61, 107), (106, 88, 147), (74, 61, 107), OUT),
     # nadirlik çerçeveleri (sepet açılış kartı): iç renk koyu, kenar nadirlik rengi
     "frame-yaygin": ((58, 52, 72), (222, 222, 232), (140, 138, 156), (96, 94, 112)),
-    "frame-nadir": ((34, 48, 86), (140, 200, 255), (60, 110, 190), (30, 70, 150)),
-    "frame-epik": ((52, 36, 84), (210, 150, 255), (140, 80, 210), (96, 48, 160)),
-    "frame-efsane": ((84, 62, 30), (255, 232, 140), (232, 176, 56), (184, 134, 42)),
+    "frame-nadir": ((40, 62, 112), (190, 235, 255), (70, 150, 220), (108, 200, 255)),
+    "frame-epik": ((66, 44, 106), (225, 175, 255), (150, 80, 215), (192, 112, 255)),
+    "frame-efsane": ((92, 68, 30), (255, 236, 150), (210, 150, 44), (232, 176, 56)),
 }
 # ad: (yüz, ışık, yüz gölgesi, yan yüz)
 UI_BUTTONS = {
@@ -1015,94 +1015,111 @@ UI_ICONS = {
 # ---------------------------------------------------------------- Kedi Sepeti
 BK = 32  # sepet karesi 32x32; modalda 4-6 kat büyür
 BK_COL = {
-    "o": OUT, "W": (196, 140, 80), "L": (226, 178, 110), "M": (140, 92, 50), "D": (104, 66, 38),
-    "R": (235, 70, 90), "r": (255, 125, 140), "d": (170, 40, 62), "w": (255, 255, 255),
+    "L": (226, 178, 110), "W": (190, 134, 74), "M": (140, 92, 50), "I": (74, 42, 34),
+    "R": (235, 70, 90), "r": (255, 125, 140), "d": (170, 40, 62),
 }
+CAT_ORANGE, CAT_DARK, CAT_PINK = (240, 150, 64), (200, 108, 40), (255, 170, 180)
 
 
-def basket_body(im, glow=False):
-    """Hasır gövde: y 18..30, hafif daralan yamuk; tuğla örgü deseni; önde kurdele."""
-    d = ImageDraw.Draw(im)
-    for y in range(18, 31):
-        t = (y - 18) / 12
-        x0, x1 = round(5 + t * 1.5), round(26 - t * 1.5)
-        R(d, x0 - 1, y, 1, 1, BK_COL["o"]); R(d, x1 + 1, y, 1, 1, BK_COL["o"])
+def weave(x, y):
+    """2x2 hücreli açık/koyu hasır; her satır çifti yarım hücre kayar."""
+    return BK_COL["L"] if (x // 2 + y // 2) % 2 == 0 else BK_COL["W"]
+
+
+def outline_all(im):
+    """Şeffaf olup dolu bir piksele komşu her yere dış çizgi (OUT) koyar."""
+    px = im.load(); w, h = im.size
+    add = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] == 0 and any(
+        0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in add:
+        px[x, y] = (*OUT, 255)
+
+
+def basket_frame(kind):
+    """Alçak oval hasır sepet: açık ağız, kulplu; içinden kedi kulakları (açıkken yüz + ışık) görünür."""
+    im = Image.new("RGBA", (BK, BK)); d = ImageDraw.Draw(im)
+    open_ = kind == "open"
+    # kulp: ağız üzerinde kemer (2 piksel kalın, hasır renkleri sırayla)
+    h = Image.new("RGBA", (BK, BK)); hd = ImageDraw.Draw(h)
+    hd.ellipse([5, 6, 26, 28], outline=BK_COL["L"], width=2)
+    for y in range(BK):
+        for x in range(BK):
+            if h.getpixel((x, y))[3] and y <= 17:
+                im.putpixel((x, y), (*(BK_COL["L"] if (x + y) % 4 < 2 else BK_COL["W"]), 255))
+    if open_:  # arkada ışık huzmeleri
+        for x, y0, y1 in ((16, 3, 11), (12, 6, 11), (20, 6, 11), (8, 9, 12), (24, 9, 12)):
+            R(d, x, y0, 1, y1 - y0 + 1, (255, 240, 170))
+        R(d, 16, 3, 1, 3, (255, 255, 255))
+    # gövde (yamuk, altı yuvarlak): önce siluet
+    for y in range(17, 30):
+        t = (y - 17) / 12
+        x0, x1 = round(4 + t * 3), round(27 - t * 3)
+        if y == 29: x0, x1 = x0 + 2, x1 - 2
         for x in range(x0, x1 + 1):
-            seg = (x + (2 if y % 2 else 0)) % 4
-            c = BK_COL["L"] if seg in (0, 1) else BK_COL["W"]
-            if seg == 3: c = BK_COL["M"]
-            if y == 18: c = BK_COL["L"]
-            if y == 30: c = BK_COL["D"]
-            R(d, x, y, 1, 1, c)
-    R(d, 6, 31, 20, 1, BK_COL["o"])
-    # kenar halkası (ağız)
-    R(d, 3, 17, 26, 1, BK_COL["o"]); R(d, 3, 18, 26, 2, BK_COL["L"]); R(d, 3, 20, 26, 1, BK_COL["M"])
-    R(d, 2, 18, 1, 3, BK_COL["o"]); R(d, 29, 18, 1, 3, BK_COL["o"]); R(d, 3, 21, 26, 1, BK_COL["o"])
-    # önde dikey kurdele
-    R(d, 14, 21, 4, 10, BK_COL["R"]); R(d, 14, 21, 1, 10, BK_COL["r"]); R(d, 17, 21, 1, 10, BK_COL["d"])
-    R(d, 13, 21, 1, 10, BK_COL["o"]); R(d, 18, 21, 1, 10, BK_COL["o"])
-
-
-def basket_lid(im, ox=0, oy=0, bow=True):
-    """Kubbe kapak: hasır çizgiler + üstte fiyonk."""
-    d = ImageDraw.Draw(im)
-    rows = [(9, 8, 23), (10, 6, 25), (11, 5, 26), (12, 4, 27), (13, 4, 27), (14, 4, 27), (15, 4, 27), (16, 4, 27)]
-    for y, x0, x1 in rows:
-        R(d, x0 - 1 + ox, y + oy, 1, 1, BK_COL["o"]); R(d, x1 + 1 + ox, y + oy, 1, 1, BK_COL["o"])
-        for x in range(x0, x1 + 1):
-            c = BK_COL["L"] if (x + y // 2 * 2) % 4 < 2 else BK_COL["W"]
-            if y >= 15: c = BK_COL["W"] if (x % 4 < 2) else BK_COL["M"]
-            R(d, x + ox, y + oy, 1, 1, c)
-    R(d, 8 + ox, 8 + oy, 16, 1, BK_COL["o"])
-    if bow:
-        # fiyonk: iki kulak + düğüm
-        for (bx, side) in ((10, -1), (17, 1)):
-            R(d, bx + ox, 3 + oy, 5, 5, BK_COL["R"]); R(d, bx + ox, 3 + oy, 5, 1, BK_COL["r"])
-            R(d, bx + ox, 7 + oy, 5, 1, BK_COL["d"])
-            R(d, bx - 1 + ox, 4 + oy, 1, 3, BK_COL["o"]); R(d, bx + 5 + ox, 4 + oy, 1, 3, BK_COL["o"])
-            R(d, bx + ox, 2 + oy, 5, 1, BK_COL["o"]); R(d, bx + ox, 8 + oy, 5, 1, BK_COL["o"])
-        R(d, 14 + ox, 4 + oy, 4, 4, BK_COL["R"]); R(d, 14 + ox, 4 + oy, 4, 1, BK_COL["r"])
-        R(d, 13 + ox, 4 + oy, 1, 4, BK_COL["o"]); R(d, 18 + ox, 4 + oy, 1, 4, BK_COL["o"])
-
-
-def basket_frame(kind, tilt=0, lid_dy=0):
-    im = Image.new("RGBA", (BK, BK))
-    if kind == "open":
-        basket_body(im)
-        d = ImageDraw.Draw(im)
-        # ağız içi: sıcak ışık
-        R(d, 3, 17, 26, 1, (255, 232, 150)); R(d, 5, 16, 22, 1, (255, 214, 102)); R(d, 8, 15, 16, 1, (255, 245, 190))
-        for x in (6, 11, 16, 21, 25):  # yukarı çıkan ışık huzmeleri
-            R(d, x, 10 - (x % 3) * 2, 1, 5 + (x % 3) * 2, (255, 240, 170))
-        R(d, 16, 6, 1, 9, (255, 255, 255)); R(d, 10, 8, 1, 7, (255, 245, 190))
-        # içinden meraklı bir kedinin kulakları
-        for ex in (9, 19):
-            for k in range(5):
-                R(d, ex + k // 2 * 0 + (0 if k else 1), 12 + k, 5 - (0 if k else 2), 1, (232, 140, 60))
-            R(d, ex + 1, 14, 3, 2, (255, 170, 180)); R(d, ex, 11, 1, 1, BK_COL["o"]) if False else None
-            R(d, ex - 1, 13, 1, 4, BK_COL["o"]); R(d, ex + 5, 13, 1, 4, BK_COL["o"]); R(d, ex + 1, 11, 3, 1, BK_COL["o"])
-        R(d, 8, 17, 18, 1, (255, 232, 150))
-        # kapak arkada, yukarıda ve yana devrilmiş (fiyonksuz)
-        lid = Image.new("RGBA", (BK, BK)); basket_lid(lid, 4, -7, bow=False)
-        im2 = Image.new("RGBA", (BK, BK)); im2.alpha_composite(lid); im2.alpha_composite(im)
-        # kapağın alt kısmı ışığın önüne düşmesin: gövde üstte kalsın
-        im = im2
-    else:
-        basket_body(im)
-        basket_lid(im, 0, lid_dy)
-    if tilt:  # alt sabit, üst yana: satır kaydırma ile eğim
-        out = Image.new("RGBA", (BK, BK))
-        for y in range(BK):
-            row = im.crop((0, y, BK, y + 1))
-            out.paste(row, (round(tilt * (31 - y) / 20), y))
-        im = out
+            im.putpixel((x, y), (*weave(x, y), 255))
+    # ağız: dış çizgi, açık iç kenar halkası, koyu iç
+    d.ellipse([3, 12, 28, 22], fill=OUT)
+    d.ellipse([4, 13, 27, 21], fill=BK_COL["L"])
+    d.ellipse([6, 14, 25, 20], fill=(255, 226, 140) if open_ else BK_COL["I"])
+    # halkada hasır dokusu
+    for y in range(13, 22):
+        for x in range(4, 28):
+            if im.getpixel((x, y)) == (*BK_COL["L"], 255) and (x + y) % 4 < 2:
+                im.putpixel((x, y), (*BK_COL["W"], 255))
+    # kedi: kafa (ağız içine kırpılır) + üçgen kulaklar; kapalıyken 2 piksel aşağıda (sadece kulaklar belirgin)
+    dy = 0 if open_ else 2
+    cat = Image.new("RGBA", (BK, BK)); cd = ImageDraw.Draw(cat)
+    cd.ellipse([7, 14 + dy, 24, 23 + dy], fill=CAT_ORANGE)
+    for ey, x0, x1 in ((10, 10, 10), (11, 10, 11), (12, 9, 12), (13, 9, 13), (14, 9, 14)):
+        for mx in (False, True):
+            xa, xb = (31 - x1, 31 - x0) if mx else (x0, x1)
+            R(cd, xa, ey + dy, xb - xa + 1, 1, CAT_ORANGE)
+    for mx in (False, True):  # kulak içi pembe
+        for ey, xx in ((12, 11), (13, 11), (13, 12)):
+            R(cd, 31 - xx if mx else xx, ey + dy, 1, 1, CAT_PINK)
+    R(cd, 14, 15 + dy, 1, 2, CAT_DARK); R(cd, 16, 15 + dy, 1, 2, CAT_DARK); R(cd, 18, 15 + dy, 1, 2, CAT_DARK)  # alın çizgileri
+    for y in range(BK):
+        for x in range(BK):
+            if cat.getpixel((x, y))[3] and y <= 20:
+                im.putpixel((x, y), cat.getpixel((x, y)))
+    if open_:
+        for ex in (12, 18):
+            R(d, ex, 17, 2, 2, (30, 20, 30)); R(d, ex, 17, 1, 1, (255, 255, 255))
+        R(d, 15, 19, 2, 1, CAT_PINK)  # burun
+        for sx, sy in ((4, 6), (27, 6), (2, 1), (29, 2)):
+            R(d, sx, sy, 1, 1, (255, 255, 255))
+    # ağız önü halkasını kafa üstüne geri çiz (ön kenar)
+    front = Image.new("RGBA", (BK, BK)); fd = ImageDraw.Draw(front)
+    fd.ellipse([3, 12, 28, 22], fill=OUT); fd.ellipse([4, 13, 27, 21], fill=BK_COL["L"]); fd.ellipse([6, 14, 25, 20], fill=(0, 0, 0, 0))
+    for y in range(18, 23):
+        for x in range(3, 29):
+            q = front.getpixel((x, y))
+            if q[3]:
+                im.putpixel((x, y), (*OUT, 255) if q[:3] == OUT else (*(BK_COL["L"] if (x + y) % 4 >= 2 else BK_COL["W"]), 255))
+    # küçük kırmızı fiyonk: sol ağız köşesi
+    R(d, 3, 14, 3, 3, BK_COL["R"]); R(d, 8, 14, 3, 3, BK_COL["R"]); R(d, 6, 15, 2, 2, BK_COL["d"])
+    R(d, 3, 14, 3, 1, BK_COL["r"]); R(d, 8, 14, 3, 1, BK_COL["r"])
+    R(d, 5, 17, 1, 2, BK_COL["R"]); R(d, 8, 17, 1, 2, BK_COL["R"])
+    outline_all(im)
     return im
+
+
+def wobble(im, tilt, squash):
+    """Alt sabit, üst yana eğik (satır başına kayma) + isteğe bağlı 1 piksel basık (taban aynı kalır)."""
+    if squash:  # gövde ortasından bir satır at; üstü 1 aşağı iner
+        top = im.crop((0, 0, BK, 24)); bot = im.crop((0, 25, BK, BK))
+        im = Image.new("RGBA", (BK, BK)); im.paste(top, (0, 1)); im.paste(bot, (0, 25))
+    out = Image.new("RGBA", (BK, BK))
+    for y in range(BK):
+        out.paste(im.crop((0, y, BK, y + 1)), (round(tilt * max(0, 31 - y) / 24), y))
+    return out
 
 
 def build_basket():
     out = PUB / "basket"; out.mkdir(parents=True, exist_ok=True)
-    frames = [basket_frame("closed"), basket_frame("closed", -2, 0), basket_frame("closed", 2, -1),
-              basket_frame("closed", -2, -1), basket_frame("open")]
+    c = basket_frame("closed")
+    # kapalı, sol (basık), sağ (basık), sol (az basık), açık: net sol-sağ-sol salınım
+    frames = [c, wobble(c, -3, 1), wobble(c, 3, 1), wobble(c, -2, 0), basket_frame("open")]
     sheet = Image.new("RGBA", (BK * len(frames), BK))
     for i, f in enumerate(frames):
         sheet.alpha_composite(f, (i * BK, 0))
@@ -1136,8 +1153,8 @@ def build_ui():
     out.mkdir(parents=True, exist_ok=True)
     for name in UI_FRAMES:
         fr = ui_frame(name)
-        if name == "frame-efsane":  # sol üst köşede küçük parıltı pikselleri
-            fr.putpixel((2, 2), (255, 255, 255, 255)); fr.putpixel((3, 2), (255, 245, 190, 255)); fr.putpixel((2, 3), (255, 245, 190, 255))
+        if name == "frame-efsane":  # dört köşede parıltı pikseli
+            [fr.putpixel(q, (255, 255, 255, 255)) for q in ((2, 2), (5, 2), (2, 5), (5, 5))]
         fr.save(out / f"{name}.png")
     for name in UI_BUTTONS:
         ui_button(name, False).save(out / f"{name}.png")
