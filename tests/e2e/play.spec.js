@@ -1,12 +1,18 @@
 import { test, expect } from '@playwright/test';
 
 const count = (page) => page.locator('.hud-count').textContent().then(Number);
-/** Kedilerin dolaştığı zemine dokun (sahne pikseli y≈105, dükkân panelinin üstü). */
+/** Kedilerin dolaştığı zemine dokun (sahne pikseli y≈186, dükkân panelinin üstü). */
+async function sceneSettled(page) {
+  await expect(page.locator('#loading')).toHaveCount(0);
+  const y = () => page.locator('#scene').evaluate((n) => Math.round(n.getBoundingClientRect().y));
+  let prev = null;
+  await expect.poll(async () => { const v = await y(); const same = v === prev; prev = v; return same; }, { intervals: [150] }).toBe(true);
+}
 async function tapFloor(page) {
-  const scene = page.locator('#scene');
-  const box = await scene.boundingBox();
-  const vw = page.viewportSize().width;
-  await scene.tap({ position: { x: vw / 2 - box.x, y: box.height * (105 / 240) } });
+  await sceneSettled(page);
+  const box = await page.locator('#scene').boundingBox();
+  // sahne ekrandan büyük; doğrudan ekran koordinatına dokun (locator.tap onu kaydırmaya çalışır)
+  await page.touchscreen.tap(page.viewportSize().width / 2, box.y + box.height * (186 / 320));
 }
 
 test.beforeEach(async ({ page }) => {
@@ -75,8 +81,12 @@ test('panel tutamakla küçülür, sekmeye dokununca açılır', async ({ page }
   await expect(page.locator('#loading')).toHaveCount(0);
   const panelH = () => page.locator('#panel').evaluate((n) => n.getBoundingClientRect().height);
   expect(await panelH()).toBeGreaterThan(150);
+  const sceneY = () => page.locator('#scene').evaluate((n) => n.getBoundingClientRect().y);
+  await sceneSettled(page);
+  const before = await sceneY();
   await page.locator('#handle').tap();
   await expect.poll(panelH).toBeLessThan(2);
+  await expect.poll(sceneY).toBeGreaterThan(before + 40); // sahne panelle birlikte aşağı iner
   await page.locator('#tabs button[data-tab="items"]').tap();
   await expect.poll(panelH).toBeGreaterThan(150);
 });

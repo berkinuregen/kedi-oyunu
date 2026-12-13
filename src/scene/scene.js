@@ -1,5 +1,5 @@
 import VENUE_LAYOUT from '../data/venues.json';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset } from './layout.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
@@ -23,7 +23,7 @@ export function createScene(canvas, assets) {
   const cats = new Map(); // breedId → {x, y, dir, target, anim, t, frame, until}
   const hearts = [];
   const puffs = []; // eşya alınınca çıkan toz
-  const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(10, 118), p: Math.random() * 6.28 }));
+  const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(70, 200), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
     return assets.manifest[anim]?.frames ?? Math.round(assets.cats[breed][anim].width / FRAME);
@@ -85,12 +85,18 @@ export function createScene(canvas, assets) {
   }
 
   return {
-    /** Sahneyi ekranı boşluk bırakmadan kaplayacak şekilde büyütür; yatayda ortalar, fazlası alttan kırpılır. */
-    resize(cssWidth, cssHeight) {
+    /**
+     * Sahneyi ekranı boşluk bırakmadan kaplayacak şekilde büyütür ve kedilerin alanı
+     * görünür bölgenin (sayacın altı ile panelin üstü arası) ortasına gelecek şekilde kaydırır.
+     */
+    resize(cssWidth, cssHeight, visibleTop = 0, visibleBottom = cssHeight) {
       scale = coverScale(cssWidth, cssHeight);
+      const focusY = VENUE_LAYOUT[venue ?? 'sokak'].focusY;
+      const offset = sceneOffset({ scale, focusY, top: visibleTop, bottom: visibleBottom, screenH: cssHeight });
       canvas.style.width = `${SCENE_W * scale}px`;
       canvas.style.height = `${SCENE_H * scale}px`;
       canvas.style.left = `${(cssWidth - SCENE_W * scale) / 2}px`;
+      canvas.style.transform = `translateY(${-offset}px)`;
     },
 
     update(dt, state) {
@@ -140,7 +146,7 @@ export function createScene(canvas, assets) {
       }
       for (const m of motes) {
         m.p += dt; m.x += Math.sin(m.p * 0.7) * dt * 3; m.y += Math.cos(m.p * 0.5) * dt * 2 - (state.venue === 'bahce' ? dt * 1.5 : 0);
-        if (m.y < 4) m.y = 118;
+        if (m.y < 60) m.y = 200;
         if (m.x < 0) m.x += SCENE_W; if (m.x > SCENE_W) m.x -= SCENE_W;
       }
       for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }

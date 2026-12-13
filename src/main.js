@@ -28,8 +28,19 @@ async function start() {
   const canvas = document.getElementById('scene');
   const wrap = document.getElementById('scene-wrap');
   const scene = createScene(canvas, assets);
-  const fit = () => scene.resize(wrap.clientWidth, wrap.clientHeight);
-  fit();
+  const app = document.getElementById('app');
+  const hudEl = document.getElementById('hud');
+  const handle = document.getElementById('handle');
+  const tabsEl = document.getElementById('tabs');
+  const PANEL_OPEN = 0.4; // panel yüksekliği: ekranın %40'ı (style.css ile aynı)
+  // Kedilerin alanını sayacın altı ile panelin üstü arasına ortalar; panel kapanınca sahne aşağı iner.
+  const fit = () => {
+    const h = wrap.clientHeight;
+    const top = hudEl.getBoundingClientRect().bottom;
+    const panel = app.classList.contains('collapsed') ? 0 : h * PANEL_OPEN;
+    const bottom = tabsEl.getBoundingClientRect().top - handle.offsetHeight - panel;
+    scene.resize(wrap.clientWidth, h, top, bottom);
+  };
   addEventListener('resize', fit);
 
   const hud = createHud(document.getElementById('hud'));
@@ -45,9 +56,7 @@ async function start() {
   });
 
   // alt panel: tutamağa dokun ya da aşağı/yukarı kaydır
-  const app = document.getElementById('app');
-  const handle = document.getElementById('handle');
-  const setCollapsed = (on) => app.classList.toggle('collapsed', on);
+  const setCollapsed = (on) => { app.classList.toggle('collapsed', on); fit(); };
   let dragY = null;
   handle.addEventListener('pointerdown', (e) => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
   handle.addEventListener('pointerup', (e) => {
@@ -94,6 +103,7 @@ async function start() {
   // kilit açılışları
   game.on('unlock', ({ venue, breeds }) => {
     audio.play('unlock');
+    if (venue) requestAnimationFrame(fit);
     if (venue) {
       showModal({
         title: t(lang(), `venue.${venue}`),
@@ -136,6 +146,8 @@ async function start() {
     tabs.forEach((b) => { b.textContent = t(l, `tab.${b.dataset.tab}`); });
   };
   refreshUi();
+  fit();
+  requestAnimationFrame(() => canvas.classList.add('animated')); // açılışta kaymadan yerine otursun
   document.getElementById('loading').remove();
   function frame(nowMs) {
     const dt = (nowMs - last) / 1000;

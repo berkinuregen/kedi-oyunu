@@ -25,17 +25,17 @@ def main():
             if manifest.get(a, {}).get("frames") is None: errors.append(f"manifest: {a}")
     for v in ["sokak", "bahce", "kafe"]:
         im = Image.open(PUB / "venues" / f"{v}.png")
-        if im.size != (112, 240): errors.append(f"mekân boyutu: {v} {im.size}")
+        if im.size != (112, 320): errors.append(f"mekân boyutu: {v} {im.size}")
     iv = item_venues()
     for item in iv:
         if not (PUB / "items" / f"{item}.png").exists(): errors.append(f"eşya eksik: {item}")
     venues = json.loads((ROOT / "src/data/venues.json").read_text())
     for v in ["sokak", "bahce", "kafe"]:
         e = venues[v].get("entry")
-        if not e or not (40 < e["y"] < venues[v]["zone"]["minY"]):
+        if not e or not (120 < e["y"] < venues[v]["zone"]["minY"]):
             errors.append(f"{v}: duvar girişi (entry) yok ya da zeminin üstünde değil")
         z = venues[v].get("zone")
-        if not z or not (0 < z["minX"] < z["maxX"] < 112 and 60 < z["minY"] < z["maxY"] <= 118):
+        if not z or not (0 < z["minX"] < z["maxX"] < 112 and 140 < z["minY"] < z["maxY"] <= 200):
             errors.append(f"{v}: yürüme alanı (zone) yok ya da ekranın üst yarısında değil")
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")

@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "assets-src" / "pet-cats-pack"
 PUB = ROOT / "public" / "assets"
 F = 50  # paket kare boyutu
-W, H = 112, 240  # sahne boyutu (dikey, tam ekran)
+W, H = 112, 240  # mekân çizim alanı
+TOP = 80  # üstüne eklenen gökyüzü/duvar; sahne 112×(TOP+H) olur, aşağı kayınca boşluk kalmaz
 
 # oyundaki animasyon adı → paketteki dosya adı
 ANIM_FILES = {
@@ -298,6 +299,34 @@ def venue_kafe():
     return im
 
 
+def extend_top(im, venue):
+    """Mekânın üstüne TOP satır gökyüzü/duvar ekler."""
+    out = Image.new("RGBA", (W, TOP + H)); d = ImageDraw.Draw(out)
+    if venue == "sokak":
+        for y in range(TOP):
+            k = y / TOP
+            R(d, 0, y, W, 1, (int(14 + 16 * k), int(10 + 14 * k), int(36 + 26 * k)))
+        random.seed(11)
+        for _ in range(40):
+            out.putpixel((random.randrange(W), random.randrange(TOP)), (255, 240, 200, 255))
+    elif venue == "bahce":
+        for y in range(TOP):
+            k = y / TOP
+            R(d, 0, y, W, 1, (int(60 + 30 * k), int(130 + 35 * k), int(210 + 15 * k)))
+        for cx, cy in [(70, 20), (10, 52)]:
+            for dx, dy, w in [(0, 2, 18), (4, 0, 10), (9, -1, 6)]:
+                R(d, cx + dx, cy + dy, w, 3, (255, 255, 255))
+    else:
+        for x in range(W):
+            R(d, x, 0, 1, TOP, (236, 206, 170) if (x // 6) % 2 else (228, 196, 160))
+        R(d, 0, TOP - 6, W, 6, (200, 160, 120))
+        R(d, 0, 0, W, 10, (170, 120, 85))
+        for x in range(4, W, 22):
+            R(d, x, 10, 4, TOP - 16, (190, 145, 105))
+    out.alpha_composite(im, (0, TOP))
+    return out
+
+
 VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe}
 
 # Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı).
@@ -322,6 +351,21 @@ VENUE_LAYOUT = {
 }
 
 
+def shift_layout(layout, dy):
+    """Konumları üste eklenen satırlar kadar aşağı kaydırır; focusY = yürüme alanının ortası."""
+    out = {}
+    for v, L in layout.items():
+        z = L["zone"]
+        zone = {**z, "minY": z["minY"] + dy, "maxY": z["maxY"] + dy}
+        out[v] = {
+            "entry": {"y": L["entry"]["y"] + dy},
+            "zone": zone,
+            "focusY": (zone["minY"] + zone["maxY"]) / 2 - 6,
+            "itemSlots": {k: {"x": p["x"], "y": p["y"] + dy} for k, p in L["itemSlots"].items()},
+        }
+    return out
+
+
 def main():
     breeds = build_cats()
     (PUB / "items").mkdir(parents=True, exist_ok=True)
@@ -329,14 +373,14 @@ def main():
         fn().save(PUB / "items" / f"{name}.png")
     (PUB / "venues").mkdir(parents=True, exist_ok=True)
     for name, fn in VENUE_ART.items():
-        fn().save(PUB / "venues" / f"{name}.png")
+        extend_top(fn(), name).save(PUB / "venues" / f"{name}.png")
     sit = Image.open(PUB / "cats" / "sarman" / "sit.png").crop((0, 0, F, F))
     sit = sit.crop(sit.getbbox())
     icon = Image.new("RGBA", (64, 64), (43, 35, 64, 255))
     big = sit.resize((sit.width * 3, sit.height * 3), Image.NEAREST)
     icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 4))
     icon.save(ROOT / "public" / "favicon.png")
-    (ROOT / "src/data/venues.json").write_text(json.dumps(VENUE_LAYOUT, indent=1))
+    (ROOT / "src/data/venues.json").write_text(json.dumps(shift_layout(VENUE_LAYOUT, TOP), indent=1))
     print(f"üretildi: {len(breeds)} kedi, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")
 
 

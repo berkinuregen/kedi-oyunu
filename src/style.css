@@ -20,7 +20,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
 #app > #hud, #app > #panel, #app > #tabs { pointer-events: auto; width: 100%; max-width: 600px; margin: 0 auto; }
 
-#scene-wrap { position: fixed; inset: 0; overflow: hidden; background: #2b2340; }
+#scene.animated { transition: transform .25s ease; }
+#scene-wrap { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #2b2340; }
 #scene { position: absolute; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: none; pointer-events: auto; }
 
 #hud { flex: none; text-align: center; padding: calc(env(safe-area-inset-top) + 10px) 0 0; pointer-events: none !important;
@@ -88,7 +89,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .modal { background: var(--panel); border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; text-align: center; animation: pop .25s ease-out; }
 .modal h2 { font-size: 22px; margin-bottom: 8px; }
 .modal p { color: var(--muted); margin-bottom: 16px; }
-.modal-venue { width: 100%; image-rendering: pixelated; border-radius: 10px; margin-bottom: 10px; }
+.modal-venue { width: 100%; height: 180px; object-fit: cover; object-position: 50% 62%; image-rendering: pixelated; border-radius: 10px; margin-bottom: 10px; }
 .primary { background: var(--accent); box-shadow: 0 3px 0 var(--accent-dark); padding: 12px 28px; border-radius: 12px; font-weight: 800; font-size: 16px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }

@@ -1,6 +1,6 @@
-// Sahne dikey: telefonun tamamını kaplayacak şekilde çizilir; zemin (kedilerin dolaştığı yer) üst yarıda.
+// Sahne dikey ve ekrandan uzun çizilir; kedilerin dolaştığı alan görünür bölgenin ortasına kaydırılır.
 export const SCENE_W = 112;
-export const SCENE_H = 240;
+export const SCENE_H = 320;
 export const MAX_VISIBLE_CATS = 6;
 
 /** Sahnede görünecek kediler: en son açılan 6 cins. */
@@ -11,6 +11,16 @@ export function visibleCats(state) {
 /** Ekranı boşluk bırakmadan dolduran büyütme (taşan kısım kırpılır). */
 export function coverScale(cssWidth, cssHeight) {
   return Math.max(cssWidth / SCENE_W, cssHeight / SCENE_H);
+}
+
+/**
+ * Sahnenin kaç CSS pikseli yukarı kaydırılacağı: focusY (kedilerin alanı) görünür bölgenin
+ * [top, bottom] ortasına gelir; sahnenin üstünde ya da altında boşluk kalmayacak şekilde sınırlanır.
+ */
+export function sceneOffset({ scale, focusY, top, bottom, sceneH = SCENE_H, screenH }) {
+  const wanted = focusY * scale - (top + bottom) / 2;
+  const max = Math.max(0, sceneH * scale - screenH);
+  return Math.min(max, Math.max(0, wanted));
 }
 
 /** Yürüme alanında rastgele bir nokta. */

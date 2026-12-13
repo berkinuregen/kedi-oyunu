@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -15,9 +15,9 @@ describe('sahne yerleşimi', () => {
   });
   it('sahne dikey ve tam ekranı kaplar (cover)', () => {
     expect(SCENE_W).toBe(112);
-    expect(SCENE_H).toBe(240);
-    // iPhone 390×844: yükseklik belirler
-    expect(coverScale(390, 844)).toBeCloseTo(844 / 240);
+    expect(SCENE_H).toBe(320);
+    // iPhone 390×844: genişlik belirler
+    expect(coverScale(390, 844)).toBeCloseTo(390 / 112);
     // küçük Android 360×640: genişlik belirler
     expect(coverScale(360, 640)).toBeCloseTo(360 / 112);
     // her iki kenar da dolar
@@ -64,5 +64,22 @@ describe('duvardan atlama', () => {
   });
   it('t sınırların dışındaysa uca kırpılır', () => {
     expect(jumpPoint(from, to, 2)).toEqual(to);
+  });
+});
+
+describe('sahneyi kedilerin alanına ortalama', () => {
+  const base = { scale: 3.5, focusY: 186, sceneH: 320, screenH: 844 };
+  it('kedilerin alanı görünür bölgenin ortasına gelir', () => {
+    const off = sceneOffset({ ...base, top: 90, bottom: 790 });
+    expect(186 * 3.5 - off).toBeCloseTo((90 + 790) / 2);
+  });
+  it('panel açılınca sahne yukarı kayar', () => {
+    const open = sceneOffset({ ...base, top: 90, bottom: 430 });
+    const closed = sceneOffset({ ...base, top: 90, bottom: 790 });
+    expect(open).toBeGreaterThan(closed);
+  });
+  it('sahnenin üstünde ya da altında boşluk kalmaz', () => {
+    expect(sceneOffset({ ...base, focusY: 5, top: 90, bottom: 790 })).toBe(0);
+    expect(sceneOffset({ ...base, focusY: 319, top: 0, bottom: 100 })).toBeCloseTo(320 * 3.5 - 844);
   });
 });

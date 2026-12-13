@@ -1,72 +1,75 @@
 {
  "sokak": {
   "entry": {
-   "y": 66
+   "y": 146
   },
   "zone": {
    "minX": 10,
    "maxX": 100,
-   "minY": 96,
-   "maxY": 116
+   "minY": 176,
+   "maxY": 196
   },
+  "focusY": 180.0,
   "itemSlots": {
    "box": {
     "x": 20,
-    "y": 104
+    "y": 184
    },
    "bowl": {
     "x": 60,
-    "y": 112
+    "y": 192
    },
    "yarn": {
     "x": 80,
-    "y": 116
+    "y": 196
    }
   }
  },
  "bahce": {
   "entry": {
-   "y": 56
+   "y": 136
   },
   "zone": {
    "minX": 10,
    "maxX": 100,
-   "minY": 98,
-   "maxY": 116
+   "minY": 178,
+   "maxY": 196
   },
+  "focusY": 181.0,
   "itemSlots": {
    "cathouse": {
     "x": 20,
-    "y": 106
+    "y": 186
    },
    "cushion": {
     "x": 58,
-    "y": 114
+    "y": 194
    },
    "scratcher": {
     "x": 98,
-    "y": 112
+    "y": 192
    }
   }
  },
  "kafe": {
   "entry": {
-   "y": 76
+   "y": 156
   },
   "zone": {
    "minX": 10,
    "maxX": 100,
-   "minY": 96,
-   "maxY": 116
+   "minY": 176,
+   "maxY": 196
   },
+  "focusY": 180.0,
   "itemSlots": {
    "counter": {
     "x": 22,
-    "y": 100
+    "y": 180
    },
    "cattree": {
     "x": 98,
-    "y": 116
+    "y": 196
    }
   }
  }
