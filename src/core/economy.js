@@ -63,4 +63,5 @@ export function earn(state, amount) {
   if (!(amount > 0)) return;
   state.purrs += amount;
   state.totalEarned += amount;
+  state.lifetimeEarned = (state.lifetimeEarned || 0) + amount;
 }

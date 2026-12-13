@@ -60,4 +60,9 @@ describe('ekonomi', () => {
     expect(s.purrs).toBe(12.5);
     expect(s.totalEarned).toBe(12.5);
   });
+  it('earn ömür boyu kazancı da artırır', () => {
+    const s = makeState({ lifetimeEarned: 100 });
+    earn(s, 12.5);
+    expect(s.lifetimeEarned).toBe(112.5);
+  });
 });
