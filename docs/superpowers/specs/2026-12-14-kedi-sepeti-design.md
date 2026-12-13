@@ -67,10 +67,8 @@ uzun vadede de anlamlı kalan bir çekiliş.
   sahne ölçeği `0.5 + 0.1 × yıldız` (0★ %50, 5★ tam boy). Mevcut yavru çizimiyle aynı ölçek mantığı.
 - Yıldız artınca sahnede küçük bir büyüme efekti (puf + kalp) ve açılış ekranında "Büyüdü! ★N".
 - Albümde cins kartında boy aşaması yazar: 0–1★ "Yavru", 2–4★ "Genç", 5★ "Yetişkin".
-- Yeni oyuncunun başlangıç sarmanı da yavru başlar (0★); sarman tekrar çıkamadığı için onun yıldızı
-  havuz dışı: sarman her ücretli sepette +%10 olasılıkla ayrıca bir yıldız alır? — **Hayır**: basit
-  tutmak için sarman `pool: sokak` ve Yaygın olarak havuza girer; böylece o da yıldız toplayıp büyür.
-  *(Bizim kararımız; Yaygın sayısı 6 olur.)*
+- Yeni oyuncunun başlangıç sarmanı da yavru başlar (0★). Sarman Yaygın olarak sokak havuzundadır;
+  tekrar çıktıkça yıldız toplayıp büyür. *(Bizim kararımız; Yaygın sayısı 6 olur.)*
 - Eski kayıtlarda güncellemeden önce açılmış cinsler (`legacyAdult` listesi) tam boy kalır; yıldızları
   0'dan başlar ve bonus vermeye devam eder. Kimsenin yetişkin kedisi küçülmez. *(Bizim kararımız.)*
 - Bu, mevcut "eşyanın her 10. alımında doğan yavru" sisteminden ayrıdır; o sistem aynen kalır.
