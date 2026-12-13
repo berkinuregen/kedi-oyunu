@@ -1,0 +1,146 @@
+# Kedi Oyunu – Tasarım Belgesi
+
+Tarih: 2026-12-13 · Çalışma adı: `kedi-oyunu` (mağaza adı yayından önce birlikte konacak)
+
+## Amaç ve neden
+
+- Google Play ve App Store'da yayınlanan, ilgi çekici, kedi temalı bir idle clicker oyun.
+- Asıl amaç **öğrenmek**: bir mobil oyunu fikirden mağazaya kadar götürmenin bütün sürecini (geliştirme, cihazda test, imzalama, mağaza sayfası, test süreci, yayın, güncelleme) baştan sona deneyimlemek.
+- Bu yüzden her aşama `ogrenme/` klasörüne kısa notlarla belgelenir: ne yapıldı, neden, bir dahaki sefere nasıl yapılır.
+
+## Hedefler
+
+- Küçük ama **bitmiş** bir ilk sürüm (1.0), iki mağazada yayında.
+- 1.1 güncellemesinde ödüllü reklam (para kazanmayı ve güncelleme yayınlamayı ayrı ayrı öğrenmek için).
+- Mağazada göze çarpan ikon ve ekran görüntüleri.
+
+## Hedef dışı (1.0'da yok)
+
+Reklam, uygulama içi satın alma, prestige sıfırlaması, online skor tablosu, hesap/giriş, bulut kaydı, bildirim.
+
+## Anti-hedefler (çalışsa bile başarısızlık sayılır)
+
+- Yarım kalan büyük bir oyun. Kapsam büyürse 1.0 küçültülür, eklemeler güncellemeye kalır.
+- Stil karmaşası: farklı sanatçıların asset'leri karışık görünmemeli.
+- Oyuncu 10 dakikada sıkılıyorsa (ekonomi dengesi) oyun bitmiş sayılmaz.
+- Lisansı belirsiz bir asset kullanmak.
+
+## Yaklaşımlar (değerlendirilen)
+
+| Yol | Artısı | Eksisi |
+|---|---|---|
+| **Web (HTML/JS) + Capacitor** ✅ seçildi | Tarayıcıda anında görülür, tek kod iki mağaza; öğrenme enerjisi mağaza sürecine gider; kullanıcı OD Band oyununu aynı yöntemle yaptı | Yoğun aksiyon oyunlarında zayıf (idle için sorun değil) |
+| Godot | Gerçek oyun motoru, iyi performans | Yeni motor + yeni dil + mağaza süreci aynı anda: odak dağılır |
+| Unity | Sektör standardı, olgun reklam araçları | 2D idle için çok ağır, en dik öğrenme eğrisi |
+
+Görseller için: yapay zekâ ağırlıklı üretim, elle çizim, sade vektör ve **ücretsiz CC0 paket + tamamlama** değerlendirildi; sonuncusu seçildi (maliyet ~0, lisans okumayı ve asset üretmeyi öğretir, tek elden çıkmış gibi görünür).
+
+## Görsel tarz (deneme ile doğrulandı)
+
+- **Kediler:** Luiz Melo – *Pet Cats Pack* (https://luizmelo.itch.io/pet-cat-pack), **CC0**. 6 kedi (sarman, siyah, siyam, sfenks, beyaz uzun tüy, tekir), her biri 12 animasyon, 50×50 kare (kedi ~20×14 px). Lisans dosyası projede saklanır.
+- **Yeni kediler:** renk değiştirme aracı ile türetilir (HLS dönüşümü, göz renkleri korunur). Denemede kızıl, krem, Rus mavisi üretildi.
+- **Yeme animasyonu:** Idle karesinden kafa bölgesi (x≥30, y<27) 0–5 px aşağı kaydırılarak türetilir; boyun pikselleri elle düzeltilecek.
+- **Mekânlar ve eşyalar:** paketin ölçeğinde, kodla/pixel editörde çizilen pixel art. Sahne çözünürlüğü dikey ekrana göre ~112×110 mantıksal piksel, tam sayı katlarıyla büyütülür (`image-rendering: pixelated`).
+- **Arayüz:** Kenney UI Pack (CC0) veya aynı tarzda sade pixel arayüz.
+- **İkon:** oturan kedi büyütülmüş + mama kabı + kalp, düz renkli arka plan (deneme taslağı mevcut).
+- Deneme dosyaları: `/private/tmp/claude-501/s/073665577708/scratchpad/spike/` (geçici; kalıcı olanlar projeye yeniden üretilir).
+
+## Oyun tasarımı
+
+### Ekran (dikey)
+
+```
+┌─────────────────────┐
+│  [ mekân sahnesi ]  │  ekranın üst ~%45'i; kediler + alınan eşyalar görünür
+├─────────────────────┤
+│   ♥ 12.4K mırlama   │
+│     +85 / saniye    │
+├─────────────────────┤
+│ 🥣 Mama kabı   x3   │  kaydırılabilir yükseltme listesi
+│ 📦 Karton kutu x12  │
+│ 🛏 Minder   kilitli  │
+├─────────────────────┤
+│ [Eşyalar][Albüm][⚙] │  alt sekmeler
+└─────────────────────┘
+```
+
+### Döngü
+
+- **Para birimi: mırlama.** Sahnedeki bir kediye dokununca mırlama kazanılır (kedi miyavlar/kalp çıkar).
+- **Eşyalar** mırlamayla alınır; her eşya saniyede mırlama üretimi ekler ve sahnede görünür. Fiyat: `taban × 1.15^sahip_olunan`.
+- **Kilometre taşları:** bir eşyadan 25 / 50 / 100 adet → o eşyanın üretimi ×2.
+- **Sevgi eli** (dokunma yükseltmesi): ilk fiyat 100, her seviyede ×5; her seviye dokunma değerini ikiye katlar. Dokunma ayrıca saniyelik üretimin %5'ini ekler (oyunun ilerisinde dokunmanın anlamsızlaşmaması için).
+
+### Eşyalar (başlangıç değerleri – dengeleme sırasında değişebilir)
+
+| # | Eşya | Taban fiyat | Mırlama/sn (adet başı) | Mekân |
+|---|---|---|---|---|
+| 1 | Mama kabı | 15 | 0.1 | Sokak |
+| 2 | Karton kutu | 100 | 1 | Sokak |
+| 3 | Yün yumağı | 1.1K | 8 | Sokak |
+| 4 | Minder | 12K | 47 | Bahçe |
+| 5 | Tırmalama tahtası | 130K | 260 | Bahçe |
+| 6 | Kedi evi | 1.4M | 1.4K | Bahçe |
+| 7 | Kedi ağacı | 20M | 7.8K | Kafe |
+| 8 | Kafe tezgâhı | 330M | 44K | Kafe |
+
+### Mekânlar
+
+1. **Sokak köşesi** (başlangıç) – akşam, tuğla duvar, karton kutu, sokak lambası.
+2. **Arka bahçe** – toplam kazanılan mırlama 50K olunca açılır.
+3. **Kedi kafe** – toplam kazanılan 50M olunca açılır.
+
+Taşınma kalıcıdır (sıfırlama yok). Eski mekânın eşyaları üretmeye devam eder; sahnede yalnızca güncel mekân gösterilir.
+
+### Kediler ve albüm
+
+- ~12 cins: paketteki 6 + renk türevleri (kızıl, krem, Rus mavisi, …).
+- Yeni cins açılışı: her eşya türünün ilk alımı (8) + iki mekân açılışı (2) + toplam kazanç 1M ve 1B (2).
+- Sahnedeki kedi sayısı sahip olunan cinslerle artar; aynı anda en fazla 6 kedi görünür. Kediler rastgele animasyonlar arasında geçer (oturma, yalanma, uyuma, gerinme, yeme).
+- **Albüm** sekmesi: açılan cinsler animasyonlu, kilitliler siluet.
+
+### Diğer
+
+- **Oyun kapalıyken kazanç:** dönüşte `saniyelik üretim × geçen süre`, en fazla 8 saat; 60 saniyeden uzun aradan sonra "Sen yokken kediler X mırladı" penceresi.
+- **Kayıt:** cihazda (Capacitor Preferences; tarayıcıda localStorage), 10 saniyede bir ve uygulama arka plana geçince. Kayıt şemasında sürüm numarası bulunur.
+- **Sayı biçimi:** 1.2K, 3.4M, 5.6B, 7.8T. 1.0'daki değerler JavaScript sayılarının sınırına yaklaşmaz; büyük sayı kütüphanesi gerekmez.
+- **Dil:** İngilizce ve Türkçe; cihaz diline göre açılır, ayarlardan değiştirilebilir. Tüm metinler tek bir çeviri dosyasında.
+- **Ses:** dokunmada kısa miyav/mırlama, satın almada tık sesi (CC0 kaynaklardan); ayarlardan kapatılabilir.
+- **Ayarlar:** ses, dil, kaydı sıfırla (onaylı).
+
+## Teknik
+
+- Vite + düz JavaScript (ES modülleri) + HTML canvas (sahne) + HTML/CSS (arayüz).
+- Oyun mantığı (ekonomi, kayıt, offline hesap) çizimden ayrı, test edilebilir modüllerde; birim testleri Vitest ile.
+- Capacitor ile Android ve iOS projeleri. Hedef: Android 8+, iOS 15+.
+- Proje: `/Volumes/Storage/Claude/kedi-oyunu`, git deposu.
+- Asset lisansları `assets/LISANSLAR.md` içinde kayıtlı.
+
+## Aşamalar
+
+1. **Tarayıcıda oynanabilir oyun** (bu belgenin ilk planı yalnızca bunu kapsar).
+2. iOS: Xcode kurulumu, iPhone 17 Pro Max'te çalıştırma.
+3. Android: Android Studio kurulumu, emülatörde çalıştırma.
+4. Mağaza: geliştirici hesapları, ikon, ekran görüntüleri, mağaza metinleri (EN/TR), gizlilik politikası, Google kapalı test (12 kişi, 14 gün), TestFlight.
+5. Yayın 1.0.
+6. 1.1: ödüllü reklam (AdMob), gizlilik izinleri, güncelleme yayını.
+
+## Kullanıcının verdiği kararlar
+
+Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsız, reklam 1.1'de; ücretsiz CC0 paket + tamamlama; Pet Cats Pack; pixel art tarzı; mekân denemesi onaylandı; yukarıdaki oyun tasarımı onaylandı.
+
+## Claude'un kararları (değiştirilebilir)
+
+- Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, kedi açılış kuralları, 8 saatlik offline sınırı.
+- Ses efektleri ve ayarlar ekranı 1.0'a dahil.
+- Vite + düz JS + canvas; Vitest; dikey sahne çözünürlüğü.
+
+## Yapana kalanlar
+
+Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detayları, eşya çizimlerinin ayrıntısı, ses dosyası seçimi.
+
+## Yayın ve test cihazları (kullanıcı kararı)
+
+- **Kişisel adla yayın.** Google Play kişisel hesabı: kimlik doğrulama + yayından önce en az 12 test kullanıcısıyla 14 günlük kapalı test zorunlu. Test kullanıcılarının Android telefonu olmalı; liste aşama 4'ten önce hazırlanmaya başlanmalı. Apple: bireysel geliştirici hesabı, mağazada kullanıcının adı görünür.
+- **Test cihazı: yalnızca iPhone 17 Pro Max.** iOS gerçek cihazda test edilir. Android için fiziksel cihaz yok: Android Studio emülatörü kullanılır; gerçek cihaz testi kapalı test kullanıcılarının geri bildirimiyle sağlanır. Bu yüzden aşama 2 ve 3'ün sırası değişir: önce **iOS (iPhone)**, sonra Android (emülatör).
+- Arayüz, iPhone 17 Pro Max ekranına (Dynamic Island, güvenli alanlar) ve küçük Android ekranlarına göre uyarlanmalı.
