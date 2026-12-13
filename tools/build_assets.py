@@ -347,6 +347,50 @@ def person_frame(p, phase):
     return im
 
 
+
+# ---------------------------------------------------------------- köpekler
+DW, DH = 30, 22  # kare; ayak y=21, sağa bakar
+DOGS = [
+    # (gövde, koyu, kulak, kuyruk kıvrık mı, benek)
+    ((196, 140, 80), (150, 100, 55), (120, 75, 40), True, None),
+    ((240, 236, 228), (200, 195, 188), (90, 70, 60), False, (90, 70, 60)),
+    ((60, 55, 55), (35, 32, 32), (35, 32, 32), False, None),
+]
+
+
+def dog_frame(dog, phase):
+    body, dark, ear, curly, spot = dog
+    im = Image.new("RGBA", (DW, DH)); d = ImageDraw.Draw(im)
+    # bacaklar: dört ayak, adımda öne/arkaya
+    for x, off, col in [(7, -phase, dark), (10, phase, body), (19, phase, dark), (22, -phase, body)]:
+        R(d, x + off, 14, 2, 7, col); R(d, x + off, 20, 3, 1, (40, 30, 30))
+    # gövde
+    R(d, 6, 9, 19, 7, body); R(d, 7, 15, 17, 1, dark)
+    if spot:
+        R(d, 11, 9, 5, 4, spot); R(d, 19, 11, 3, 3, spot)
+    # kuyruk
+    if curly:
+        R(d, 3, 6, 3, 2, body); R(d, 3, 8, 2, 2, body); R(d, 5, 9, 2, 1, body)
+    else:
+        R(d, 2, 8 - (1 if phase else 0), 5, 2, body)
+    # kafa, burun, kulak, göz
+    R(d, 23, 4, 7, 7, body); R(d, 28, 8, 2, 3, body); R(d, 29, 8, 1, 1, (30, 25, 25))
+    R(d, 22, 3, 3, 6, ear)
+    im.putpixel((27, 6), (30, 25, 25, 255))
+    R(d, 26, 11, 2, 1, (220, 90, 100)) if phase == 0 else None  # dil
+    return im
+
+
+def build_dogs():
+    out = PUB / "dogs"; out.mkdir(parents=True, exist_ok=True)
+    for i, dog in enumerate(DOGS):
+        strip_im = Image.new("RGBA", (DW * 4, DH))
+        for k, ph in enumerate((0, 1, 0, -1)):
+            strip_im.paste(dog_frame(dog, ph), (k * DW, 0))
+        strip_im.save(out / f"{i}.png")
+    return {"frame": {"w": DW, "h": DH, "count": 4}, "dogs": list(range(len(DOGS)))}
+
+
 def build_people():
     out = PUB / "people"; out.mkdir(parents=True, exist_ok=True)
     meta = []
@@ -357,7 +401,7 @@ def build_people():
             strip_im.paste(f, (k * PW, 0))
         strip_im.save(out / f"{i}.png")
         meta.append({"id": i, "bag": p[6]})
-    (ROOT / "src/data/people.json").write_text(json.dumps({"frame": {"w": PW, "h": PH, "count": 4}, "people": meta}, indent=1))
+    (ROOT / "src/data/people.json").write_text(json.dumps({"frame": {"w": PW, "h": PH, "count": 4}, "people": meta, "dog": build_dogs()}, indent=1))
 
 
 # ---------------------------------------------------------------- ön plan (yerel y 140–240)
@@ -393,11 +437,11 @@ def fg_bahce(im, d):
     d.ellipse([62, 192, 104, 212], fill=(70, 130, 190)); d.ellipse([66, 194, 100, 208], fill=(110, 170, 220))
     R(d, 74, 198, 6, 1, (200, 230, 250)); R(d, 88, 202, 4, 1, (200, 230, 250))
     d.ellipse([80, 196, 86, 199], fill=(80, 160, 80))
-    R(d, 16, 186, 10, 8, (120, 160, 190)); R(d, 26, 186, 5, 2, (120, 160, 190)); R(d, 18, 183, 6, 3, (100, 140, 170))
+    R(d, 16, 214, 10, 8, (120, 160, 190)); R(d, 26, 214, 5, 2, (120, 160, 190)); R(d, 18, 211, 6, 3, (100, 140, 170))
 
 
 def fg_kafe(im, d):
-    for tx, ty in [(22, 176), (84, 206)]:
+    for tx, ty in [(22, 202), (88, 214)]:
         d.ellipse([tx - 12, ty - 4, tx + 12, ty + 3], fill=(235, 230, 220)); d.ellipse([tx - 12, ty - 5, tx + 12, ty + 1], fill=(250, 246, 238))
         R(d, tx - 1, ty + 1, 3, 16, (90, 70, 60)); R(d, tx - 6, ty + 16, 13, 2, (90, 70, 60))
         R(d, tx - 4, ty - 7, 4, 3, (255, 255, 255)); R(d, tx, ty - 6, 1, 1, (255, 255, 255)); R(d, tx - 3, ty - 8, 2, 1, (130, 80, 50))
@@ -470,7 +514,7 @@ def shift_layout(layout, dy):
             "entry": {"y": L["entry"]["y"] + dy},
             "zone": zone,
             "focusY": (zone["minY"] + zone["maxY"]) / 2 - 6,
-            "lane": {"y": L["zone"]["maxY"] + 32 + dy},
+            "lane": {"y": L["zone"]["maxY"] + 70 + dy},
             "itemSlots": {k: {"x": p["x"], "y": p["y"] + dy} for k, p in L["itemSlots"].items()},
         }
     return out

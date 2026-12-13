@@ -11,7 +11,7 @@
   },
   "focusY": 180.0,
   "lane": {
-   "y": 228
+   "y": 266
   },
   "itemSlots": {
    "box": {
@@ -40,7 +40,7 @@
   },
   "focusY": 181.0,
   "lane": {
-   "y": 228
+   "y": 266
   },
   "itemSlots": {
    "cathouse": {
@@ -69,7 +69,7 @@
   },
   "focusY": 180.0,
   "lane": {
-   "y": 228
+   "y": 266
   },
   "itemSlots": {
    "counter": {

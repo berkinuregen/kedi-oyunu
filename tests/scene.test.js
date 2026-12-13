@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -81,5 +81,26 @@ describe('sahneyi kedilerin alanına ortalama', () => {
   it('sahnenin üstünde ya da altında boşluk kalmaz', () => {
     expect(sceneOffset({ ...base, focusY: 5, top: 90, bottom: 790 })).toBe(0);
     expect(sceneOffset({ ...base, focusY: 319, top: 0, bottom: 100 })).toBeCloseTo(320 * 3.5 - 844);
+  });
+});
+
+describe('yol ve tünekler', () => {
+  const small = { scale: 3.21, focusY: 180, top: 100, sceneH: 320, screenH: 640 };
+  it('panel kapalıyken yol (showY) görünür bölgeye sığar', () => {
+    const off = sceneOffset({ ...small, bottom: 560, showY: 270, keepY: 150 });
+    expect(270 * 3.21 - off).toBeLessThanOrEqual(560);
+    expect(150 * 3.21 - off).toBeGreaterThanOrEqual(100);
+  });
+  it('yol sığmıyorsa kedilerin alanı (keepY) öncelikli', () => {
+    const off = sceneOffset({ ...small, bottom: 330, showY: 270, keepY: 150 });
+    expect(150 * 3.21 - off).toBeGreaterThanOrEqual(100);
+  });
+  it('tünek noktaları: yalnızca sahip olunan eşyalar, eşyanın üst yüzeyinde', () => {
+    const layout = { itemSlots: { scratcher: { x: 98, y: 192 }, cattree: { x: 98, y: 196 }, box: { x: 20, y: 184 } } };
+    expect(perchPoints(layout, { scratcher: 1 })).toEqual([{ item: 'scratcher', x: 98, y: 159 }]);
+    expect(perchPoints(layout, { cattree: 2 })).toEqual([
+      { item: 'cattree', x: 98, y: 149 }, { item: 'cattree', x: 96, y: 169 },
+    ]);
+    expect(perchPoints(layout, { box: 3 })).toEqual([]);
   });
 });

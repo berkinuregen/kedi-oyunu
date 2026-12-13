@@ -44,7 +44,11 @@ def main():
     for p in people["people"]:
         im = Image.open(PUB / "people" / f"{p['id']}.png")
         if im.size != (people["frame"]["w"] * people["frame"]["count"], people["frame"]["h"]): errors.append(f"kişi boyutu {p['id']}")
+    dog = people["dog"]
+    for i in dog["dogs"]:
+        if Image.open(PUB / "dogs" / f"{i}.png").size != (dog["frame"]["w"] * dog["frame"]["count"], dog["frame"]["h"]): errors.append(f"köpek boyutu {i}")
     for v in ["sokak", "bahce", "kafe"]:
+        if not 250 <= venues[v]["lane"]["y"] <= 275: errors.append(f"{v}: yol yüksekliği")
         if venues[v]["lane"]["y"] <= venues[v]["zone"]["maxY"]: errors.append(f"{v}: yürüyüş yolu kedilerin önünde değil")
     lic = (ROOT / "assets/LISANSLAR.md").read_text()
     if "Pet Cats Pack" not in lic or "CC0" not in lic: errors.append("lisans kaydı eksik")

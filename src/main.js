@@ -25,7 +25,7 @@ audio.setEnabled(game.state.settings.sound);
 const lang = () => game.state.settings.lang ?? detectLang(navigator.language);
 
 async function start() {
-  const assets = await loadAssets(BREEDS, ITEMS.map((i) => i.id), VENUES, PEOPLE.people.map((p) => p.id));
+  const assets = await loadAssets(BREEDS, ITEMS.map((i) => i.id), VENUES, PEOPLE.people.map((p) => p.id), PEOPLE.dog.dogs);
   const canvas = document.getElementById('scene');
   const wrap = document.getElementById('scene-wrap');
   const scene = createScene(canvas, assets);

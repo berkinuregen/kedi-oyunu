@@ -1,7 +1,7 @@
 import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints } from './layout.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
@@ -14,6 +14,10 @@ const KITTEN_SPEED = 15;
 const PERSON_SPEED = 16;
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
+const DOG_SPEED = 26;
+const DOG_GAP = [35, 75]; // köpekler arası (sn)
+const PERCH_CHANCE = 0.2; // boştaki kedinin tırmalama oyuncağına zıplama olasılığı
+const PERCH_TIME = [6, 14];
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -32,6 +36,11 @@ export function createScene(canvas, assets) {
   const kittens = new Map(); // anahtar → {breed, x, y, dir, target, anim, ..., leaving}
   const people = []; // {id, bag, x, dir, t, used}
   let nextPerson = 4;
+  const dogs = []; // {id, x, dir, t}
+  let nextDog = 20;
+  let perches = []; // o anki mekânda zıplanabilir eşya tepeleri
+  let perchKey = '';
+  let forcePerch = false; // test için: sıradaki boş kedi hemen oyuncağa gitsin
   const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(70, 200), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
@@ -45,7 +54,16 @@ export function createScene(canvas, assets) {
   /** Sıradaki davranış: ya rastgele bir yere yürü ya da bir poz al. Yavrular annesinin yanına gider. */
   function chooseNext(cat, zone) {
     const mother = cat.kitten ? cats.get(cat.breed) : null;
-    if (mother && !mother.phase && Math.random() < 0.75) {
+    const free = cat.kitten ? [] : perches.filter((p) => ![...cats.values()].some((c) => c.perch === p));
+    if (free.length && (forcePerch || Math.random() < PERCH_CHANCE)) {
+      forcePerch = false;
+      const spot = free[Math.floor(Math.random() * free.length)];
+      const side = spot.x > SCENE_W / 2 ? -1 : 1;
+      cat.perch = spot;
+      cat.phase = 'toPerch';
+      cat.target = { x: spot.x + side * 14, y: Math.min(zone.maxY, Math.max(zone.minY, spot.y + 34)) };
+      setAnim(cat, 'walk', Infinity);
+    } else if (mother && !mother.phase && Math.random() < 0.75) {
       cat.target = { x: Math.min(zone.maxX, Math.max(zone.minX, mother.x + rand(-9, 9))), y: Math.min(zone.maxY, mother.y + rand(1, 4)) };
       setAnim(cat, 'walk', Infinity);
     } else if (Math.random() < WALK_CHANCE) {
@@ -156,6 +174,62 @@ export function createScene(canvas, assets) {
     for (let i = people.length - 1; i >= 0; i--) if (people[i].x < -20 || people[i].x > SCENE_W + 20) people.splice(i, 1);
   }
 
+  function updateDogs(dt) {
+    nextDog -= dt;
+    if (nextDog <= 0) { spawnDog(); nextDog = rand(...DOG_GAP); }
+    for (const d of dogs) { d.t += dt; d.x += d.dir * DOG_SPEED * dt; }
+    for (let i = dogs.length - 1; i >= 0; i--) if (dogs[i].x < -25 || dogs[i].x > SCENE_W + 25) dogs.splice(i, 1);
+  }
+
+  function spawnDog() {
+    const ids = PEOPLE.dog.dogs;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    dogs.push({ id: ids[Math.floor(Math.random() * ids.length)], x: dir > 0 ? -16 : SCENE_W + 16, dir, t: 0 });
+  }
+
+  /** Tırmalama oyuncağına gidiş, zıplayış, oturuş ve iniş. true: kedi bu karede işlendi. */
+  function updatePerch(cat, dt, zone, n, f) {
+    if (cat.phase === 'toPerch') {
+      cat.frame = f % n;
+      if (stepToward(cat, cat.target, WALK_SPEED, dt)) {
+        cat.phase = 'perchUp'; cat.jumpT = 0;
+        cat.from = { x: cat.x, y: cat.y }; cat.to = { x: cat.perch.x, y: cat.perch.y };
+        cat.dir = cat.to.x >= cat.x ? 1 : -1; cat.frame = 2;
+      }
+      return true;
+    }
+    if (cat.phase === 'perchUp' || cat.phase === 'perchDown') {
+      cat.jumpT += dt / JUMP_TIME;
+      Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT));
+      if (cat.jumpT >= 1) {
+        if (cat.phase === 'perchUp') {
+          cat.phase = 'perched';
+          cat.dir = cat.perch.x > SCENE_W / 2 ? -1 : 1;
+          setAnim(cat, 'sit', rand(...PERCH_TIME));
+        } else {
+          cat.phase = null; cat.perch = null;
+          dust(cat.x, cat.y);
+          setAnim(cat, 'sit', rand(1.5, 3));
+        }
+      }
+      return true;
+    }
+    if (cat.phase === 'perched') {
+      const gone = !perches.includes(cat.perch);
+      if (ONCE[cat.anim] && f >= n) setAnim(cat, 'sit', cat.until);
+      else cat.frame = n > 1 ? f % n : 0;
+      cat.until -= dt;
+      if (cat.until <= 0 || gone) {
+        cat.phase = 'perchDown'; cat.jumpT = 0;
+        cat.from = { x: cat.x, y: cat.y }; cat.to = randomPoint(zone);
+        cat.dir = cat.to.x >= cat.x ? 1 : -1;
+        setAnim(cat, 'walk', Infinity); cat.frame = 2;
+      }
+      return true;
+    }
+    return false;
+  }
+
   function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
     const w = Math.max(1, Math.round(frameW * s));
     const h = Math.max(1, Math.round(frameH * s));
@@ -170,6 +244,14 @@ export function createScene(canvas, assets) {
   return {
     /** Hata ayıklama ve test için: hemen poşetli biri geçsin. */
     spawnPerson,
+    spawnDog,
+    /** Test için: kedilerin tünek durumları. */
+    debugPerchNow() {
+      forcePerch = true;
+      const cat = [...cats.values()].find((c) => !c.phase);
+      if (cat) chooseNext(cat, VENUE_LAYOUT[venue].zone);
+    },
+    debugPerches() { return { perches: perches.length, perched: [...cats.values()].filter((c) => c.phase === 'perched').length }; },
     /** Test için: ilk poşetli kişinin gövde ortası (sahne koordinatı). */
     debugPerson() {
       const p = people.find((q) => q.bag && !q.used);
@@ -183,8 +265,12 @@ export function createScene(canvas, assets) {
      */
     resize(cssWidth, cssHeight, visibleTop = 0, visibleBottom = cssHeight) {
       scale = coverScale(cssWidth, cssHeight);
-      const focusY = VENUE_LAYOUT[venue ?? 'sokak'].focusY;
-      const offset = sceneOffset({ scale, focusY, top: visibleTop, bottom: visibleBottom, screenH: cssHeight });
+      const L = VENUE_LAYOUT[venue ?? 'sokak'];
+      // yoldan geçenlerin yolu görünsün, ama kedilerin alanının üstü kesilmesin
+      const offset = sceneOffset({
+        scale, focusY: L.focusY, top: visibleTop, bottom: visibleBottom, screenH: cssHeight,
+        showY: L.lane.y + 2, keepY: L.zone.minY - 28,
+      });
       canvas.style.width = `${SCENE_W * scale}px`;
       canvas.style.height = `${SCENE_H * scale}px`;
       canvas.style.left = `${(cssWidth - SCENE_W * scale) / 2}px`;
@@ -196,7 +282,12 @@ export function createScene(canvas, assets) {
       syncKittens(state);
       updateKittens(dt, VENUE_LAYOUT[state.venue].zone);
       updatePeople(dt);
+      updateDogs(dt);
       const zone = VENUE_LAYOUT[state.venue].zone;
+      // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
+      const fresh = perchPoints(VENUE_LAYOUT[state.venue], state.items);
+      const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
+      if (key !== perchKey) { perchKey = key; perches = fresh; }
       for (const [id, cat] of cats) {
         cat.t += dt;
         const n = frameCount(id, cat.anim);
@@ -219,6 +310,7 @@ export function createScene(canvas, assets) {
           }
           continue;
         }
+        if (updatePerch(cat, dt, zone, n, f)) continue;
         if (cat.phase === 'jump') {
           cat.jumpT += dt / JUMP_TIME;
           Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT));
@@ -270,8 +362,10 @@ export function createScene(canvas, assets) {
         const cx = Math.round(cat.x);
         const x = cx - FRAME / 2;
         const y = Math.round(cat.y) - footY;
+        const onPerch = cat.perch && (cat.phase === 'perched' || cat.phase === 'perchUp' || cat.phase === 'perchDown');
         drawables.push({
-          y: cat.y + 0.5,
+          // oyuncağın üstündeki kedi oyuncağın önünde çizilir
+          y: onPerch ? layout.itemSlots[cat.perch.item].y + 0.5 : cat.y + 0.5,
           draw: () => {
             ctx.save();
             if (cat.dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
@@ -287,6 +381,12 @@ export function createScene(canvas, assets) {
         drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc) });
       }
       const lane = layout.lane.y;
+      const df = PEOPLE.dog.frame;
+      for (const d of dogs) {
+        const img = assets.dogs[d.id];
+        const frame = Math.floor(d.t * 10) % df.count;
+        drawables.push({ y: lane + 3, draw: () => drawSprite(img, frame, d.x, lane + 3, df.w, df.h, df.h - 1, d.dir) });
+      }
       const pf = PEOPLE.frame;
       for (const p of people) {
         const img = assets.people[p.id];
@@ -346,7 +446,7 @@ export function createScene(canvas, assets) {
       let best = null;
       let bestD = Infinity;
       for (const [id, cat] of cats) {
-        if (cat.phase) continue; // yoldaki kediler dokunmaya tepki vermez
+        if (cat.phase && cat.phase !== 'perched') continue; // yoldaki ya da zıplayan kediler tepki vermez
         const d = Math.hypot(cat.x - x, cat.y - 8 - y);
         if (d < bestD) { bestD = d; best = id; }
       }
@@ -366,8 +466,8 @@ export function createScene(canvas, assets) {
 
     react(breedId) {
       const cat = cats.get(breedId);
-      if (!cat || cat.phase) return;
-      cat.target = null;
+      if (!cat || (cat.phase && cat.phase !== 'perched')) return;
+      if (!cat.phase) cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
       hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20, t: 0 });
     },

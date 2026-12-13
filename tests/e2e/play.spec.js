@@ -134,3 +134,12 @@ test('test parası düğmesi mırlama ekler', async ({ page }) => {
   await page.getByRole('button', { name: '+1M' }).tap();
   await expect(page.locator('.hud-count')).toHaveText(/^1(\.0)?M$/);
 });
+
+test('kediler tırmalama oyuncağına zıplar, köpek geçer', async ({ page }) => {
+  await page.goto('/?debug=1&purrs=1e6');
+  await page.locator('.modal .primary').tap();
+  await page.evaluate(() => { const g = window.__kedi.game; g.state.purrs = 1e6; g.buy('scratcher'); window.__kedi.scene.spawnDog(); });
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugPerches().perches)).toBe(1);
+  await page.evaluate(() => window.__kedi.scene.debugPerchNow());
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugPerches().perched), { timeout: 15_000 }).toBe(1);
+});

@@ -17,10 +17,29 @@ export function coverScale(cssWidth, cssHeight) {
  * Sahnenin kaç CSS pikseli yukarı kaydırılacağı: focusY (kedilerin alanı) görünür bölgenin
  * [top, bottom] ortasına gelir; sahnenin üstünde ya da altında boşluk kalmayacak şekilde sınırlanır.
  */
-export function sceneOffset({ scale, focusY, top, bottom, sceneH = SCENE_H, screenH }) {
-  const wanted = focusY * scale - (top + bottom) / 2;
+export function sceneOffset({ scale, focusY, top, bottom, sceneH = SCENE_H, screenH, showY, keepY }) {
+  let wanted = focusY * scale - (top + bottom) / 2;
+  // yol (showY) görünmüyorsa sahneyi biraz daha yukarı kaydır; ama kedilerin alanının üstü (keepY) kesilmesin
+  if (showY !== undefined) wanted = Math.max(wanted, showY * scale - bottom);
+  if (keepY !== undefined) wanted = Math.min(wanted, keepY * scale - top);
   const max = Math.max(0, sceneH * scale - screenH);
   return Math.min(max, Math.max(0, wanted));
+}
+
+/** Kedilerin zıplayıp oturabileceği eşya tepeleri (eşyanın tabanına göre). */
+export const PERCHES = {
+  scratcher: [{ dx: 0, dy: -33 }],
+  cattree: [{ dx: 0, dy: -47 }, { dx: -2, dy: -27 }],
+};
+
+export function perchPoints(layout, items) {
+  const out = [];
+  for (const [item, spots] of Object.entries(PERCHES)) {
+    const slot = layout.itemSlots[item];
+    if (!slot || (items[item] || 0) < 1) continue;
+    for (const s of spots) out.push({ item, x: slot.x + s.dx, y: slot.y + s.dy });
+  }
+  return out;
 }
 
 /** Yürüme alanında rastgele bir nokta. */

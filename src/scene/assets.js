@@ -12,7 +12,7 @@ function loadImage(src) {
 }
 
 /** Bütün sahne görsellerini yükler. */
-export async function loadAssets(breeds, itemIds, venueIds, peopleIds = []) {
+export async function loadAssets(breeds, itemIds, venueIds, peopleIds = [], dogIds = []) {
   const manifest = await (await fetch(`${base()}cats/manifest.json`)).json();
   const cats = {};
   await Promise.all(breeds.flatMap((b) => CAT_ANIMS.map(async (a) => {
@@ -21,5 +21,6 @@ export async function loadAssets(breeds, itemIds, venueIds, peopleIds = []) {
   const items = Object.fromEntries(await Promise.all(itemIds.map(async (id) => [id, await loadImage(`${base()}items/${id}.png`)])));
   const venues = Object.fromEntries(await Promise.all(venueIds.map(async (id) => [id, await loadImage(`${base()}venues/${id}.png`)])));
   const people = Object.fromEntries(await Promise.all(peopleIds.map(async (id) => [id, await loadImage(`${base()}people/${id}.png`)])));
-  return { manifest, cats, items, venues, people };
+  const dogs = Object.fromEntries(await Promise.all(dogIds.map(async (id) => [id, await loadImage(`${base()}dogs/${id}.png`)])));
+  return { manifest, cats, items, venues, people, dogs };
 }
