@@ -141,6 +141,18 @@ describe('dükkân satırları', () => {
     expect(box.effect).toBe('Her biri +2 mırlama/sn');
     expect(box.detail).toBe('Şu an: +60/sn · 50 adette ×2');
   });
+  it('yalnızca açık mekânların ve bir sonraki mekânın eşyaları listelenir', () => {
+    const ids = (venue) => shopRows(makeState({ venue }), 'tr').map((r) => r.id);
+    // sokakta: sokak eşyaları + bahçe eşyaları (kilitli); kafe/çatı/otel görünmez
+    expect(ids('sokak')).toEqual(['bowl', 'box', 'yarn', 'cushion', 'scratcher', 'cathouse']);
+    const bahce = shopRows(makeState({ venue: 'bahce' }), 'tr');
+    expect(bahce.filter((r) => r.locked).map((r) => r.id)).toEqual(['cattree', 'counter', 'espresso']);
+    expect(bahce).toHaveLength(9);
+    // son mekânda hepsi açık ve görünür
+    const otel = shopRows(makeState({ venue: 'otel' }), 'tr');
+    expect(otel).toHaveLength(15);
+    expect(otel.some((r) => r.locked)).toBe(false);
+  });
   it('sevgi eli satırı dokunma değerinin nasıl değişeceğini söyler', () => {
     expect(tapRow(makeState({ tapLevel: 1 }), 'tr').effect).toBe('Sevme: +2 → +4');
   });

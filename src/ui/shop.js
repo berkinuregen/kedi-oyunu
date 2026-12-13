@@ -1,4 +1,4 @@
-import { el, assetUrl } from './dom.js';
+import { el, assetUrl, icon, pixelFit } from './dom.js';
 import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
 import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
@@ -13,14 +13,15 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
   let strip = null;
   let stripKey = '';
 
-  function rowNode({ icon, onClick }) {
+  /** Satır: ikon kutusu, yazılar, adet ve fiyat düğmesi (kilitliyken kalp yerine kilit ikonu). */
+  function rowNode({ src, art, onClick }) {
     const name = el('div.row-name');
     const desc = el('div.row-effect');
     const detail = el('div.row-detail');
     const owned = el('div.row-owned');
     const cost = el('span.row-cost');
-    const btn = el('button.row-buy', { onClick }, el('span.row-heart', {}, '♥'), cost);
-    const img = el('img.row-icon', { src: icon, alt: '' });
+    const btn = el('button.row-buy', { onClick }, icon('heart'), icon('lock'), cost);
+    const img = art || pixelFit(el('img.row-icon', { src, alt: '' }), 44);
     const node = el('div.row', {}, el('div.row-icon-wrap', {}, img), el('div.row-text', {}, name, desc, detail), owned, btn);
     return { node, name, desc, detail, owned, cost, btn, img };
   }
@@ -30,12 +31,13 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
     strip = el('div.upgrade-strip');
     stripKey = '';
     root.append(strip);
-    tapRow = rowNode({ icon: assetUrl('cats/sarman/meow.png'), onClick: (e) => onBuyTap(e) });
-    tapRow.img.classList.add('row-icon-sprite');
+    // sevgi eli: miyavlayan sarmanın ilk karesi, 2× büyütülmüş (CSS .row-icon-cat)
+    const cat = el('div.row-icon-cat', { style: { backgroundImage: `url(${assetUrl('cats/sarman/meow.png')})` } });
+    tapRow = rowNode({ art: cat, onClick: (e) => onBuyTap(e) });
     root.append(tapRow.node);
     rows = {};
     for (const r of shopRows(state, lang)) {
-      rows[r.id] = rowNode({ icon: assetUrl(`items/${r.id}.png`), onClick: (e) => onBuy(r.id, e) });
+      rows[r.id] = rowNode({ src: assetUrl(`items/${r.id}.png`), onClick: (e) => onBuy(r.id, e) });
       root.append(rows[r.id].node);
     }
     root.append(adoptCard.node);
@@ -49,14 +51,15 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
       stripKey = k;
       strip.replaceChildren();
       if (list.length) {
-        strip.append(el('div.upgrade-title', {}, t(lang, 'upgrades.title')));
+        // kısa kutucuklar yan yana kayar: dört geliştirme dükkânı aşağı itmez
+        const tiles = el('div.upgrade-list');
+        strip.append(el('div.upgrade-title', {}, t(lang, 'upgrades.title')), tiles);
         for (const u of list) {
           const cost = el('span.row-cost');
-          const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, el('span.row-heart', {}, '♥'), cost);
-          const img = el('img.row-icon', { src: assetUrl(`items/${u.id}.png`), alt: '' });
-          strip.append(el('div.upgrade-row', { 'data-item': u.id },
-            el('div.row-icon-wrap', {}, img),
-            el('div.row-text', {}, el('div.row-name', {}, u.name)),
+          const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, icon('heart'), cost);
+          const img = pixelFit(el('img.row-icon', { src: assetUrl(`items/${u.id}.png`), alt: '' }), 28);
+          tiles.append(el('div.upgrade-row', { 'data-item': u.id },
+            el('div.upgrade-head', {}, el('div.row-icon-wrap', {}, img), el('div.row-name', {}, u.name)),
             btn));
         }
       }
@@ -87,7 +90,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
         v.desc.textContent = r.locked ? '' : r.effect;
         v.detail.textContent = r.locked ? '' : r.detail;
         v.owned.textContent = r.owned ? t(lang, 'owned', { n: r.owned }) : '';
-        v.cost.textContent = r.locked ? '🔒' : formatNumber(r.cost);
+        v.cost.textContent = r.locked ? '' : formatNumber(r.cost);
         v.btn.disabled = !r.affordable;
         v.node.classList.toggle('locked', r.locked);
       }

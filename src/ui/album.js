@@ -1,4 +1,4 @@
-import { el, assetUrl } from './dom.js';
+import { el, assetUrl, icon } from './dom.js';
 import { t } from '../core/i18n.js';
 import { colonyMultiplier } from '../core/economy.js';
 import { ACHIEVEMENTS } from '../core/achievements.js';
@@ -31,7 +31,7 @@ export function createAlbum(root, breeds, manifest) {
         el('div.ach-grid', {}, ACHIEVEMENTS.map((a) => {
           const won = state.achievements.includes(a.id);
           return el(`div.ach-card${won ? '.ach-won' : ''}`, { 'data-id': a.id },
-            el('div.ach-icon', {}, won ? '🏆' : '🔒'),
+            el('div.ach-icon', {}, icon(won ? 'trophy' : 'lock')),
             el('div.ach-name', {}, t(lang, `ach.${a.id}.name`)),
             el('div.ach-desc', {}, t(lang, `ach.${a.id}.desc`)));
         })),

@@ -17,6 +17,9 @@ def venue_list():
 
 VENUES = venue_list()
 
+def lic_text():
+    return (ROOT / "assets/LISANSLAR.md").read_text()
+
 def main():
     errors = []
     breeds = json.loads((ROOT / "src/data/breeds.json").read_text())
@@ -60,6 +63,26 @@ def main():
     for v in VENUES:
         if not 250 <= venues[v]["lane"]["y"] <= 275: errors.append(f"{v}: yol yüksekliği")
         if venues[v]["lane"]["y"] <= venues[v]["zone"]["maxY"]: errors.append(f"{v}: yürüyüş yolu kedilerin önünde değil")
+    # arayüz parçaları: 9-dilim çerçeveler kare (3+2+3), düğmeler 1 piksel derin, basılı hali aynı boyutta
+    ui = PUB / "ui"
+    for name in ["panel", "row", "row-locked", "row-up", "card-gold", "card-won", "modal", "toast", "day", "day-done", "day-today", "tab-on"]:
+        p = ui / f"{name}.png"
+        if not p.exists(): errors.append(f"arayüz çerçevesi eksik: {name}"); continue
+        im = Image.open(p).convert("RGBA")
+        if im.size != (8, 8): errors.append(f"çerçeve boyutu: {name} {im.size}")
+        if im.getpixel((0, 0))[3] != 0 or im.getpixel((4, 4))[3] != 255: errors.append(f"çerçeve köşe/orta: {name}")
+    for name in ["btn", "btn-gold", "btn-off", "btn-purple", "btn-red"]:
+        for v in (name, f"{name}-down"):
+            p = ui / f"{v}.png"
+            if not p.exists() or Image.open(p).size != (8, 9): errors.append(f"düğme eksik ya da boyutu yanlış: {v}")
+    for name in ["heart", "paw", "trophy", "lock", "fish", "check"]:
+        p = ui / f"icon-{name}.png"
+        if not p.exists(): errors.append(f"ikon eksik: {name}"); continue
+        im = Image.open(p)
+        if max(im.size) > 12: errors.append(f"ikon çok büyük (piksel ikon olmalı): {name} {im.size}")
+    fonts = ROOT / "public" / "fonts"
+    if not (fonts / "Jersey15-Regular.ttf").exists() or not (fonts / "OFL.txt").exists(): errors.append("piksel yazı tipi ya da OFL lisansı eksik")
+    if "Jersey 15" not in lic_text() or "OFL" not in lic_text(): errors.append("yazı tipi lisans kaydı eksik")
     if len(breeds) != 17: errors.append(f"cins sayısı {len(breeds)} != 17")
     lic = (ROOT / "assets/LISANSLAR.md").read_text()
     if "Pet Cats Pack" not in lic or "CC0" not in lic: errors.append("lisans kaydı eksik")

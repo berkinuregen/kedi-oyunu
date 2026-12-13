@@ -827,8 +827,178 @@ def shift_layout(layout, dy):
     return out
 
 
+# ---------------------------------------------------------------- arayüz (9-dilim çerçeveler, düğmeler, ikonlar)
+# Çerçeveler CSS'te border-image ile 9 parçaya bölünür: köşeler aynen kalır, kenarlar ve orta uzar.
+# Her çerçevenin köşesi UI_SLICE piksel; CSS bunları tam sayı katıyla (×2) büyütür.
+OUT = (26, 19, 40)  # bütün arayüzün dış çizgisi
+UI_SLICE = 3
+BTN_DEPTH = 1  # düğmenin altındaki "yan yüz" kalınlığı; basınca bu kadar aşağı iner
+
+# ad: (iç renk, üst/sol ışık, alt/sağ gölge, dış çizgi)
+UI_FRAMES = {
+    "panel": ((43, 35, 64), (74, 61, 107), (34, 27, 52), OUT),
+    "row": ((74, 61, 107), (106, 88, 147), (58, 47, 85), OUT),
+    "row-locked": ((53, 44, 77), (67, 57, 96), (43, 35, 64), OUT),
+    "row-up": ((90, 74, 130), (125, 106, 171), (71, 57, 107), OUT),
+    "card-gold": ((91, 69, 133), (255, 214, 102), (66, 50, 100), (184, 134, 42)),
+    "card-won": ((74, 61, 107), (232, 194, 74), (58, 47, 85), (150, 110, 30)),
+    "modal": ((58, 47, 85), (96, 80, 138), (43, 35, 64), OUT),
+    "toast": ((255, 244, 230), (255, 255, 255), (226, 204, 180), OUT),
+    "day": ((58, 47, 85), (80, 66, 116), (43, 35, 64), OUT),
+    "day-done": ((52, 92, 70), (88, 150, 104), (38, 68, 52), OUT),
+    "day-today": ((110, 86, 40), (255, 214, 102), (86, 64, 26), (255, 214, 102)),
+    "tab-on": ((74, 61, 107), (106, 88, 147), (74, 61, 107), OUT),
+}
+# ad: (yüz, ışık, yüz gölgesi, yan yüz)
+UI_BUTTONS = {
+    "btn": ((255, 138, 92), (255, 186, 146), (230, 112, 66), (170, 72, 38)),
+    "btn-gold": ((255, 214, 102), (255, 240, 170), (232, 184, 64), (168, 120, 30)),
+    "btn-off": ((91, 78, 122), (109, 96, 144), (81, 69, 112), (58, 49, 88)),
+    "btn-purple": ((106, 88, 147), (138, 119, 181), (90, 74, 130), (62, 50, 98)),
+    "btn-red": ((235, 70, 90), (255, 125, 140), (201, 51, 72), (130, 30, 46)),
+}
+
+
+def ui_box(w, h, fill, light, shade, outline):
+    """Köşeleri iki basamak yuvarlatılmış, üst/sol ışıklı, alt/sağ gölgeli kutu."""
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):
+            cx, cy = min(x, w - 1 - x), min(y, h - 1 - y)
+            ring = min(cx, cy, cx + cy - 2)
+            if ring < 0:
+                continue
+            if ring == 0:
+                c = outline
+            elif ring == 1:
+                near = min((y, "t"), (x, "l"), (h - 1 - y, "b"), (w - 1 - x, "r"))[1]
+                c = light if near in "tl" else shade
+            else:
+                c = fill
+            im.putpixel((x, y), (*c, 255))
+    return im
+
+
+def ui_frame(name):
+    fill, light, shade, outline = UI_FRAMES[name]
+    return ui_box(2 * UI_SLICE + 2, 2 * UI_SLICE + 2, fill, light, shade, outline)
+
+
+def ui_button(name, pressed):
+    """Basılmamış: yüz üstte, altında yan yüz. Basılı: yüz BTN_DEPTH aşağıda, yan yüz görünmez."""
+    face, light, shade, side = UI_BUTTONS[name]
+    s = 2 * UI_SLICE + 2
+    im = Image.new("RGBA", (s, s + BTN_DEPTH))
+    if pressed:
+        im.alpha_composite(ui_box(s, s, face, shade, light, OUT), (0, BTN_DEPTH))  # basılıyken ışık altta
+    else:
+        im.alpha_composite(ui_box(s, s + BTN_DEPTH, side, side, side, OUT))
+        top = ui_box(s, s, face, light, shade, OUT)
+        # yüzün alt çizgisi yan yüzle birleşsin: alt dış çizgiyi yan yüz rengine boya
+        px = top.load()
+        for x in range(s):
+            if px[x, s - 1][3]:
+                px[x, s - 1] = (*side, 255)
+        im.alpha_composite(top)
+    return im
+
+
+UI_ICON_COLORS = {
+    "o": (*OUT, 255),
+    "H": (235, 70, 90, 255), "h": (255, 160, 170, 255),
+    "P": (255, 214, 102, 255), "p": (255, 245, 190, 255),
+    "Y": (255, 200, 60, 255), "y": (255, 240, 170, 255), "D": (190, 130, 30, 255),
+    "s": (205, 196, 225, 255), "k": (90, 60, 20, 255),
+    "B": (110, 180, 230, 255), "b": (200, 235, 255, 255),
+    "G": (124, 207, 138, 255),
+    "w": (255, 255, 255, 255),
+}
+def outlined(rows):
+    """Boş ('.') olup dolu bir pikselin dört komşusu olan her yere dış çizgi ('o') koyar."""
+    h, w = len(rows), len(rows[0])
+    full = lambda x, y: 0 <= x < w and 0 <= y < h and rows[y][x] != "."
+    return ["".join(rows[y][x] if full(x, y) else
+                    "o" if any(full(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) else "."
+                    for x in range(w)) for y in range(h)]
+
+
+UI_ICONS = {
+    "heart": [
+        ".oo.oo.",
+        "oHhoHHo",
+        "oHHHHHo",
+        "oHHHHHo",
+        ".oHHHo.",
+        "..oHo..",
+        "...o...",
+    ],
+    "paw": outlined([
+        "...........",
+        "...PP.PP...",
+        "...Pp.Pp...",
+        ".PP.....PP.",
+        ".Pp.PPP.Pp.",
+        "...PPpPP...",
+        "...PPPPP...",
+        "....PPP....",
+        "...........",
+    ]),
+    "trophy": [
+        "ooooooooo",
+        "oYoyYYDoY",
+        "oYoyYYDoY",
+        ".oYyYYDo.",
+        "..oYYDo..",
+        "...oYo...",
+        "...oDo...",
+        "..oYYDo..",
+        "..ooooo..",
+    ],
+    "lock": [
+        "..ooo..",
+        ".ossso.",
+        ".os.so.",
+        "ooooooo",
+        "oPPPPPo",
+        "oPPkPPo",
+        "oPPkPPo",
+        "ooooooo",
+    ],
+    "fish": [
+        "...ooo....",
+        ".ooBBBo.oo",
+        "oBkBBBBoBo",
+        "obBBBBBBBo",
+        ".oobbbo.oo",
+        "...ooo....",
+    ],
+    "check": [
+        ".....oo",
+        "....oGo",
+        "oo.oGo.",
+        "oGoGo..",
+        ".oGo...",
+        "..o....",
+    ],
+}
+
+
+def build_ui():
+    out = PUB / "ui"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in UI_FRAMES:
+        ui_frame(name).save(out / f"{name}.png")
+    for name in UI_BUTTONS:
+        ui_button(name, False).save(out / f"{name}.png")
+        ui_button(name, True).save(out / f"{name}-down.png")
+    for name, rows in UI_ICONS.items():
+        from_rows(rows, UI_ICON_COLORS).save(out / f"icon-{name}.png")
+    return len(UI_FRAMES) + 2 * len(UI_BUTTONS) + len(UI_ICONS)
+
+
 def main():
     breeds = build_cats()
+    ui = build_ui()
     build_people()
     (PUB / "items").mkdir(parents=True, exist_ok=True)
     for name, fn in ITEM_ART.items():
@@ -844,7 +1014,7 @@ def main():
     icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 4))
     icon.save(ROOT / "public" / "favicon.png")
     (ROOT / "src/data/venues.json").write_text(json.dumps(shift_layout(VENUE_LAYOUT, TOP), indent=1))
-    print(f"üretildi: {len(breeds)} kedi, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")
+    print(f"üretildi: {len(breeds)} kedi, {ui} arayüz parçası, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")
 
 
 if __name__ == "__main__":

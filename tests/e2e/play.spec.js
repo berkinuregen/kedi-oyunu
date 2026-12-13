@@ -54,7 +54,7 @@ test('bahçe açılınca taşınma penceresi çıkar', async ({ page }, info) =>
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce-acildi.png` });
   await page.locator('.modal .primary').tap();
   await expect(page.locator('.modal-overlay')).toHaveCount(0);
-  await expect(page.locator('.row.locked')).toHaveCount(9); // kafe (3), çatı katı (3) ve otel (3) eşyaları kilitli
+  await expect(page.locator('.row.locked')).toHaveCount(3); // yalnızca bir sonraki mekânın (kafe) eşyaları kilitli görünür
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce.png` });
 });
 
@@ -107,6 +107,10 @@ test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
     const overflow = await page.evaluate(() => [...document.querySelectorAll('.row, .row-buy, .setting, .album-card, #tabs button, #hud')]
       .filter((n) => n.offsetParent && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.id));
     expect(overflow, tab).toEqual([]);
+    // dokunma hedefleri en az 44 css piksel yüksek
+    const small = await page.evaluate(() => [...document.querySelectorAll('button')]
+      .filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).map((n) => n.textContent));
+    expect(small, tab).toEqual([]);
     await page.screenshot({ path: `docs/ekranlar/${info.project.name}-${tab}.png` });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -212,7 +216,7 @@ test('100 dokunuş başarım bildirimi verir, albümde başarım renkli görün�
   await page.goto('/?debug=1');
   await sceneSettled(page);
   await page.evaluate(() => { for (let i = 0; i < 100; i++) window.__kedi.game.tap(); });
-  await expect(page.locator('.toast', { hasText: '🏆' })).toBeVisible();
+  await expect(page.locator('.toast', { has: page.locator('.ico-trophy') })).toBeVisible();
   await page.locator('#tabs button[data-tab="album"]').tap();
   await expect(page.locator('.ach-card.ach-won[data-id="taps100"]')).toBeVisible();
   await expect(page.locator('.ach-title')).toContainText('1/24');
@@ -274,6 +278,10 @@ test('altın kedi: çağır, panel kapat, dokun, rozet görünür ve /sn ×5', a
   }
   expect(hit).toBe(true);
   await expect(page.locator('.hud-frenzy')).toBeVisible();
+  // bildirim HUD'un (coşku rozeti dahil) altında çıkar, rozeti örtmez
+  const toast = await page.locator('.toast').first().boundingBox();
+  const hud = await page.locator('#hud').boundingBox();
+  expect(toast.y).toBeGreaterThanOrEqual(hud.y + hud.height);
   await expect(page.locator('.hud-frenzy')).toHaveText(/×5 · \d+ (sn|s)/);
   await page.waitForTimeout(3200); // bildirim kaybolsun, rozet açıkça görünsün
   await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-7-screens/${info.project.name}-cosku.png` });

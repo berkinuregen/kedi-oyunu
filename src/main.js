@@ -14,7 +14,7 @@ import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
 import { VENUE_THRESHOLDS } from './core/progress.js';
-import { el } from './ui/dom.js';
+import { el, icon } from './ui/dom.js';
 import PEOPLE from './data/people.json';
 
 const SAVE_EVERY_MS = 10_000;
@@ -116,9 +116,9 @@ async function start() {
     const n = game.adopt(Date.now());
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
-  game.on('golden', () => showToast(t(lang(), 'golden.toast')));
-  game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) })); });
-  game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) })));
+  game.on('golden', () => showToast(t(lang(), 'golden.toast'), 'paw'));
+  game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); });
+  game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
   // dokunma
   let taps = 0;
@@ -129,7 +129,7 @@ async function start() {
       const bonus = game.passerby();
       audio.play('buy');
       floatText(e.clientX, e.clientY, `+${formatNumber(bonus)}`);
-      showToast(t(lang(), 'passerby'));
+      showToast(t(lang(), 'passerby'), 'fish');
       return;
     }
     if (scene.hitGolden(e.clientX - rect.left, e.clientY - rect.top)) {
@@ -157,12 +157,12 @@ async function start() {
         image: el('img.modal-venue', { src: assets.venues[venue].src, alt: '' }),
       });
     }
-    for (const b of breeds) showToast(t(lang(), 'newBreed', { breed: t(lang(), `breed.${b}`) }));
+    for (const b of breeds) showToast(t(lang(), 'newBreed', { breed: t(lang(), `breed.${b}`) }), 'heart');
   });
 
   // yavrular
-  game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { breed: t(lang(), `breed.${k.breed}`) })); });
-  game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) })));
+  game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'); });
+  game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'));
   if (import.meta.env.DEV) window.__kedi = { game, scene };
 
   // oyun kapalıyken kazanç
@@ -176,9 +176,9 @@ async function start() {
     const boxes = el('div.daily-days', {}, ...Array.from({ length: 7 }, (_, i) => {
       const n = i + 1;
       const cls = n < r.day ? '.done' : n === r.day ? '.today' : '';
-      return el(`div.daily-box${cls}`, {}, el('span.daily-n', {}, String(n)), el('span.daily-ico', {}, n < r.day ? '✓' : n === 7 ? '🐾' : '🐟'));
+      return el(`div.daily-box${cls}`, {}, el('span.daily-n', {}, String(n)), el('span.daily-ico', {}, icon(n < r.day ? 'check' : n === 7 ? 'paw' : 'fish')));
     }));
-    const extra = el('div.daily-extra', {}, boxes, r.paw ? el('p.daily-paw', {}, t(l, 'daily.paw')) : null);
+    const extra = el('div.daily-extra', {}, boxes, r.paw ? el('p.daily-paw', {}, icon('paw'), ' ', t(l, 'daily.paw')) : null);
     await showModal({
       title: t(l, 'daily.title'),
       body: t(l, 'daily.body', { n: r.day, amount: formatNumber(r.amount) }),
@@ -188,7 +188,7 @@ async function start() {
     dailyOpen = false;
     if (game.claimDaily(Date.now())) { audio.play('unlock'); refreshUi(); }
   }
-  game.on('daily', (r) => showToast(t(lang(), 'daily.got', { n: formatNumber(r.amount) })));
+  game.on('daily', (r) => showToast(t(lang(), 'daily.got', { n: formatNumber(r.amount) }), 'fish'));
 
   const welcome = async (r) => {
     if (r.seconds >= OFFLINE_MODAL_MIN_SEC && r.amount > 0) {
@@ -241,7 +241,7 @@ async function start() {
 
 start().catch((err) => {
   console.error(err);
-  document.getElementById('loading').textContent = '😿';
+  document.getElementById('loading').textContent = ':(';
 });
 
 /** Yalnızca geliştirmede: ?debug=1&purrs=1e6&venue=bahce */

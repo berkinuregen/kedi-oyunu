@@ -1,4 +1,4 @@
-import { el } from './dom.js';
+import { el, icon } from './dom.js';
 import { formatNumber } from '../core/format.js';
 import { productionPerSec, isFrenzy, FRENZY_MULT } from '../core/economy.js';
 import { t } from '../core/i18n.js';
@@ -8,10 +8,10 @@ export function createHud(root) {
   const label = el('div.hud-label');
   const rate = el('div.hud-rate');
   const pawCount = el('span');
-  const paws = el('div.hud-paws', {}, pixelPaw(), pawCount);
+  const paws = el('div.hud-paws', {}, icon('paw'), pawCount);
   const frenzy = el('div.hud-frenzy');
   frenzy.hidden = true;
-  root.append(el('div.hud-main', {}, el('span.hud-heart', {}, '♥'), count), label, rate, frenzy, paws);
+  root.append(el('div.hud-main', {}, icon('heart', '.x3.hud-heart'), count), label, rate, frenzy, paws);
   let last = '';
   return {
     update(state, lang) {
@@ -30,22 +30,4 @@ export function createHud(root) {
       rate.textContent = t(lang, 'perSec', { n: formatNumber(productionPerSec(state)) });
     },
   };
-}
-
-/** 7×7 piksel pati ikonu (SVG, keskin kenarlı). */
-function pixelPaw() {
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 7 7');
-  svg.setAttribute('shape-rendering', 'crispEdges');
-  svg.setAttribute('class', 'hud-paw-icon');
-  const map = ['.#.#.#.', '.......', '#.....#', '..###..', '.#####.', '.#####.', '..#.#..'];
-  map.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c !== '#') return;
-    const r = document.createElementNS(NS, 'rect');
-    r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
-    r.setAttribute('fill', '#ffd666');
-    svg.append(r);
-  }));
-  return svg;
 }

@@ -102,7 +102,7 @@
   "paws": "golden paw",
   "achievements.title": "Achievements ({k}/{n})",
   "achievements.bonus": "Album bonus: +{p}%",
-  "achievement.won": "🏆 {name}",
+  "achievement.won": "Achievement: {name}",
   "ach.taps100.name": "Warm Start",
   "ach.taps100.desc": "Tap 100 times",
   "ach.taps1000.name": "Flood of Love",

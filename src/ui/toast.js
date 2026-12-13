@@ -1,8 +1,15 @@
-import { el } from './dom.js';
+import { el, icon } from './dom.js';
 
-export function showToast(text) {
-  const node = el('div.toast', {}, text);
-  document.body.append(node);
+const MAX_TOASTS = 3;
+
+/** Kısa bildirim. HUD'un hemen altındaki #toasts kutusunda çıkar; HUD büyüyünce (pati, coşku rozeti) o da aşağı kayar, rozetleri örtmez. */
+export function showToast(text, iconName) {
+  const node = el('div.toast', {}, iconName ? icon(iconName, '.x2') : null, el('span', {}, text));
+  const box = document.getElementById('toasts') || document.body;
+  box.append(node);
+  // aynı anda en fazla 3 bildirim: fazlası sahneyi kapatmasın, en eskisi gider
+  const all = box.querySelectorAll('.toast');
+  for (let i = 0; i < all.length - MAX_TOASTS; i++) all[i].remove();
   setTimeout(() => node.classList.add('out'), 2200);
   setTimeout(() => node.remove(), 2600);
 }
@@ -19,7 +26,7 @@ export function burstAt(x, y, count = 8) {
   for (let i = 0; i < count; i++) {
     const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
     const d = 30 + Math.random() * 25;
-    const node = el('div.burst', { style: { left: `${x}px`, top: `${y}px`, '--dx': `${Math.cos(a) * d}px`, '--dy': `${Math.sin(a) * d}px` } }, '♥');
+    const node = el('div.burst', { style: { left: `${x}px`, top: `${y}px`, '--dx': `${Math.cos(a) * d}px`, '--dy': `${Math.sin(a) * d}px` } }, icon('heart'));
     node.style.setProperty('--dx', `${Math.cos(a) * d}px`);
     node.style.setProperty('--dy', `${Math.sin(a) * d}px`);
     document.body.append(node);

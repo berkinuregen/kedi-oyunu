@@ -10,12 +10,12 @@ export function createSettings(root, { onSound, onLang, onReset, onCheat }) {
       key = k;
       root.replaceChildren(
         el('div.setting', {}, el('span', {}, t(lang, 'settings.sound')),
-          el('button.toggle', { onClick: () => onSound(!state.settings.sound) }, t(lang, state.settings.sound ? 'on' : 'off'))),
+          el(`button.toggle${state.settings.sound ? '' : '.off'}`, { onClick: () => onSound(!state.settings.sound) }, t(lang, state.settings.sound ? 'on' : 'off'))),
         el('div.setting', {}, el('span', {}, t(lang, 'settings.lang')),
           el('div.seg', {},
             el(`button${lang === 'tr' ? '.active' : ''}`, { onClick: () => onLang('tr') }, 'Türkçe'),
             el(`button${lang === 'en' ? '.active' : ''}`, { onClick: () => onLang('en') }, 'English'))),
-        ...(onCheat ? [el('div.setting.cheat', {}, el('span', {}, 'Test ♥'),
+        ...(onCheat ? [el('div.setting.cheat', {}, el('span', {}, 'Test'),
           el('div.seg', {}, ...[['+1K', 1e3], ['+1M', 1e6], ['+1B', 1e9], ['×10', 'x10'], ['+1 pati', 'paw'], ['günü ilerlet', 'day'], ['altın kedi çağır', 'golden']].map(([label, v]) =>
             el('button', { onClick: () => onCheat(v) }, label))))] : []),
         el('button.danger', { onClick: () => { if (confirm(t(lang, 'settings.resetConfirm'))) onReset(); } }, t(lang, 'settings.reset')),

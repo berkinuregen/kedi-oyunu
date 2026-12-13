@@ -1,4 +1,4 @@
-import { ITEMS } from './data/items.js';
+import { ITEMS, VENUES } from './data/items.js';
 import { createState, serialize, deserialize } from './core/state.js';
 import {
   productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen, itemMultiplier, MILESTONES,
@@ -181,9 +181,10 @@ export function upgradeRows(state, lang) {
   }));
 }
 
-/** Eşya listesinin ekranda gösterilecek hali. */
+/** Eşya listesinin ekranda gösterilecek hali: açık mekânların eşyaları ve yalnızca bir sonraki mekânın kilitli eşyaları. */
 export function shopRows(state, lang) {
-  return ITEMS.map((item) => {
+  const nextVenue = VENUES.indexOf(state.venue) + 1;
+  return ITEMS.filter((item) => VENUES.indexOf(item.venue) <= nextVenue).map((item) => {
     const owned = state.items[item.id] || 0;
     const cost = itemCost(item, owned);
     const locked = !isVenueOpen(state, item.venue);

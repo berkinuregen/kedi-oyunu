@@ -102,7 +102,7 @@
   "paws": "altın pati",
   "achievements.title": "Başarımlar ({k}/{n})",
   "achievements.bonus": "Albüm bonusu: +%{p}",
-  "achievement.won": "🏆 {name}",
+  "achievement.won": "Başarım: {name}",
   "ach.taps100.name": "Sevgi Başlangıcı",
   "ach.taps100.desc": "100 kez dokun",
   "ach.taps1000.name": "Sevgi Seli",

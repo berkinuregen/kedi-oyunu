@@ -13,3 +13,25 @@ export function el(tag, props = {}, ...children) {
 }
 
 export const assetUrl = (path) => `${import.meta.env.BASE_URL}assets/${path}`;
+
+/** Piksel ikon: public/assets/ui/icon-<ad>.png, CSS tam sayı katıyla büyütür (.ico, .ico-<ad>, .x3 gibi). */
+export function icon(name, extra = '') {
+  return el(`span.ico.ico-${name}${extra}`, { 'aria-hidden': 'true' });
+}
+
+/** Metindeki ♥ işaretlerini piksel kalp ikonuyla değiştirir (yazı tipinde ♥ yok). */
+export function withIcons(text) {
+  return String(text).split('♥').flatMap((part, i) => (i ? [icon('heart'), part] : [part])).filter((p) => p !== '');
+}
+
+/** Piksel çizimi kutuya sığan en büyük TAM SAYI katıyla büyütür (1.4× gibi kesirli büyütme pikselleri bozar). */
+export function pixelFit(img, box) {
+  const apply = () => {
+    const k = Math.max(1, Math.floor(Math.min(box / img.naturalWidth, box / img.naturalHeight)));
+    img.style.width = `${img.naturalWidth * k}px`;
+    img.style.height = `${img.naturalHeight * k}px`;
+  };
+  if (img.complete && img.naturalWidth) apply();
+  else img.addEventListener('load', apply, { once: true });
+  return img;
+}
