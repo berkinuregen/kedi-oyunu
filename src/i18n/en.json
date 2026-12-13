@@ -185,8 +185,8 @@
   "odds.title": "Basket odds",
   "odds.pool": "{n} cats in the pool: cats of {venue} and earlier places.",
   "odds.comes": "Arrives with {venue}",
-  "odds.stars": "A repeat cat grows by 1★ (max 5★). A repeat 5★ cat refunds the basket price.",
+  "odds.stars": "A repeat cat grows 1★ (max 5★). A repeat 5★ refunds the basket price.",
   "odds.pityTitle": "New cat guarantee",
-  "odds.pityBody": "After 9 baskets in a row with no new cat, the 10th gives a cat you don't have. The counter resets on a new cat.",
+  "odds.pityBody": "After 9 baskets with no new cat, the 10th gives a cat you don't own; its odds are split only among cats you don't own yet.",
   "odds.ok": "OK"
 }
