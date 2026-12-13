@@ -41,9 +41,9 @@ export function claimDaily(state, nowMs) {
   if (!r) return null;
   earn(state, r.amount);
   if (r.paw) {
+    // ekstra pati: bekleyen kazanılmış patiyi yemesin diye bonusPaws'ta ayrıca sayılır
     state.paws += 1;
-    // alınabilir pati eksiye düşmesin: toplam en az harcanan kadar olmalı
-    state.lifetimeEarned = Math.max(state.lifetimeEarned, (state.paws ** 3) * 1e9);
+    state.bonusPaws = (state.bonusPaws || 0) + 1;
   }
   state.daily = { lastDay: dayKey(nowMs), streak: r.day };
   return r;

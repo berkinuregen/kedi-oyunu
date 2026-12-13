@@ -28,6 +28,14 @@ describe('oyun durumu ve kayıt', () => {
     expect(r.corrupt).toBe(false);
     expect(r.state).toEqual(createState(NOW));
   });
+  it('bonusPaws olmayan v2 kaydı 0 ile yüklenir, olan korunur', () => {
+    const { bonusPaws, ...eski } = createState(NOW);
+    const r = deserialize(JSON.stringify(eski), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(r.state.bonusPaws).toBe(0);
+    const s = createState(NOW); s.bonusPaws = 2; s.paws = 2;
+    expect(deserialize(serialize(s), NOW).state.bonusPaws).toBe(2);
+  });
   it.each([
     ['bozuk JSON', '{bozuk'],
     ['boş metin', ''],
@@ -35,6 +43,8 @@ describe('oyun durumu ve kayıt', () => {
     ['sayı yerine metin', JSON.stringify({ ...createState(NOW), purrs: 'abc' })],
     ['negatif sayı', JSON.stringify({ ...createState(NOW), totalEarned: -5 })],
     ['bilinmeyen mekân', JSON.stringify({ ...createState(NOW), venue: 'ay' })],
+    ['sonsuz bonus pati', '{"version":2,"bonusPaws":1e999}'],
+    ['negatif bonus pati', JSON.stringify({ ...createState(NOW), bonusPaws: -1 })],
     ['negatif pati', JSON.stringify({ ...createState(NOW), paws: -1 })],
     ['sonsuz ömür kazancı', '{"version":2,"lifetimeEarned":1e999}'],
     ['geçersiz geliştirme kademesi', JSON.stringify({ ...createState(NOW), upgrades: { bowl: 9 } })],

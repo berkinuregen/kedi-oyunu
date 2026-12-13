@@ -21,6 +21,8 @@ export function createGame({ storage, now, rng = Math.random }) {
   const text = storage.load();
   const loaded = deserialize(text, now);
   if (loaded.corrupt) storage.backupCorrupt(text);
+  // kayıtta ileri bir coşku bitişi (saat oynaması) varsa en çok bir coşku süresi kalır
+  loaded.state.frenzyUntil = Math.min(loaded.state.frenzyUntil, now + FRENZY_MS);
   const listeners = {};
   const emit = (event, payload) => (listeners[event] || []).forEach((fn) => fn(payload));
 
@@ -143,13 +145,16 @@ export function createGame({ storage, now, rng = Math.random }) {
     /** Test için altın pati ekler (yalnızca geliştirme sürümünde düğmesi görünür). */
     addPaw() {
       game.state.paws += 1;
-      game.state.lifetimeEarned = Math.max(game.state.lifetimeEarned, (game.state.paws ** 3) * 1e9);
+      game.state.bonusPaws = (game.state.bonusPaws || 0) + 1;
+      game.unlocks();
     },
 
     resume(nowMs) {
       const r = offlineEarnings(game.state, nowMs);
       earn(game.state, r.amount);
       game.state.lastSeen = nowMs;
+      // saat geri alınırsa coşku uzamasın
+      game.state.frenzyUntil = Math.min(game.state.frenzyUntil, nowMs + FRENZY_MS);
       skipNextTick = true;
       game.unlocks();
       if (r.seconds > 0) emit('offline', r);

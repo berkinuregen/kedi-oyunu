@@ -10,6 +10,7 @@ export function createState(now) {
     totalEarned: 0,
     lifetimeEarned: 0,
     paws: 0,
+    bonusPaws: 0, // hediye (günlük ödül) patileri: kazanılan pati hesabına girmez
     items: Object.fromEntries(ITEMS.map((i) => [i.id, 0])),
     tapLevel: 0,
     venue: 'sokak',
@@ -40,7 +41,7 @@ export function deserialize(text, now) {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== 'object' || (raw.version !== 1 && raw.version !== SAVE_VERSION)) throw new Error('sürüm');
     const state = createState(now);
-    for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen', 'grownCats', 'lifetimeEarned', 'paws', 'frenzyUntil']) {
+    for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen', 'grownCats', 'lifetimeEarned', 'paws', 'bonusPaws', 'frenzyUntil']) {
       if (key in raw) {
         if (!okNumber(raw[key])) throw new Error(key);
         state[key] = raw[key];
@@ -48,6 +49,7 @@ export function deserialize(text, now) {
     }
     // v1 kaydında ömür boyu kazanç yoktu: bu turun kazancına eşitlenir
     if (!('lifetimeEarned' in raw)) state.lifetimeEarned = state.totalEarned;
+    state.bonusPaws = Math.min(state.bonusPaws, state.paws); // hediye pati toplamdan fazla olamaz
     if ('venue' in raw) {
       if (!VENUES.includes(raw.venue)) throw new Error('venue');
       state.venue = raw.venue;

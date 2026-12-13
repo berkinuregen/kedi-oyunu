@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { dayKey, claimDaily, dailyPreview, DAILY_MINUTES } from '../src/core/daily.js';
 import { productionPerSec } from '../src/core/economy.js';
+import { pawsAvailable } from '../src/core/prestige.js';
 import { makeState } from './helpers.js';
 
 const DAY = 86_400_000;
@@ -76,5 +77,16 @@ describe('günlük ödül', () => {
     expect(r.paw).toBe(1);
     expect(s.paws).toBe(1);
     expect(claimDaily(s, T0 + 7 * DAY).day).toBe(1);
+  });
+
+  it('7. gün patisi bekleyen pati sayısını korur', () => {
+    const s = makeState({ lifetimeEarned: 2.5e11, paws: 5, daily: { lastDay: dayKey(T0 + 5 * DAY), streak: 6 } });
+    expect(pawsAvailable(s)).toBe(1);
+    expect(claimDaily(s, T0 + 6 * DAY).paw).toBe(1);
+    expect(s.paws).toBe(6);
+    expect(s.bonusPaws).toBe(1);
+    expect(s.lifetimeEarned).toBeGreaterThanOrEqual(2.5e11);
+    expect(s.lifetimeEarned).toBeLessThan(2.6e11); // şişirilmez (ödül mırlaması dışında)
+    expect(pawsAvailable(s)).toBe(1);
   });
 });

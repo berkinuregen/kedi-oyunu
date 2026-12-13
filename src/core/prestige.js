@@ -11,7 +11,9 @@ export function pawsTotal(lifetimeEarned) {
 }
 
 export function pawsAvailable(state) {
-  return Math.max(0, pawsTotal(state.lifetimeEarned) - (state.paws || 0));
+  // hediye patiler (bonusPaws) kazanılan toplamdan düşülmez
+  const earnedSpent = Math.max(0, (state.paws || 0) - (state.bonusPaws || 0));
+  return Math.max(0, pawsTotal(state.lifetimeEarned) - earnedSpent);
 }
 
 /** Bir sonraki pati için ulaşılması gereken ömür boyu kazanç. */

@@ -62,6 +62,15 @@ describe('sahiplendirme', () => {
     expect(s.stats.adoptions).toBe(2);
     expect(s.stats.taps).toBe(9);
   });
+  it('bonusPaws sahiplendirmede korunur ve alınabilir hesabına girmez', () => {
+    const s = rich();
+    s.bonusPaws = 1; s.paws = 2; // 1 kazanılmış + 1 hediye; toplam kazanılabilir 3
+    expect(pawsAvailable(s)).toBe(2);
+    expect(adopt(s, 1000)).toBe(2);
+    expect(s.bonusPaws).toBe(1);
+    expect(s.paws).toBe(4);
+    expect(pawsAvailable(s)).toBe(0);
+  });
   it('hemen ardından ikinci sahiplendirme 0 döner', () => {
     const s = rich();
     adopt(s, 1000);

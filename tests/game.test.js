@@ -247,6 +247,21 @@ describe('altın kedi ve coşku', () => {
     g.tick(1); // 31. sn: ×1
     expect(g.state.purrs - at30).toBeCloseTo(10, 0);
   });
+  it('saat geri alınınca coşku uzamaz', () => {
+    const g = gameWith(boxes());
+    g.golden(T0);
+    g.resume(T0 - 3600_000); // saat 1 saat geri alındı
+    expect(g.state.frenzyUntil).toBeLessThanOrEqual(T0 - 3600_000 + FRENZY_MS);
+  });
+  it('DEV addPaw: bonus pati, bekleyen patiyi değiştirmez', () => {
+    const g = gameWith({ lifetimeEarned: 2.5e11, totalEarned: 2.5e11, paws: 5 });
+    expect(adoptRow(g.state, 'tr').gain).toBe(1);
+    g.addPaw();
+    expect(g.state.paws).toBe(6);
+    expect(g.state.bonusPaws).toBe(1);
+    expect(g.state.lifetimeEarned).toBe(2.5e11);
+    expect(adoptRow(g.state, 'tr').gain).toBe(1);
+  });
   it('golden sayacı artırır, olay yayar ve başarımı denetler', () => {
     const g = gameWith({ ...boxes(), stats: { ...createState(T0).stats, golden: 9 } });
     const ev = [];

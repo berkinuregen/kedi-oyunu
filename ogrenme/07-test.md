@@ -11,7 +11,7 @@
 
 ## Günlük ödül ve seri (Görev 6)
 
-**Fikir:** Oyuna her gün gelene küçük bir hediye verilir. Üst üste gelirsen seri uzar (1→7. gün), ödül büyür; 7. gün altın pati de var. Bir gün gelmezsen seri 1'e döner.
+**Fikir:** Oyuna her gün gelene küçük bir hediye verilir. Üst üste gelirsen seri uzar (1→7. gün), ödül büyür; 7. gün ekstra bir altın pati de var (kayıtta `bonusPaws` ile ayrı sayılır; yoksa oyuncunun zaten kazandığı bekleyen patinin yerine geçer). Bir gün gelmezsen seri 1'e döner.
 
 **"Gün" nedir?** Saat 00:00'da değişen *yerel* takvim günü. Bunun için tarihi `YYYY-MM-DD` yazısına çeviriyoruz (`dayKey`). UTC değil yerel gün kullanıyoruz; yoksa Türkiye'de gece 03:00'te "gün değişir". Saat dilimi farkını (`getTimezoneOffset`) çıkarıp tarihi o kaydırılmış saatten okuyoruz.
 
