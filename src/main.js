@@ -1,6 +1,6 @@
 import BREEDS from './data/breeds.json';
 import { ITEMS, VENUES } from './data/items.js';
-import { createGame } from './game.js';
+import { createGame, adoptRow } from './game.js';
 import { storage } from './platform/storage.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
@@ -49,6 +49,7 @@ async function start() {
     onBuy: (id, ev) => { if (game.buy(id)) celebrate(ev); },
     onBuyUpgrade: (id, ev) => { if (game.buyUpgrade(id)) celebrate(ev); },
     onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
+    onAdopt: () => confirmAdopt(),
   });
   const album = createAlbum(document.getElementById('tab-album'), BREEDS, assets.manifest);
   const settings = createSettings(document.getElementById('tab-settings'), {
@@ -56,7 +57,8 @@ async function start() {
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
     // test parası: yalnızca geliştirme sürümünde (npm run dev); mağaza sürümüne girmez
     onCheat: import.meta.env.DEV ? (v) => {
-      game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
+      if (v === 'paw') game.addPaw();
+      else game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
       refreshUi();
     } : undefined,
     onReset: () => { game.reset(Date.now()); },
@@ -94,6 +96,24 @@ async function start() {
     }
   }
   game.on('purchase', (id) => scene.puff(id));
+
+  // kedileri sahiplendir: önce onay penceresi, sonra sahne sokağa döner
+  async function confirmAdopt() {
+    const r = adoptRow(game.state, lang());
+    if (!r.enabled) return;
+    const l = lang();
+    const ok = await showModal({
+      title: t(l, 'adopt.confirm.title'),
+      body: t(l, 'adopt.confirm.gain', { n: formatNumber(r.gain), p: r.newBonusPct }),
+      extra: el('div.modal-lists', {}, el('p.resets', {}, t(l, 'adopt.confirm.resets')), el('p.keeps', {}, t(l, 'adopt.confirm.keeps'))),
+      button: t(l, 'adopt.confirm.yes'),
+      cancel: t(l, 'adopt.confirm.no'),
+    });
+    if (!ok) return;
+    const n = game.adopt(Date.now());
+    if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
+  }
+  game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) })));
 
   // dokunma
   let taps = 0;

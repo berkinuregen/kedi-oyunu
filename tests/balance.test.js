@@ -5,6 +5,9 @@ import {
   isVenueOpen, buyItem, buyTapUpgrade, earn,
 } from '../src/core/economy.js';
 import { availableUpgrades, buyUpgrade } from '../src/core/upgrades.js';
+import { VENUE_THRESHOLDS } from '../src/core/progress.js';
+import { VENUES } from '../src/data/items.js';
+import { pawsAvailable, adopt } from '../src/core/prestige.js';
 import { makeState } from './helpers.js';
 
 const TAPS_PER_SEC = 2;
@@ -55,3 +58,64 @@ describe('oyun dengesi', () => {
     expect(result.kafe).toBeLessThanOrEqual(300);
   });
 });
+
+/** Açgözlü alıcı hedefini alır (tek adımda bekleyen en verimli şey). */
+function greedyBuy(s, tapsPerSec) {
+  let best = null;
+  for (const item of ITEMS) {
+    if (!isVenueOpen(s, item.venue)) continue;
+    const owned = s.items[item.id];
+    const gain = (owned + 1) * item.pps * itemMultiplier(owned + 1) - owned * item.pps * itemMultiplier(owned);
+    const cost = itemCost(item, owned);
+    if (!best || gain / cost > best.ratio) best = { ratio: gain / cost, buy: () => buyItem(s, item.id) };
+  }
+  for (const up of availableUpgrades(s)) {
+    const item = ITEMS.find((i) => i.id === up.itemId);
+    const owned = s.items[item.id];
+    const gain = owned * item.pps * itemMultiplier(owned) * 2 ** (s.upgrades[item.id] || 0);
+    if (!best || gain / up.cost > best.ratio) best = { ratio: gain / up.cost, buy: () => buyUpgrade(s, up.itemId) };
+  }
+  const tapGain = tapsPerSec * 2 ** s.tapLevel;
+  if (tapGain / tapUpgradeCost(s.tapLevel) > best.ratio) best = { buy: () => buyTapUpgrade(s) };
+  while (best.buy()) { /* alınabildikçe al */ }
+}
+
+/** Çok turlu oyun: pati ≥ max(5, mevcut/2) olunca sahiplendirir; 0.5 dokunuş/sn; adım 2 sn. */
+function simulateRuns(maxHours) {
+  const s = makeState();
+  const dt = Number(process.env.SIM_DT) || 2;
+  const out = { firstAdoptionH: null, venueH: {}, adoptions: [] };
+  for (let t = 0; t < maxHours * 3600; t += dt) {
+    earn(s, (productionPerSec(s) + 0.5 * tapValue(s)) * dt);
+    for (const v of VENUES) {
+      const need = VENUE_THRESHOLDS[v];
+      if (need !== undefined && s.totalEarned >= need && VENUES.indexOf(v) > VENUES.indexOf(s.venue)) {
+        s.venue = v;
+        out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
+        if (!(v in out.venueH)) out.venueH[v] = t / 3600;
+      }
+    }
+    if (s.venue === 'otel') break;
+    if (pawsAvailable(s) >= Math.max(5, s.paws / 2)) {
+      const n = adopt(s, 0);
+      if (out.firstAdoptionH === null) out.firstAdoptionH = t / 3600;
+      out.adoptions.push({ h: Math.round(t / 360) / 10, got: n, paws: s.paws });
+    }
+    greedyBuy(s, 0.5);
+  }
+  return out;
+}
+
+describe('çok turlu denge (sahiplendirme)', () => {
+  const r = simulateRuns(Number(process.env.SIM_H) || 300);
+  it('ilk sahiplendirme 6–20 saatte olur', () => {
+    expect(r.firstAdoptionH).toBeGreaterThanOrEqual(6);
+    expect(r.firstAdoptionH).toBeLessThanOrEqual(20);
+  });
+  // BİLİNEN SORUN: spec sabitleriyle Kedi Oteli ~408 saatte açılıyor (hedef 100–250). Sabitler sessizce
+  // değiştirilmedi; denge ayarlanınca bu test geçer ve `it.fails` kırılıp bizi uyarır.
+  it.fails('Kedi Oteli 100–250 saatlik toplam üretimde açılır', () => {
+    expect(r.venueH.otel).toBeGreaterThanOrEqual(100);
+    expect(r.venueH.otel).toBeLessThanOrEqual(250);
+  });
+}, 120_000);

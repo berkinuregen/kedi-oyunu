@@ -22,3 +22,15 @@
 **Çevrimdışı kazançta coşku yok.** 30 saniyelik ×5 coşku, kapalı geçen saatlere uygulansaydı bedava para olurdu; bu yüzden `offlineEarnings` `productionPerSec(state, { frenzy: false })` çağırır.
 
 **Dengeyi yine simülasyon söylüyor.** Denge testi artık geliştirme de alıyor: bahçe ~15. dakikada, kafe ~139. dakikada açılıyor (hedef 10–25 dk ve 120–300 dk). Kafe eşiğini 5e7'den 2e8'e çıkardık; geliştirmeler olmasaydı çok daha uzun sürerdi.
+
+## Eklenti: prestij, yani "Kedileri Sahiplendir" (Görev 4)
+
+**Prestij nedir?** Idle oyunlarda bir noktadan sonra para birikmesi yavaşlar. Prestij, oyuncunun isteyerek her şeyi sıfırlayıp baştan başlamasıdır; karşılığında kalıcı bir ödül alır. Bizde ödül "altın pati": her pati, üretimi (ve dokunuşu) kalıcı olarak %10 artırır. Böylece ikinci tur ilkinden hızlı geçer ve oyuncu yeni mekânlara ulaşır.
+
+**Neden küp kök?** Altın pati sayısı `floor(∛(ömür boyu kazanç / 1e9))`. Kazanç 8 katına çıkınca pati yalnızca 2 katına çıkar. Yani para arttıkça her yeni pati daha zor kazanılır; bonus sonsuza kadar patlamaz, ama beklemek de boşa gitmez. Düz (doğrusal) formül olsaydı oyuncu tek turda sınırsız bonus alırdı.
+
+**Neden "ömür boyu kazanç"?** Bu turun kazancı sahiplendirmede sıfırlanır; ama pati formülü hiç sıfırlanmayan `lifetimeEarned` sayısına bakar ve zaten alınmış patiyi çıkarır. Böylece hemen ardından tekrar sahiplendirerek bedava pati almak mümkün olmaz (testi var).
+
+**Neyi sıfırlayıp neyi tutacağız?** Sıfırlanan: mırlama, eşyalar, geliştirmeler, sevgi eli, mekân, yavrular. Kalan: pati, albüm, büyümüş kediler, başarımlar, günlük seri, ayarlar. Oyuncunun "emeği" (koleksiyon) kaybolmaz, yalnızca ilerleme baştan başlar.
+
+**Denge notu:** Çok turlu simülasyon (`tests/balance.test.js`) ilk sahiplendirmeyi ~20. saatte, Kedi Oteli'ni ise hedeflenen 100–250 saat yerine ~408 saatte veriyor. Sabitleri sessizce değiştirmedik; bu fark ayrıca ele alınacak.

@@ -84,5 +84,18 @@
   "kitten.grown": "The {breed} kitten grew up! Colony grows",
   "colony": "Colony: {n} cats, +{p}% production",
   "upgrade.name": "{item} ×2",
-  "upgrades.title": "Upgrades"
+  "upgrades.title": "Upgrades",
+  "adopt.title": "Rehome the Cats",
+  "adopt.gain": "Golden paws +{n} (now +{p}% production)",
+  "adopt.next": "Next paw: ♥{n} more",
+  "adopt.hint": "Send your cats to new homes and earn golden paws: each paw permanently adds +10% production.",
+  "adopt.button": "Rehome",
+  "adopt.confirm.title": "Rehome the cats?",
+  "adopt.confirm.gain": "Golden paws gained: +{n}. Your production bonus becomes +{p}%.",
+  "adopt.confirm.resets": "Resets: purrs, items, upgrades, love hand, venue (back to the street), kittens.",
+  "adopt.confirm.keeps": "Kept: golden paws, album, grown cats, achievements, daily streak, settings.",
+  "adopt.confirm.yes": "Rehome",
+  "adopt.confirm.no": "Cancel",
+  "adopt.done": "Golden paws +{n}! The cats found new homes.",
+  "paws": "golden paw"
 }

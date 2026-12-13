@@ -3,8 +3,10 @@ import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
 import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
 import { t } from '../core/i18n.js';
+import { createAdoptCard } from './adopt.js';
 
-export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade }) {
+export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
+  const adoptCard = createAdoptCard({ onAdopt });
   let key = '';
   let rows = {};
   let tapRow = null;
@@ -36,6 +38,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade }) {
       rows[r.id] = rowNode({ icon: assetUrl(`items/${r.id}.png`), onClick: (e) => onBuy(r.id, e) });
       root.append(rows[r.id].node);
     }
+    root.append(adoptCard.node);
   }
 
   /** Geliştirmeler şeridi: yalnızca satırlar değişince yeniden kurulur, aksi halde yalnızca düğmeler güncellenir. */
@@ -70,6 +73,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade }) {
       const k = `${lang}|${state.venue}`;
       if (k !== key) { build(state, lang); key = k; }
       updateStrip(state, lang);
+      adoptCard.update(state, lang);
       const tapCost = tapUpgradeCost(state.tapLevel);
       tapRow.name.textContent = t(lang, 'tapUpgrade.name');
       tapRow.desc.textContent = tapInfo(state, lang).effect;

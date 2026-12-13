@@ -8,6 +8,7 @@ import { checkUnlocks } from './core/progress.js';
 import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
 import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
+import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
@@ -85,6 +86,22 @@ export function createGame({ storage, now, rng = Math.random }) {
       return true;
     },
 
+    /** Kedileri sahiplendirir (prestij). Alınan pati sayısı; 0 ise hiçbir şey olmaz. */
+    adopt(nowMs) {
+      const n = adopt(game.state, nowMs);
+      if (n > 0) {
+        emit('adopt', n);
+        game.save(nowMs);
+      }
+      return n;
+    },
+
+    /** Test için altın pati ekler (yalnızca geliştirme sürümünde düğmesi görünür). */
+    addPaw() {
+      game.state.paws += 1;
+      game.state.lifetimeEarned = Math.max(game.state.lifetimeEarned, (game.state.paws ** 3) * 1e9);
+    },
+
     resume(nowMs) {
       const r = offlineEarnings(game.state, nowMs);
       earn(game.state, r.amount);
@@ -157,4 +174,18 @@ function itemEffect(item, owned, lang) {
 export function tapRow(state, lang) {
   const now = 2 ** state.tapLevel;
   return { effect: t(lang, 'tapUpgrade.effect', { a: formatNumber(now), b: formatNumber(now * 2) }) };
+}
+
+/** Sahiplendirme kartı: alınabilir pati, şimdiki bonus ve sonraki pati için kalan kazanç. */
+export function adoptRow(state, lang) {
+  const gain = pawsAvailable(state);
+  const bonusPct = Math.round(10 * (state.paws || 0));
+  return {
+    gain,
+    enabled: gain > 0,
+    bonusPct,
+    newBonusPct: Math.round(10 * ((state.paws || 0) + gain)),
+    remaining: Math.max(0, nextPawAt(state) - state.lifetimeEarned),
+    title: t(lang, 'adopt.title'),
+  };
 }

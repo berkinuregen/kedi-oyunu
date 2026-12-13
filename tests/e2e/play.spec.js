@@ -172,3 +172,36 @@ test('çatı katı ve kedi oteli çizilir, konsol hatası yok', async ({ page },
     expect(page.errors).toEqual([]);
   }
 });
+
+test('kedileri sahiplendir: kart etkinleşir, onaylanınca pati gelir, albüm kalır', async ({ page }, info) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const card = page.locator('.adopt-card');
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator('.adopt-btn')).toBeDisabled();
+  await page.locator('#tabs button[data-tab="settings"]').tap();
+  await page.getByRole('button', { name: '+1B' }).tap();
+  await page.locator('.modal .primary').tap(); // mekân açıldı penceresi
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  await page.locator('#tabs button[data-tab="items"]').tap();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator('.adopt-btn')).toBeEnabled();
+  const breedsBefore = await page.evaluate(() => window.__kedi.game.state.breeds.length);
+  await card.locator('.adopt-btn').tap();
+  await expect(page.locator('.modal h2')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-sahiplendir-onay.png` });
+  await page.locator('.modal .secondary').tap(); // vazgeç: hiçbir şey olmaz
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__kedi.game.state.paws)).toBe(0);
+  await card.locator('.adopt-btn').tap();
+  await page.locator('.modal .primary').tap();
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.paws)).toBe(1);
+  expect(await page.evaluate(() => window.__kedi.game.state.purrs)).toBe(0);
+  expect(await page.evaluate(() => window.__kedi.game.state.breeds.length)).toBe(breedsBefore);
+  await expect(page.locator('.hud-paws')).toBeVisible();
+  await expect(card.locator('.adopt-btn')).toBeDisabled();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-sahiplendir-sonra.png` });
+  expect(page.errors).toEqual([]);
+});

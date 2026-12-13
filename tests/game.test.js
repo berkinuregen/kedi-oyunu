@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, shopRows, tapRow, upgradeRows } from '../src/game.js';
+import { createGame, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
 import { makeState } from './helpers.js';
 
@@ -159,5 +159,31 @@ describe('geliştirmeler (oyun)', () => {
   it('şerit en fazla 4 satır gösterir', () => {
     const g = gameWith({ venue: 'kafe', items: Object.fromEntries(Object.keys(createState(T0).items).map((k) => [k, 10])) });
     expect(upgradeRows(g.state, 'en')).toHaveLength(4);
+  });
+
+  it('adopt: pati alınır, olay yayılır ve kayıt yazılır', () => {
+    const g = gameWith({ purrs: 1e9, totalEarned: 1e9, lifetimeEarned: 1e9, venue: 'kafe' });
+    const events = [];
+    g.on('adopt', (n) => events.push(n));
+    expect(g.adopt(T0 + 5)).toBe(1);
+    expect(events).toEqual([1]);
+    expect(g.state.paws).toBe(1);
+    expect(g.state.venue).toBe('sokak');
+    expect(g.state.purrs).toBe(0);
+    expect(g.state.stats.adoptions).toBe(1);
+  });
+  it('adopt: alınabilir pati yokken olay yok, durum aynı', () => {
+    const g = gameWith({ purrs: 100, totalEarned: 100, lifetimeEarned: 100 });
+    const events = [];
+    g.on('adopt', (n) => events.push(n));
+    expect(g.adopt(T0 + 5)).toBe(0);
+    expect(events).toEqual([]);
+    expect(g.state.purrs).toBe(100);
+  });
+  it('adoptRow: kart satırı alınabilir pati ve bonusu söyler', () => {
+    const g = gameWith({ lifetimeEarned: 8e9, totalEarned: 8e9 });
+    expect(adoptRow(g.state, 'tr')).toMatchObject({ gain: 2, enabled: true, bonusPct: 0 });
+    const h = gameWith({ lifetimeEarned: 1e8, totalEarned: 1e8, paws: 0 });
+    expect(adoptRow(h.state, 'en')).toMatchObject({ gain: 0, enabled: false });
   });
 });

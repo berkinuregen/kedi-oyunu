@@ -84,5 +84,18 @@
   "kitten.grown": "{breed} yavrusu büyüdü! Koloni büyüyor",
   "colony": "Koloni: {n} kedi, +{p}% üretim",
   "upgrade.name": "{item} ×2",
-  "upgrades.title": "Geliştirmeler"
+  "upgrades.title": "Geliştirmeler",
+  "adopt.title": "Kedileri Sahiplendir",
+  "adopt.gain": "+{n} altın pati (şu an +{p}% üretim)",
+  "adopt.next": "Bir sonraki pati için: ♥{n} daha",
+  "adopt.hint": "Kedilerini yeni evlere uğurla, altın pati kazan: her pati üretimi kalıcı +%10 artırır.",
+  "adopt.button": "Sahiplendir",
+  "adopt.confirm.title": "Kedileri sahiplendirelim mi?",
+  "adopt.confirm.gain": "+{n} altın pati kazanacaksın; üretimin toplam +{p}% olacak.",
+  "adopt.confirm.resets": "Sıfırlanır: mırlama, eşyalar, geliştirmeler, sevgi eli, mekân (sokağa dönersin), yavrular.",
+  "adopt.confirm.keeps": "Kalır: altın patiler, albüm, büyümüş kediler, başarımlar, günlük seri, ayarlar.",
+  "adopt.confirm.yes": "Sahiplendir",
+  "adopt.confirm.no": "Vazgeç",
+  "adopt.done": "{n} altın pati kazandın! Kediler yeni evlerinde.",
+  "paws": "altın pati"
 }

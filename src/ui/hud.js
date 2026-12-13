@@ -7,7 +7,9 @@ export function createHud(root) {
   const count = el('div.hud-count');
   const label = el('div.hud-label');
   const rate = el('div.hud-rate');
-  root.append(el('div.hud-main', {}, el('span.hud-heart', {}, '♥'), count), label, rate);
+  const pawCount = el('span');
+  const paws = el('div.hud-paws', {}, pixelPaw(), pawCount);
+  root.append(el('div.hud-main', {}, el('span.hud-heart', {}, '♥'), count), label, rate, paws);
   let last = '';
   return {
     update(state, lang) {
@@ -18,7 +20,28 @@ export function createHud(root) {
         last = text;
       }
       label.textContent = t(lang, 'purrs');
+      paws.hidden = !(state.paws > 0);
+      pawCount.textContent = formatNumber(state.paws || 0);
+      paws.title = t(lang, 'paws');
       rate.textContent = t(lang, 'perSec', { n: formatNumber(productionPerSec(state)) });
     },
   };
+}
+
+/** 7×7 piksel pati ikonu (SVG, keskin kenarlı). */
+function pixelPaw() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 7 7');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('class', 'hud-paw-icon');
+  const map = ['.#.#.#.', '.......', '#.....#', '..###..', '.#####.', '.#####.', '..#.#..'];
+  map.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '#') return;
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+    r.setAttribute('fill', '#ffd666');
+    svg.append(r);
+  }));
+  return svg;
 }
