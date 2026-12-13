@@ -100,12 +100,12 @@ export function showOdds(state, lang) {
     title: t(lang, 'odds.title'),
     body: t(lang, 'odds.pool', { n: pool.length, venue: t(lang, `venue.${state.venue}`) }),
     extra: el('div.odds-extra', {},
-      el('div.odds-list', {}, rows),
-      el('p.odds-stars', {}, ...withIcons(t(lang, 'odds.stars'))),
       el('div.odds-pity', {},
         el('div.odds-pity-title', {}, t(lang, 'odds.pityTitle')),
         el('p', {}, t(lang, 'odds.pityBody')),
-        el('div.odds-pity-count', {}, pityLabel(state, lang)))),
+        el('div.odds-pity-count', {}, pityLabel(state, lang))),
+      el('div.odds-list', {}, rows),
+      el('p.odds-stars', {}, ...withIcons(t(lang, 'odds.stars')))),
     button: t(lang, 'odds.ok'),
   });
 }
@@ -136,6 +136,7 @@ export function preloadBasketFx() {
     const images = Object.fromEntries(await Promise.all(Object.entries(manifest).map(async ([k, m]) => [k, await load(assetUrl(`fx/${m.file}`))])));
     return { manifest, images, basket: await load(assetUrl('basket/basket.png')) };
   })();
+  fx.catch(() => { fx = null; }); // başarısız sonuç önbellekte kalmasın: sonraki açılış yeniden dener
   return fx;
 }
 

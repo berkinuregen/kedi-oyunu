@@ -407,6 +407,37 @@ test('eski kayıt 3 bedava sepeti yalnızca bir kez alır', async ({ page }) => 
   expect(page.errors).toEqual([]);
 });
 
+test('oranlar penceresi en dar ekranda kaydırmadan garantiyi ve Tamam düğmesini gösterir', async ({ page }, info) => {
+  await page.goto('/?debug=1&purrs=1e15&venue=otel');
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  await openAlbum(page);
+  await page.locator('.basket-odds').tap();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-oranlar.png` });
+  const vh = page.viewportSize().height;
+  for (const sel of ['.modal .odds-pity-count', '.modal .primary']) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box.y + box.height, sel).toBeLessThanOrEqual(vh);
+  }
+  expect(page.errors).toEqual([]);
+});
+
+test('efekt dosyası yüklenemezse kilit açılır, sonraki sepet açılır', async ({ page }) => {
+  await page.route('**/fx/manifest.json', (route) => route.fulfill({ status: 404, body: 'yok' }));
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => window.__kedi.game.grantFreeBaskets(2));
+  await openAlbum(page);
+  await page.locator('.basket-free').tap();
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.stats.baskets)).toBe(1);
+  await expect(page.locator('.basket-overlay')).toHaveCount(0); // katman açılamadı
+  await page.unroute('**/fx/manifest.json');
+  await page.locator('.basket-free').tap(); // kilit kalkmış olmalı
+  await expect(page.locator('.basket-overlay')).toBeVisible();
+  expect(await page.evaluate(() => window.__kedi.game.state.stats.baskets)).toBe(2);
+});
+
 test('sepet ekran görüntüleri: kart, oranlar, her nadirlikte açılış, albüm', async ({ page }, info) => {
   test.setTimeout(60_000);
   const shot = (name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png` });

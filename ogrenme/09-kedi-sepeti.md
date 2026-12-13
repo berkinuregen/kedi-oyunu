@@ -1,5 +1,17 @@
 # Kedi Sepeti (gacha)
 
+## Gacha nedir? (genel bakış)
+
+Gacha, "kapsülü çevir, ne çıkacağını bilmeden ödül al" mantığıdır (adı Japon oyuncak makinelerinden gelir). Oyuncu bir bedel öder (bizde mırlama ya da bedava hak), oyun nadirliğe göre ağırlıklı rastgele bir ödül verir. Çekici olan, nadir şeyin "belki bu sefer" heyecanı; tehlikeli olan, kötü şansta oyuncunun sonsuza dek beklemesi ve oranların gizlenmesi. Bu yüzden iki güvenlik ağı koyduk: **garanti** (şanssızlık sınırlı) ve **açık oranlar** (kimseyi kandırmayız). Kedi Sepeti şu parçalardan oluşur:
+
+| parça | nerede | ne yapar |
+|---|---|---|
+| çekirdek | `src/core/basket.js` | havuz, oranlar, çekiliş, garanti, yıldız, fiyat (saf, test edilebilir) |
+| arayüz | `src/ui/basket.js` | albümde sepet kartı, oranlar penceresi, açılış katmanı |
+| sahne | `src/scene/` | cins kedisi yıldıza göre büyür |
+
+Önce çekirdeği yazıp test ettik, arayüzü sonra bağladık: kural hatası ile görüntü hatası karışmasın.
+
 ## Ağırlıklı rastgele, normalizasyon ve garanti (Görev 1)
 
 **Ağırlıklı rastgele:** Her nadirliğin bir ağırlığı var (yaygın 60, nadir 28, epik 10, efsane 2). Rastgele sayıyı (0 ile 1 arası) toplam ağırlıkla çarpıp nadirlikleri sırayla geziyoruz; sayı hangi dilime düşerse o nadirlik çıkar. Sonra o nadirlikteki cinslerden biri eşit olasılıkla seçilir.
@@ -14,7 +26,9 @@
 
 **Eski kayıt:** Yeni alanı olmayan kayıt "eski" sayılır; açık cinsler tam boy kalır ve bir kerelik 3 bedava sepet verilir. Yeni alan (`basket`) kayda yazıldığı için bir sonraki yüklemede hediye tekrar verilmez. Şema sürümü artmadı: eksik alan varsayılanla dolar.
 
-**Denge:** İlk önerilen fiyat sabitleri (120 sn, ×1.35) ilk turda havuzun %70'ini toplatmadı; simülasyonla 20 sn ve ×1.15 seçildi. Sayıyı ölç, tek sabiti değiştir, testin yeşile döndüğünü gör.
+**Denge:** Sepet fiyatı `max(100, 20 × üretim/sn) × 1.15^n` (n = o turdaki ücretli açılış sayısı). İlk önerilen sabitler (120 sn üretim, ×1.35 artış) ilk turda havuzun %70'ini toplatmadı: fiyat çok hızlı fırlıyor, oyuncu cinslerin çoğunu hiç göremeden sıkılıyordu. Küçük bir simülasyonla (oyuncu hep sepet alıyor, kalan mırlamayla eşya alıyor) sabitleri 20 sn ve ×1.15 yaptık. Sonuç: ilk sahiplendirmeye 16,2 saat, Çatı'ya 76,0 saat, Otel'e 142,3 saat. Fiyatı üretime bağlamak sepeti her aşamada "birkaç dakikalık kazanç" seviyesinde tutar; üstel çarpan ise art arda almayı giderek pahalılaştırır. Ders: sayıyı tahmin etme, ölç; sonra tek sabiti değiştirip testin yeşile döndüğünü gör.
+
+**Yıldız ve büyüme:** Tekrar çıkan kedi +1★ alır (en çok 5★) ve üretim çarpanı `(1 + 0.005 × toplam yıldız)` olur. Yani tekrar çıkmak "boşa gitmez"; 5★ kedi tekrar çıkarsa sepet parası geri gelir, kayıp hissi azalır. Sahnede yeni cins **yavru** doğar (ölçek 0,5) ve her yıldızda 0,1 büyür; 5★'ta tam boy. Böylece oyuncu ilerlemeyi sayıdan önce gözüyle görür.
 
 ## CC0 efekt sayfaları ve JSON kare haritası (Görev 2)
 
@@ -52,3 +66,9 @@
 **Piksel sanatta hareket:** Sallanma döndürme ya da bulanıklık değil, tam piksel kaydırmadır: sahne 48×48 birimlik küçük bir canvas'a çizilir, CSS onu tam sayı katıyla (`k = floor(alan / 48)`) büyütür ve `image-rendering: pixelated` kenarları keskin tutar. Bu yüzden 2 birimlik kayma ekranda `2 × k` piksel olur ve her karede tam piksel sınırına oturur. Kedi ödülün kahramanı olduğu için 2 kat çizilir (yine tam sayı kat).
 
 **Atlama ve çift dokunuş:** Sabırsız oyuncu için ilk dokunuş animasyonu açılış anına atlatır, ama katman ancak 320 ms sonra kapanabilir; yoksa hızlı çift dokunuş sonucu görmeden kapatırdı. Aynı nedenle `opening` bayrağı katman açıkken ikinci bir sepetin açılmasını engeller ve çekilişten **önce** kurulur. Katman açıkken gelen sahne kutlaması ve başarım bildirimi sıraya alınır, katman kapanınca gösterilir: aksi halde katmanın arkasında kimse görmeden kaybolurlardı.
+
+## Küçük hatalardan dersler (Görev 5)
+
+- **Hata önbelleğe alınmasın:** Efekt dosyalarını yükleyen `preloadBasketFx` sonucunu bir kez saklıyordu. Ağ hatasında *reddedilmiş* söz de saklanır, sonraki her açılış aynı hatayı alırdı. Çözüm: söz reddedilince önbelleği boşalt (`fx = null`) ve çağıran tarafta `.catch` ile kilidi (`opening`) aç. Kural: bir bayrağı çekilişten önce kuruyorsan, her çıkış yolunda (başarı, hata, vazgeçme) indirdiğinden emin ol. Test: tarayıcı testinde manifest isteğini 404'e yönlendirip ikinci sepetin yine açıldığını doğruladık.
+- **Dar ekranda pencere:** Önemli bilgiyi (garanti) ve ana düğmeyi (Tamam) kaydırma gerektirmeyen yere koy: garanti kutusu başa taşındı, metinler kısaldı, düğme `position: sticky` ile altta sabit. 360×640'ta test edilir.
+- **Yarı saydam arka plan sızdırır:** Tam ekran katmanın arka planı `.97` iken altındaki albüm hayalet gibi görünüyordu; odağı çalan katman opak olmalı.

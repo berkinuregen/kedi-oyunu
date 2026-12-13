@@ -185,8 +185,8 @@
   "odds.title": "Sepet oranları",
   "odds.pool": "Havuzda {n} kedi var: {venue} ve önceki mekânların kedileri.",
   "odds.comes": "{venue} ile gelir",
-  "odds.stars": "Sende olan kedi tekrar çıkarsa ★ ile büyür (en çok 5★). 5★ kedi tekrar çıkarsa sepet parası geri gelir.",
+  "odds.stars": "Sahip olduğun kedi tekrar çıkarsa ★ ile büyür (en çok 5★). 5★ kedi tekrar çıkarsa sepet parası geri gelir.",
   "odds.pityTitle": "Yeni kedi garantisi",
-  "odds.pityBody": "Yeni kedi çıkmayan her sepet sayacı 1 artırır. 9 sepet üst üste yeni kedi çıkmazsa 10. sepet kesinlikle sende olmayan bir kedi verir; o sepette oranlar yalnızca sende olmayan kediler arasında hesaplanır. Yeni kedi çıkınca sayaç sıfırlanır.",
+  "odds.pityBody": "9 sepet üst üste yeni kedi çıkmazsa 10. sepet sende olmayan bir kedi verir. Yeni kedi çıkınca sayaç sıfırlanır.",
   "odds.ok": "Tamam"
 }

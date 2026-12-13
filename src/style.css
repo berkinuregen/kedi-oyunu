@@ -224,7 +224,7 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
   padding: 0 4px; font-size: 19px; font-weight: 700; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 2px 0 var(--out); }
 
 /* ---------- oranlar penceresi ---------- */
-.odds-extra { text-align: left; margin-bottom: 12px; }
+.odds-extra { text-align: left; margin-bottom: 8px; }
 .odds-row { border: 6px solid transparent; border-image: url('/assets/ui/frame-yaygin.png') 3 fill / 6px stretch; image-rendering: pixelated; padding: 0 4px 2px; margin-bottom: 4px; }
 .odds-row.empty { opacity: .6; }
 .odds-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -233,14 +233,14 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .odds-names { font-size: 15px; color: var(--muted); line-height: 1.2; }
 .modal .odds-stars { font-size: 16px; line-height: 1.25; margin: 8px 0; }
 .odds-stars .ico { vertical-align: -1px; }
-.odds-pity { border: 6px solid transparent; border-image: url('/assets/ui/row-up.png') 3 fill / 6px stretch; image-rendering: pixelated; padding: 0 4px 2px; }
+.odds-pity { margin-bottom: 4px; border: 6px solid transparent; border-image: url('/assets/ui/row-up.png') 3 fill / 6px stretch; image-rendering: pixelated; padding: 0 4px 2px; }
 .odds-pity-title { font-size: 20px; font-weight: 700; color: var(--gold); }
 .modal .odds-pity p { font-size: 16px; line-height: 1.25; margin-bottom: 4px; }
 .odds-pity-count { font-size: 19px; font-weight: 700; color: var(--ok); }
 
 /* ---------- açılış katmanı ---------- */
 .basket-overlay { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden;
-  background: rgba(16, 11, 28, .97); animation: fade .2s; cursor: pointer; --rc: #e8e4f4; }
+  background: rgb(16, 11, 28); animation: fade .2s; cursor: pointer; --rc: #e8e4f4; }
 .basket-overlay.r-nadir { --rc: #6cc8ff; }
 .basket-overlay.r-epik { --rc: #c07cff; }
 .basket-overlay.r-efsane { --rc: #ffd666; }
@@ -354,3 +354,10 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 @keyframes burst { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; } }
 
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 41px; color: var(--heart); background: var(--bg); z-index: 40; }
+
+/* oranlar penceresi dar ekranda sığsın; sığmazsa Tamam düğmesi altta sabit kalır */
+.modal:has(.odds-extra) > p { margin-bottom: 6px; line-height: 1.2; }
+.modal:has(.odds-extra) .odds-extra .odds-stars { font-size: 15px; margin: 4px 0 0; }
+.modal:has(.odds-extra) .modal-buttons { position: sticky; bottom: -12px; padding: 6px 0 2px; background: #3a2f55; }
+.modal-overlay:has(.odds-extra) { padding: 6px 16px; }
+.modal:has(.odds-extra) { max-height: 100%; }

@@ -64,7 +64,7 @@ async function start() {
     onOpen: (kind) => openBasketUi(kind),
     onOdds: () => { audio.unlock(); showOdds(game.state, lang()); },
   });
-  preloadBasketFx();
+  preloadBasketFx().catch(() => {}); // başarısızsa açılışta yeniden denenir
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
@@ -125,11 +125,13 @@ async function start() {
     const roll = game.openBasket(kind);
     if (!roll) { opening = false; return; }
     refreshUi();
+    const done = () => { opening = false; afterOpening.splice(0).forEach((fn) => fn()); refreshUi(); };
+    // katman yüklenemezse (ör. efekt dosyası alınamadı) kilit açık kalmasın; sonuç zaten kaydedildi
     showOpening({
       roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest,
       play: (name) => audio.play(name),
-      onClose: () => { opening = false; afterOpening.splice(0).forEach((fn) => fn()); refreshUi(); },
-    });
+      onClose: done,
+    }).catch(done);
   }
   // yıldız arttıysa kedi büyür (yeni cins yavru olarak belirir, iade = 5★ zaten tam boy)
   game.on('basket', (r) => { if (!r.isNew && !r.refund) later(() => scene.celebrateGrow(r.breed)); });

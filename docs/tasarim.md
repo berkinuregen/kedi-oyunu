@@ -103,10 +103,21 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 
 ### Kediler ve albüm
 
-- ~12 cins: paketteki 6 + renk türevleri (kızıl, krem, Rus mavisi, …).
-- Yeni cins açılışı: her eşya türünün ilk alımı (8) + iki mekân açılışı (2) + toplam kazanç 1M ve 1B (2).
+- 17 cins: paketteki 6 + renk türevleri ve özel cinsler; her cinsin nadirliği (yaygın, nadir, epik, efsane) ve havuzu (mekân) vardır.
+- Cinsler eşya alımı ya da mekân açılışıyla **açılmaz**; yalnızca Kedi Sepeti ile gelir (aşağıya bak).
 - Sahnedeki kedi sayısı sahip olunan cinslerle artar; aynı anda en fazla 6 kedi görünür. Kediler rastgele animasyonlar arasında geçer (oturma, yalanma, uyuma, gerinme, yeme).
 - **Albüm** sekmesi: açılan cinsler animasyonlu, kilitliler siluet.
+
+### Kedi Sepeti (gacha)
+
+- **Havuz:** turdaki mekâna kadar (dahil) mekânların cinsleri; sahiplendirmede sokağa döner.
+- **Oranlar:** nadirlik ağırlıkları yaygın 60, nadir 28, epik 10, efsane 2; havuzda cinsi olmayan nadirlik çıkarılıp kalanlar yeniden normalize edilir. Albümdeki "Oranlar" penceresi çekilişle aynı fonksiyondan (`basketOdds`) okur.
+- **Garanti:** 9 sepet üst üste yeni cins çıkmazsa 10. sepet sahip olunmayan bir cins verir.
+- **Yıldız:** tekrar çıkan cins +1★ (en çok 5★), üretime `1 + 0.005 × toplam yıldız`; 5★ tekrar çıkarsa sepet parası iade. Sahnede cins kedisi `0.5 + 0.1 × yıldız` ölçeğinde büyür (eski kayıttaki cinsler tam boy).
+- **Fiyat:** `max(100, 20 × üretim/sn) × 1.15^n` mırlama (n = turdaki ücretli açılış).
+- **Bedava sepet:** turda yeni mekâna ilk ulaşınca, günlük 7. gün, her 5. altın kedi dokunuşu, eski kayıt için bir kerelik 3.
+- **Denge (ölçülen):** ilk sahiplendirme 16,2 saat, Çatı 76,0 saat, Otel 142,3 saat.
+- Açılış katmanı: sepet düşer, 3 sallanma, nadirlik renginde ışık patlaması (CC0 Free Pixel Effects), kedi zıplar.
 
 ### Diğer
 
