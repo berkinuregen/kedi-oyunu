@@ -1,10 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
 import { ITEMS } from '../src/data/items.js';
-import { checkUnlocks } from '../src/core/progress.js';
+import { checkUnlocks, VENUE_THRESHOLDS } from '../src/core/progress.js';
 import { makeState } from './helpers.js';
 
 describe('ilerleme', () => {
+  it('mekân eşikleri spec/plan değerleriyle aynı (sessizce kaymasın)', () => {
+    expect(VENUE_THRESHOLDS).toEqual({ bahce: 5e4, kafe: 2e8, cati: 1e13, otel: 1e15 });
+  });
   it('her eşyanın ilk alımı en çok bir kedi açar', () => {
     for (const item of ITEMS) {
       expect(BREEDS.filter((b) => b.unlock.type === 'item' && b.unlock.value === item.id).length).toBeLessThanOrEqual(1);

@@ -13,6 +13,7 @@ import { createSettings } from './ui/settings.js';
 import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
+import { VENUE_THRESHOLDS } from './core/progress.js';
 import { el } from './ui/dom.js';
 import PEOPLE from './data/people.json';
 
@@ -213,7 +214,7 @@ function applyDebugParams(g) {
   if (q.get('debug') !== '1') return;
   const purrs = Number(q.get('purrs'));
   if (purrs > 0) { g.state.purrs = purrs; g.state.totalEarned = Math.max(g.state.totalEarned, purrs); }
-  const thresholds = { bahce: 5e4, kafe: 2e8, cati: 1e13, otel: 1e15 };
+  const thresholds = VENUE_THRESHOLDS;
   const venue = q.get('venue');
   if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
   g.state.lifetimeEarned = Math.max(g.state.lifetimeEarned, g.state.totalEarned);
