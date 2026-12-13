@@ -57,13 +57,17 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - Sahip olunan cins tekrar çıkarsa o cinse **+1 yıldız** (en fazla 5).
 - Her yıldız üretime +%0,5: üretim çarpanına `(1 + 0.005 × toplam yıldız)` eklenir
   (mevcut `(1 + 0.01 × cins sayısı)` aynen kalır).
-- 5 yıldızlı cins tekrar çıkarsa: o sepetin mırlama fiyatı kadar mırlama geri verilir
-  (bedava sepetten çıktıysa, o anki sepet fiyatı kadar).
+- 5 yıldızlı cins tekrar çıkarsa: o anki sepet fiyatı kadar mırlama geri verilir (açılıştan önceki
+  fiyat; ücretli açılışta ödenen tutar). İade `n`'yi değiştirmez; iade ≤ fiyat olduğu için sonsuz
+  döngü olmaz.
 
 ### Sepet fiyatı
 
-- Fiyat = `taban × büyüme^n`, `n` = bu turda mırlamayla açılan sepet sayısı (sahiplendirmede 0'a döner).
-  Bedava sepetler `n`'yi artırmaz.
+- Fiyat üretime bağlıdır, böylece her mekânda anlamlı kalır:
+  `fiyat = max(TABAN, SÜRE_SN × coşkusuz üretim/sn) × BÜYÜME^n`, `n` = bu turda mırlamayla açılan
+  sepet sayısı (sahiplendirmede 0'a döner). Bedava sepetler `n`'yi artırmaz. Başlangıç değerleri
+  (simülasyonla ayarlanır): TABAN 100, SÜRE_SN 120, BÜYÜME 1.35. *(Bizim kararımız — sabit tabanlı
+  fiyat kafe/otelde anlamsızlaşırdı.)*
 - Denge hedefleri (sabitleri plan aşamasında simülasyonla ayarla): ilk sepet oyunun ilk ~2 dakikasında
   alınabilir; denge simülasyonundaki ilk turda oyuncu, gelirinin ~%10'unu sepete ayırarak kafeye
   varmadan sokak + bahçe havuzunun çoğunu toplar; mevcut süre hedefleri (ilk sahiplendirme 6–20 sa,
@@ -84,7 +88,12 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - `n` (bu turdaki ücretli açılış) sıfırlanır.
 - Kayıt: v2 içinde isteğe bağlı yeni alanlar (`stars`, `basket: { paid, free, pity }`); şema sürümü
   artmaz, eksik alan varsayılanla yüklenir, geçersiz değer diğer alanlar gibi reddedilir.
-- Mevcut kayıtlar: açılmış cinsler aynen kalır, yıldız 0.
+- Mevcut kayıtlar: açılmış cinsler aynen kalır, yıldız 0, `stats.baskets` 0. Eski kayıtla ilk
+  yüklemede bir kerelik **3 bedava sepet** hoş geldin hediyesi (eşya/mekân artık cins açmadığı için
+  kaybedilen ilerlemeyi telafi eder). *(Bizim kararımız.)*
+- Havuz ve "turda ulaşılan mekân" tur başınadır: sahiplendirmeden sonra havuz sokağa döner, mekân
+  bedava sepetleri yeniden kazanılır. Sonraki turlarda eski cinsler yıldız toplar — istenen uzun
+  vade döngüsü budur. *(Bizim kararımız.)*
 
 ### Görsel ve akış
 
@@ -104,7 +113,7 @@ uzun vadede de anlamlı kalan bir çekiliş.
 - Işık patlamaları: **Free Pixel Effects** — cs5475, CC0 1.0
   (https://store.godotengine.org/asset/cs5475/free-pixel-effects/). Eşleme: Yaygın `hit-spark-white-32`,
   Nadir `magic-ice-48`, Epik `magic-arcane-48`, Efsane `magic-holy-48` (+ `explosion-gold-48` parıltı).
-  `assets-src/` altına lisans dosyasıyla eklenir, `assets/LISANSLAR.md`'ye satır.
+  İndirildi: `assets-src/free-pixel-effects/` (LICENSE.txt ile); `assets/LISANSLAR.md`'ye satır eklenecek.
 - Sepet: CC0 sandık/sepet adayları OpenGameArt ve Kenney'de var ama bu ortamdan otomatik
   indirilemiyor. Sepet `tools/build_assets.py` ile mevcut eşyalarla aynı tarzda çizilir (kapalı,
   3 sallanma karesi, açık). Kullanıcı ileride bir paket indirirse yerine konabilir.
@@ -113,7 +122,8 @@ uzun vadede de anlamlı kalan bir çekiliş.
 ### Başarımlar
 
 - `breeds5`, `breedsAll` aynen kalır. Yeni iki başarım: "İlk efsane" (efsane cins), "10 sepet"
-  (toplam açılan sepet ≥ 10; bunun için `stats.baskets` sayacı).
+  (toplam açılan sepet ≥ 10, bedava dahil; bunun için `stats.baskets` sayacı). `breeds5` ilk turda
+  garanti sayesinde ulaşılabilir; `breedsAll` birkaç tur sürer — kabul. *(Bizim kararımız.)*
 
 ## Kısıtlar
 
