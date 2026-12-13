@@ -79,6 +79,8 @@
   "effect.totalMilestone": "Şu an: +{n}/sn · {m} adette ×2",
   "effect.newCat": "İlki yeni bir kedi getirir!",
   "tapUpgrade.effect": "Sevme: +{a} → +{b}",
+  "golden.toast": "Altın kedi! Kedi Coşkusu: 30 sn ×5",
+  "frenzy.badge": "×{m} · {s} sn",
   "passerby": "Komşu kedilere mama attı!",
   "kitten.born": "Yeni bir {breed} yavrusu doğdu!",
   "kitten.grown": "{breed} yavrusu büyüdü! Koloni büyüyor",

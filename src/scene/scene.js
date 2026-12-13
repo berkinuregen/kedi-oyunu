@@ -18,6 +18,11 @@ const DOG_SPEED = 26;
 const DOG_GAP = [35, 75]; // köpekler arası (sn)
 const PERCH_CHANCE = 0.2; // boştaki kedinin tırmalama oyuncağına zıplama olasılığı
 const PERCH_TIME = [6, 14];
+const GOLDEN_GAP = [180, 360]; // altın kedi arası (sn): 3-6 dk
+const GOLDEN_STAY = 12; // sn dolaşır, sonra çıkar
+const GOLDEN_SPEED = 16;
+const GOLDEN_HIT = 16; // dokunma yarıçapı (sahne pikseli)
+const GOLDEN_RAMP = ['#4a2a00', '#8a5a00', '#d99a00', '#ffc933', '#ffe680', '#fffbe0']; // koyudan açığa
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -38,6 +43,10 @@ export function createScene(canvas, assets) {
   let nextPerson = 4;
   const dogs = []; // {id, x, dir, t}
   let nextDog = 20;
+  let golden = null; // {breed, x, y, dir, target, t, frame, phase: 'in'|'roam'|'out', life}
+  let nextGolden = rand(...GOLDEN_GAP);
+  const sparkles = []; // altın ışıltı parçacıkları
+  const goldSprites = new Map(); // 'cins:anim' → altın tonlu kopya (bir kez üretilir)
   let perches = []; // o anki mekânda zıplanabilir eşya tepeleri
   let perchKey = '';
   let forcePerch = false; // test için: sıradaki boş kedi hemen oyuncağa gitsin
@@ -276,6 +285,59 @@ export function createScene(canvas, assets) {
     return false;
   }
 
+  /** Kedi sprite'ının altın tonlu kopyası: parlaklığı altın rampasına eşler, alfa aynen kalır (piksel keskin). */
+  function goldSprite(breed, anim) {
+    const key = `${breed}:${anim}`;
+    if (goldSprites.has(key)) return goldSprites.get(key);
+    const src = assets.cats[breed][anim];
+    const c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, 0, 0);
+    const data = g.getImageData(0, 0, c.width, c.height);
+    const ramp = GOLDEN_RAMP.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+    for (let i = 0; i < data.data.length; i += 4) {
+      if (data.data[i + 3] === 0) continue;
+      const lum = (0.3 * data.data[i] + 0.59 * data.data[i + 1] + 0.11 * data.data[i + 2]) / 255;
+      const [r, gr, b] = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))];
+      data.data[i] = r; data.data[i + 1] = gr; data.data[i + 2] = b;
+    }
+    g.putImageData(data, 0, 0);
+    goldSprites.set(key, c);
+    return c;
+  }
+
+  function spawnGolden() {
+    if (golden) return;
+    const layout = VENUE_LAYOUT[venue ?? 'sokak'];
+    const ids = Object.keys(assets.cats);
+    const fromLeft = Math.random() < 0.5;
+    golden = {
+      breed: [...cats.keys()][0] ?? ids[0], x: fromLeft ? -16 : SCENE_W + 16, y: randomPoint(layout.zone).y,
+      dir: fromLeft ? 1 : -1, target: randomPoint(layout.zone), t: 0, frame: 0, phase: 'in', life: 0,
+    };
+  }
+
+  function updateGolden(dt, zone) {
+    nextGolden -= dt;
+    if (nextGolden <= 0) { nextGolden = rand(...GOLDEN_GAP); spawnGolden(); }
+    if (!golden) return;
+    const gc = golden;
+    gc.t += dt; gc.life += dt;
+    gc.frame = Math.floor(gc.t * FPS.default) % frameCount(gc.breed, 'walk');
+    if (gc.phase === 'roam' && gc.life > GOLDEN_STAY) {
+      gc.phase = 'out';
+      gc.target = { x: gc.x < SCENE_W / 2 ? -20 : SCENE_W + 20, y: gc.y };
+    }
+    if (stepToward(gc, gc.target, GOLDEN_SPEED, dt)) {
+      if (gc.phase === 'out') { golden = null; return; }
+      gc.phase = 'roam';
+      gc.target = randomPoint(zone);
+    }
+    if (Math.random() < dt * 14) sparkles.push({ x: gc.x + rand(-9, 9), y: gc.y - rand(2, 26), t: 0, c: Math.random() < 0.5 ? '#fff6b0' : '#ffd35c' });
+  }
+
   function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
     const w = Math.max(1, Math.round(frameW * s));
     const h = Math.max(1, Math.round(frameH * s));
@@ -291,6 +353,9 @@ export function createScene(canvas, assets) {
     /** Hata ayıklama ve test için: hemen poşetli biri geçsin. */
     spawnPerson,
     spawnDog,
+    spawnGolden,
+    /** Test için: altın kedinin gövde ortası (sahne koordinatı) ya da null. */
+    debugGolden() { return golden && { x: golden.x, y: golden.y - 10 }; },
     /** Test için: kedilerin tünek durumları. */
     debugPerchNow() {
       forcePerch = true;
@@ -337,6 +402,7 @@ export function createScene(canvas, assets) {
       updatePeople(dt);
       updateDogs(dt);
       const zone = VENUE_LAYOUT[state.venue].zone;
+      updateGolden(dt, zone);
       // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
       const fresh = perchPoints(VENUE_LAYOUT[state.venue], state.items);
       const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
@@ -391,6 +457,8 @@ export function createScene(canvas, assets) {
       }
       for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
       while (puffs.length && puffs[0].t > 0.6) puffs.shift();
+      for (const sp of sparkles) sp.t += dt;
+      while (sparkles.length && sparkles[0].t > 0.7) sparkles.shift();
       for (const h of hearts) h.t += dt;
       while (hearts.length && hearts[0].t > 0.9) hearts.shift();
       this.state = state;
@@ -433,6 +501,12 @@ export function createScene(canvas, assets) {
         const sc = 0.5 + 0.5 * (kit.grow ?? 0);
         drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc) });
       }
+      if (golden) {
+        const gc = golden;
+        const img = goldSprite(gc.breed, 'walk');
+        const footY = assets.manifest.walk?.footY ?? 32;
+        drawables.push({ y: gc.y + 0.5, draw: () => drawSprite(img, gc.frame, gc.x, gc.y, FRAME, FRAME, footY, gc.dir) });
+      }
       const lane = layout.lane.y;
       const df = PEOPLE.dog.frame;
       for (const d of dogs) {
@@ -467,6 +541,14 @@ export function createScene(canvas, assets) {
         ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
       }
       ctx.globalAlpha = 1;
+      for (const sp of sparkles) {
+        ctx.globalAlpha = 1 - sp.t / 0.7;
+        ctx.fillStyle = sp.c;
+        const x = Math.round(sp.x), y = Math.round(sp.y - sp.t * 8);
+        ctx.fillRect(x, y, 1, 1);
+        if (sp.t < 0.35) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } // artı biçimli parıltı
+      }
+      ctx.globalAlpha = 1;
       for (const h of hearts) {
         ctx.globalAlpha = 1 - h.t / 0.9;
         drawHeart(ctx, Math.round(h.x), Math.round(h.y - h.t * 14));
@@ -489,6 +571,21 @@ export function createScene(canvas, assets) {
         }
       }
       return false;
+    },
+
+    /** Altın kediye dokunulduysa true; kedi kaybolur, yerinde altın parçacıklar uçar. */
+    hitGolden(cssX, cssY) {
+      if (!golden) return false;
+      const x = cssX / scale;
+      const y = cssY / scale;
+      if (Math.hypot(golden.x - x, golden.y - 10 - y) > GOLDEN_HIT) return false;
+      for (let i = 0; i < 24; i++) {
+        const a = rand(0, Math.PI * 2);
+        const v = rand(15, 45);
+        puffs.push({ x: golden.x, y: golden.y - 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, c: i % 3 ? '#ffd35c' : '#fff6b0' });
+      }
+      golden = null;
+      return true;
     },
 
     /** Dokunulan kediyi bulur; yoksa dokunulan noktaya en yakın kedi. Sahne dışı → null. */

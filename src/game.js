@@ -13,6 +13,8 @@ import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
+/** Altın kedi coşkusunun süresi (ms). */
+export const FRENZY_MS = 30_000;
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
 
 export function createGame({ storage, now, rng = Math.random }) {
@@ -50,6 +52,14 @@ export function createGame({ storage, now, rng = Math.random }) {
       earn(game.state, amount);
       game.unlocks();
       return amount;
+    },
+
+    /** Altın kediye dokunuldu: 30 sn üretim ×5 (oyun saati lastSeen ile ölçülür). */
+    golden(nowMs) {
+      game.state.frenzyUntil = nowMs + FRENZY_MS;
+      game.state.stats.golden += 1;
+      emit('golden');
+      game.unlocks();
     },
 
     tick(dtSec) {

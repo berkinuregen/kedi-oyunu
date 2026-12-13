@@ -127,6 +127,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .adopt-hint { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .adopt-btn { flex: none; padding: 10px 10px; border-radius: 10px; background: #ffd666; color: #3a2f55; box-shadow: 0 3px 0 #c9a23a; font-weight: 800; }
 .adopt-btn:disabled { background: #5b4e7a; color: #b3a7c9; box-shadow: 0 3px 0 #463b62; cursor: default; }
+.hud-frenzy { display: inline-block; margin-top: 3px; padding: 1px 10px; line-height: 1.25; text-shadow: none; border-radius: 10px; font-size: 14px; font-weight: 800; color: #4a2a00; background: linear-gradient(#ffe680, #ffc933); box-shadow: 0 0 10px #ffc933aa; animation: frenzy-pulse 0.9s ease-in-out infinite alternate; }
+.hud-frenzy[hidden] { display: none; }
+@keyframes frenzy-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
 .hud-paws { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 14px; font-weight: 800; color: #ffd666; }
 .hud-paws[hidden] { display: none; }
 .hud-paw-icon { width: 14px; height: 14px; }

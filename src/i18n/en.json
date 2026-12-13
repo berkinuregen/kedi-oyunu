@@ -79,6 +79,8 @@
   "effect.totalMilestone": "Now: +{n}/sec · ×2 at {m}",
   "effect.newCat": "The first one brings a new cat!",
   "tapUpgrade.effect": "Pet: +{a} → +{b}",
+  "golden.toast": "Golden cat! Cat Frenzy: 30 s ×5",
+  "frenzy.badge": "×{m} · {s} s",
   "passerby": "A neighbour fed the cats!",
   "kitten.born": "A {breed} kitten was born!",
   "kitten.grown": "The {breed} kitten grew up! Colony grows",

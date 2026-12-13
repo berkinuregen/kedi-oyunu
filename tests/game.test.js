@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createGame, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
+import { FRENZY_MS } from '../src/game.js';
 import { makeState } from './helpers.js';
 
 const T0 = 1_800_000_000_000;
@@ -218,4 +219,36 @@ describe('geliştirmeler (oyun)', () => {
     }
     expect(g.state.items.box).toBe(10);
   });
+
+describe('altın kedi ve coşku', () => {
+  const boxes = () => ({ items: { ...createState(T0).items, box: 10 }, breeds: [] });
+  it('golden sonrası 30 sn üretim ×5, 31. sn ×1', () => {
+    const g = gameWith(boxes());
+    g.golden(T0);
+    expect(FRENZY_MS).toBe(30_000);
+    expect(g.state.frenzyUntil).toBe(T0 + 30_000);
+    g.tick(1); // 0-1 sn: ×5
+    expect(g.state.purrs).toBeCloseTo(50, -1); // cins/başarım bonusları birkaç % ekleyebilir
+    for (let i = 0; i < 29; i++) g.tick(1); // 30. sn dolana dek
+    expect(g.state.purrs).toBeCloseTo(1500, -2);
+    const at30 = g.state.purrs;
+    g.tick(1); // 31. sn: ×1
+    expect(g.state.purrs - at30).toBeCloseTo(10, 0);
+  });
+  it('golden sayacı artırır, olay yayar ve başarımı denetler', () => {
+    const g = gameWith({ ...boxes(), stats: { ...createState(T0).stats, golden: 9 } });
+    const ev = [];
+    g.on('golden', () => ev.push('golden'));
+    g.on('achievement', (id) => ev.push(id));
+    g.golden(T0);
+    expect(g.state.stats.golden).toBe(10);
+    expect(ev).toEqual(['golden', 'golden10']);
+  });
+  it('coşku sürerken uygulama kapanıp açılınca çevrimdışı kazanç ×1', () => {
+    const g = gameWith(boxes());
+    g.golden(T0);
+    const r = g.resume(T0 + 20_000);
+    expect(r.amount).toBeCloseTo(200, -1); // 20 sn × 10/sn; ×5 olsaydı 1000
+  });
+});
 });

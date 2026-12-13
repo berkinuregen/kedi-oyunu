@@ -247,3 +247,38 @@ test('günlük ödül: ilk açılışta pencere, al mırlamayı artırır, yenil
   await expect(page.locator('.daily-box.today .daily-n')).toHaveText('2');
   expect(page.errors).toEqual([]);
 });
+
+test('altın kedi: çağır, panel kapat, dokun, rozet görünür ve /sn ×5', async ({ page }, info) => {
+  await page.goto('/?debug=1');
+  await sceneSettled(page);
+  await page.evaluate(() => { window.__kedi.game.state.items.box = 10; });
+  const rateNum = () => page.locator('.hud-rate').textContent().then((t) => Number(t.replace(/[^\d.]/g, '')));
+  await expect(page.locator('.hud-frenzy')).toBeHidden();
+  await expect.poll(rateNum).toBeGreaterThan(0);
+  const before = await rateNum();
+  await page.locator('#tabs button[data-tab="settings"]').tap();
+  await page.locator('.cheat button', { hasText: 'altın kedi çağır' }).tap();
+  await page.locator('#handle').tap(); // paneli kapat
+  await sceneSettled(page);
+  await expect.poll(() => page.evaluate(() => !!window.__kedi.scene.debugGolden())).toBe(true);
+  await page.waitForTimeout(1500); // kenardan içeri girsin
+  await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-7-screens/${info.project.name}-altin-kedi.png` });
+  let hit = false;
+  for (let i = 0; i < 6 && !hit; i++) {
+    const p = await page.evaluate(() => window.__kedi.scene.debugGolden());
+    if (!p) break;
+    const box = await page.locator('#scene').boundingBox();
+    const k = box.width / 112;
+    await page.touchscreen.tap(box.x + p.x * k, box.y + p.y * k);
+    hit = await page.evaluate(() => window.__kedi.game.state.stats.golden === 1);
+  }
+  expect(hit).toBe(true);
+  await expect(page.locator('.hud-frenzy')).toBeVisible();
+  await expect(page.locator('.hud-frenzy')).toHaveText(/×5 · \d+ (sn|s)/);
+  await page.waitForTimeout(3200); // bildirim kaybolsun, rozet açıkça görünsün
+  await page.screenshot({ path: `.superpowers/sdd/2026-12-14-uzun-oyun/task-7-screens/${info.project.name}-cosku.png` });
+  const during = await rateNum();
+  expect(during / before).toBeGreaterThan(4.5);
+  expect(during / before).toBeLessThan(5.5);
+  expect(page.errors).toEqual([]);
+});

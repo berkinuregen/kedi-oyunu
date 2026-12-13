@@ -59,6 +59,7 @@ async function start() {
     // test parası: yalnızca geliştirme sürümünde (npm run dev); mağaza sürümüne girmez
     onCheat: import.meta.env.DEV ? (v) => {
       if (v === 'paw') game.addPaw();
+      else if (v === 'golden') scene.spawnGolden();
       else if (v === 'day') { game.advanceDay(); showDaily(); }
       else game.addPurrs(v === 'x10' ? Math.max(1000, game.state.purrs * 9) : v);
       refreshUi();
@@ -115,6 +116,7 @@ async function start() {
     const n = game.adopt(Date.now());
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
+  game.on('golden', () => showToast(t(lang(), 'golden.toast')));
   game.on('achievement', (id) => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) })); });
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) })));
 
@@ -128,6 +130,12 @@ async function start() {
       audio.play('buy');
       floatText(e.clientX, e.clientY, `+${formatNumber(bonus)}`);
       showToast(t(lang(), 'passerby'));
+      return;
+    }
+    if (scene.hitGolden(e.clientX - rect.left, e.clientY - rect.top)) {
+      game.golden(game.state.lastSeen);
+      audio.play('unlock');
+      floatText(e.clientX, e.clientY, '×5');
       return;
     }
     const cat = scene.hitTest(e.clientX - rect.left, e.clientY - rect.top);

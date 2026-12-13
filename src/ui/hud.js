@@ -1,6 +1,6 @@
 import { el } from './dom.js';
 import { formatNumber } from '../core/format.js';
-import { productionPerSec } from '../core/economy.js';
+import { productionPerSec, isFrenzy, FRENZY_MULT } from '../core/economy.js';
 import { t } from '../core/i18n.js';
 
 export function createHud(root) {
@@ -9,7 +9,9 @@ export function createHud(root) {
   const rate = el('div.hud-rate');
   const pawCount = el('span');
   const paws = el('div.hud-paws', {}, pixelPaw(), pawCount);
-  root.append(el('div.hud-main', {}, el('span.hud-heart', {}, '♥'), count), label, rate, paws);
+  const frenzy = el('div.hud-frenzy');
+  frenzy.hidden = true;
+  root.append(el('div.hud-main', {}, el('span.hud-heart', {}, '♥'), count), label, rate, frenzy, paws);
   let last = '';
   return {
     update(state, lang) {
@@ -23,6 +25,8 @@ export function createHud(root) {
       paws.hidden = !(state.paws > 0);
       pawCount.textContent = formatNumber(state.paws || 0);
       paws.title = t(lang, 'paws');
+      frenzy.hidden = !isFrenzy(state);
+      if (isFrenzy(state)) frenzy.textContent = t(lang, 'frenzy.badge', { m: FRENZY_MULT, s: Math.ceil((state.frenzyUntil - state.lastSeen) / 1000) });
       rate.textContent = t(lang, 'perSec', { n: formatNumber(productionPerSec(state)) });
     },
   };
