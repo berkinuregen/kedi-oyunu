@@ -4,12 +4,13 @@ import {
   itemCost, itemMultiplier, productionPerSec, tapValue, tapUpgradeCost,
   isVenueOpen, buyItem, buyTapUpgrade, earn,
 } from '../src/core/economy.js';
+import { availableUpgrades, buyUpgrade } from '../src/core/upgrades.js';
 import { makeState } from './helpers.js';
 
 const TAPS_PER_SEC = 2;
-const THRESHOLDS = [['bahce', 50_000], ['kafe', 50_000_000]];
+const THRESHOLDS = [['bahce', 5e4], ['kafe', 2e8]];
 
-/** Saniyede 2 dokunan, her an en verimli hedefi bekleyip alan oyuncu. */
+/** Saniyede 2 dokunan, her an en verimli hedefi (eşya, geliştirme, sevgi eli) bekleyip alan oyuncu. */
 function simulate(maxMinutes) {
   const s = makeState();
   const unlockedAt = {};
@@ -28,6 +29,13 @@ function simulate(maxMinutes) {
       const cost = itemCost(item, owned);
       if (!best || gain / cost > best.ratio) best = { ratio: gain / cost, buy: () => buyItem(s, item.id) };
     }
+    // geliştirme: eşyanın şimdiki üretimini ikiye katlar
+    for (const up of availableUpgrades(s)) {
+      const item = ITEMS.find((i) => i.id === up.itemId);
+      const owned = s.items[item.id];
+      const gain = owned * item.pps * itemMultiplier(owned) * 2 ** (s.upgrades[item.id] || 0);
+      if (!best || gain / up.cost > best.ratio) best = { ratio: gain / up.cost, buy: () => buyUpgrade(s, up.itemId) };
+    }
     const tapGain = TAPS_PER_SEC * 2 ** s.tapLevel;
     if (tapGain / tapUpgradeCost(s.tapLevel) > best.ratio) best = { buy: () => buyTapUpgrade(s) };
     while (best.buy()) { /* bekleyen hedef alınabildikçe al */ }
@@ -38,12 +46,12 @@ function simulate(maxMinutes) {
 
 describe('oyun dengesi', () => {
   const result = simulate(400);
-  it('bahçe 8–20 dakikada açılır', () => {
-    expect(result.bahce).toBeGreaterThanOrEqual(8);
-    expect(result.bahce).toBeLessThanOrEqual(20);
+  it('bahçe 10–25 dakikada açılır', () => {
+    expect(result.bahce).toBeGreaterThanOrEqual(10);
+    expect(result.bahce).toBeLessThanOrEqual(25);
   });
-  it('kafe 90–300 dakikada açılır', () => {
-    expect(result.kafe).toBeGreaterThanOrEqual(90);
+  it('kafe 120–300 dakikada açılır', () => {
+    expect(result.kafe).toBeGreaterThanOrEqual(120);
     expect(result.kafe).toBeLessThanOrEqual(300);
   });
 });

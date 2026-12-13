@@ -7,18 +7,15 @@ ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public" / "assets"
 ANIMS = ["idle", "sit", "lick", "lay", "sleep", "stretch", "meow", "walk", "eat"]
 
-VENUES = ["sokak", "bahce", "kafe", "cati", "otel"]
-# eşya → mekân (items.js'e bağımlı değil: yeni eşyalar oyun koduna sonra bağlanır)
-ITEMS = {
-    "box": "sokak", "bowl": "sokak", "yarn": "sokak",
-    "cathouse": "bahce", "cushion": "bahce", "scratcher": "bahce",
-    "counter": "kafe", "cattree": "kafe", "espresso": "kafe",
-    "hammock": "cati", "tunnel": "cati", "telescope": "cati",
-    "suite": "otel", "spa": "otel", "fountain": "otel",
-}
-
 def item_venues():
-    return ITEMS
+    src = (ROOT / "src/data/items.js").read_text()
+    return dict(re.findall(r"id: '(\w+)'.*?venue: '(\w+)'", src))
+
+def venue_list():
+    src = (ROOT / "src/data/items.js").read_text()
+    return re.findall(r"'(\w+)'", re.search(r"VENUES = \[(.*?)\]", src).group(1))
+
+VENUES = venue_list()
 
 def main():
     errors = []

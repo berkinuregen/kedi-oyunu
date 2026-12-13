@@ -1,13 +1,15 @@
 import { el, assetUrl } from './dom.js';
 import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
-import { shopRows, tapRow as tapInfo } from '../game.js';
+import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
 import { t } from '../core/i18n.js';
 
-export function createShop(root, { onBuy, onBuyTap }) {
+export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade }) {
   let key = '';
   let rows = {};
   let tapRow = null;
+  let strip = null;
+  let stripKey = '';
 
   function rowNode({ icon, onClick }) {
     const name = el('div.row-name');
@@ -23,6 +25,9 @@ export function createShop(root, { onBuy, onBuyTap }) {
 
   function build(state, lang) {
     root.replaceChildren();
+    strip = el('div.upgrade-strip');
+    stripKey = '';
+    root.append(strip);
     tapRow = rowNode({ icon: assetUrl('cats/sarman/meow.png'), onClick: (e) => onBuyTap(e) });
     tapRow.img.classList.add('row-icon-sprite');
     root.append(tapRow.node);
@@ -33,10 +38,38 @@ export function createShop(root, { onBuy, onBuyTap }) {
     }
   }
 
+  /** Geliştirmeler şeridi: yalnızca satırlar değişince yeniden kurulur, aksi halde yalnızca düğmeler güncellenir. */
+  function updateStrip(state, lang) {
+    const list = upgradeRows(state, lang);
+    const k = list.map((u) => `${u.id}:${u.tier}`).join(',');
+    if (k !== stripKey) {
+      stripKey = k;
+      strip.replaceChildren();
+      if (list.length) {
+        strip.append(el('div.upgrade-title', {}, t(lang, 'upgrades.title')));
+        for (const u of list) {
+          const cost = el('span.row-cost');
+          const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, el('span.row-heart', {}, '♥'), cost);
+          const img = el('img.row-icon', { src: assetUrl(`items/${u.id}.png`), alt: '' });
+          strip.append(el('div.upgrade-row', { 'data-item': u.id },
+            el('div.row-icon-wrap', {}, img),
+            el('div.row-text', {}, el('div.row-name', {}, u.name)),
+            btn));
+        }
+      }
+    }
+    strip.querySelectorAll('.upgrade-row').forEach((node, i) => {
+      const u = list[i];
+      node.querySelector('.row-cost').textContent = formatNumber(u.cost);
+      node.querySelector('.row-buy').disabled = !u.affordable;
+    });
+  }
+
   return {
     update(state, lang) {
       const k = `${lang}|${state.venue}`;
       if (k !== key) { build(state, lang); key = k; }
+      updateStrip(state, lang);
       const tapCost = tapUpgradeCost(state.tapLevel);
       tapRow.name.textContent = t(lang, 'tapUpgrade.name');
       tapRow.desc.textContent = tapInfo(state, lang).effect;

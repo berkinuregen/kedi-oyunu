@@ -8,8 +8,15 @@ export const ITEMS = [
   { id: 'cathouse', baseCost: 1.4e6, pps: 1400, venue: 'bahce' },
   { id: 'cattree', baseCost: 2e7, pps: 7800, venue: 'kafe' },
   { id: 'counter', baseCost: 3.3e8, pps: 44000, venue: 'kafe' },
+  { id: 'espresso', baseCost: 5.1e9, pps: 2.6e5, venue: 'kafe' },
+  { id: 'hammock', baseCost: 7.5e10, pps: 1.6e6, venue: 'cati' },
+  { id: 'tunnel', baseCost: 1.1e12, pps: 1e7, venue: 'cati' },
+  { id: 'telescope', baseCost: 1.6e13, pps: 6.5e7, venue: 'cati' },
+  { id: 'suite', baseCost: 2.4e14, pps: 4.2e8, venue: 'otel' },
+  { id: 'spa', baseCost: 3.6e15, pps: 2.8e9, venue: 'otel' },
+  { id: 'fountain', baseCost: 5.5e16, pps: 1.9e10, venue: 'otel' },
 ];
 
-export const VENUES = ['sokak', 'bahce', 'kafe'];
+export const VENUES = ['sokak', 'bahce', 'kafe', 'cati', 'otel'];
 
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

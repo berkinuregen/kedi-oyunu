@@ -52,7 +52,7 @@ test('bahçe açılınca taşınma penceresi çıkar', async ({ page }, info) =>
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce-acildi.png` });
   await page.locator('.modal .primary').tap();
   await expect(page.locator('.modal-overlay')).toHaveCount(0);
-  await expect(page.locator('.row.locked')).toHaveCount(2); // yalnızca kafe eşyaları kilitli
+  await expect(page.locator('.row.locked')).toHaveCount(9); // kafe (3), çatı katı (3) ve otel (3) eşyaları kilitli
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce.png` });
 });
 
@@ -142,4 +142,33 @@ test('kediler tırmalama oyuncağına zıplar, köpek geçer', async ({ page }) 
   await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugPerches().perches)).toBe(1);
   await page.evaluate(() => window.__kedi.scene.debugPerchNow());
   await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugPerches().perched), { timeout: 15_000 }).toBe(1);
+});
+
+test('mama kabı 10 adet olunca geliştirme satırı çıkar, alınınca kaybolur ve /sn artar', async ({ page }, info) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.state.items.bowl = 10; g.addPurrs(1000); });
+  const row = page.locator('.upgrade-row');
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.row-name')).toHaveText(/Mama Kabı ×2|Food Bowl ×2/);
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-gelistirme.png` });
+  const rate = page.locator('.hud-rate');
+  const before = await rate.textContent();
+  await row.locator('.row-buy').tap();
+  await expect(row).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.upgrades.bowl)).toBe(1);
+  await expect(rate).not.toHaveText(before); // /sn arttı (0.1 → 0.2 civarı)
+  expect(page.errors).toEqual([]);
+});
+
+test('çatı katı ve kedi oteli çizilir, konsol hatası yok', async ({ page }, info) => {
+  for (const v of ['cati', 'otel']) {
+    await page.goto(`/?debug=1&purrs=1e3&venue=${v}`);
+    await expect(page.locator('.modal h2')).toHaveText(/Çatı Katı|Rooftop|Kedi Oteli|Cat Hotel/);
+    await page.locator('.modal .primary').tap();
+    await sceneSettled(page);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `docs/ekranlar/${info.project.name}-${v}.png` });
+    expect(page.errors).toEqual([]);
+  }
 });

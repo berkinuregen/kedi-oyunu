@@ -16,17 +16,35 @@ export function colonyMultiplier(state) {
   return 1 + 0.02 * (state.grownCats || 0) + 0.01 * (state.kittens?.length || 0);
 }
 
-export function productionPerSec(state) {
+/** Altın kedi coşkusunun üretim çarpanı. */
+export const FRENZY_MULT = 5;
+
+/** Coşku sürüyor mu? (oyun saati lastSeen ile ölçülür) */
+export function isFrenzy(state) {
+  return state.lastSeen < state.frenzyUntil;
+}
+
+/** Eşyadan bağımsız çarpanlar: altın pati, başarım, cins, koloni, coşku. */
+export function globalMultiplier(state, { frenzy = true } = {}) {
+  return (1 + 0.10 * (state.paws || 0))
+    * (1 + 0.02 * (state.achievements?.length || 0))
+    * colonyMultiplier(state)
+    * (1 + 0.01 * (state.breeds?.length || 0))
+    * (frenzy && isFrenzy(state) ? FRENZY_MULT : 1);
+}
+
+export function productionPerSec(state, { frenzy = true } = {}) {
   let total = 0;
   for (const item of ITEMS) {
     const owned = state.items[item.id] || 0;
-    total += owned * item.pps * itemMultiplier(owned);
+    total += owned * item.pps * itemMultiplier(owned) * 2 ** (state.upgrades?.[item.id] || 0);
   }
-  return total * colonyMultiplier(state);
+  return total * globalMultiplier(state, { frenzy });
 }
 
+/** Dokunuş: 2^seviye × altın pati çarpanı + üretimin %5'i (coşku dokunuşa girmez). */
 export function tapValue(state) {
-  return 2 ** state.tapLevel + 0.05 * productionPerSec(state);
+  return 2 ** state.tapLevel * (1 + 0.10 * (state.paws || 0)) + 0.05 * productionPerSec(state, { frenzy: false });
 }
 
 export function tapUpgradeCost(level) {

@@ -1,7 +1,7 @@
 import BREEDS from '../data/breeds.json';
 import { VENUES } from '../data/items.js';
 
-export const VENUE_THRESHOLDS = { bahce: 50_000, kafe: 50_000_000 };
+export const VENUE_THRESHOLDS = { bahce: 5e4, kafe: 2e8, cati: 1e13, otel: 1e17 };
 
 /** Yeni açılan mekânı ve kedileri state'e işler, yalnızca yenileri döndürür. */
 export function checkUnlocks(state) {

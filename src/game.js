@@ -7,6 +7,7 @@ import { formatNumber } from './core/format.js';
 import { checkUnlocks } from './core/progress.js';
 import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
+import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
@@ -72,6 +73,12 @@ export function createGame({ storage, now, rng = Math.random }) {
       return true;
     },
 
+    buyUpgrade(itemId) {
+      if (!buyUpgrade(game.state, itemId)) return false;
+      emit('purchase', itemId);
+      return true;
+    },
+
     buyTap() {
       if (!buyTapUpgrade(game.state)) return false;
       emit('purchase', 'tap');
@@ -99,6 +106,18 @@ export function createGame({ storage, now, rng = Math.random }) {
     },
   };
   return game;
+}
+
+/** Geliştirmeler şeridi: en fazla 4 satır, ucuzdan pahalıya. */
+export const MAX_UPGRADE_ROWS = 4;
+export function upgradeRows(state, lang) {
+  return availableUpgrades(state).slice(0, MAX_UPGRADE_ROWS).map((u) => ({
+    id: u.itemId,
+    tier: u.tier,
+    name: t(lang, 'upgrade.name', { item: t(lang, `item.${u.itemId}.name`) }),
+    cost: u.cost,
+    affordable: state.purrs >= u.cost,
+  }));
 }
 
 /** Eşya listesinin ekranda gösterilecek hali. */

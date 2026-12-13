@@ -47,6 +47,7 @@ async function start() {
   const hud = createHud(document.getElementById('hud'));
   const shop = createShop(document.getElementById('tab-items'), {
     onBuy: (id, ev) => { if (game.buy(id)) celebrate(ev); },
+    onBuyUpgrade: (id, ev) => { if (game.buyUpgrade(id)) celebrate(ev); },
     onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
   });
   const album = createAlbum(document.getElementById('tab-album'), BREEDS, assets.manifest);
@@ -191,9 +192,10 @@ function applyDebugParams(g) {
   if (q.get('debug') !== '1') return;
   const purrs = Number(q.get('purrs'));
   if (purrs > 0) { g.state.purrs = purrs; g.state.totalEarned = Math.max(g.state.totalEarned, purrs); }
-  const thresholds = { bahce: 50_000, kafe: 50_000_000 };
+  const thresholds = { bahce: 5e4, kafe: 2e8, cati: 1e13, otel: 1e17 };
   const venue = q.get('venue');
   if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
+  g.state.lifetimeEarned = Math.max(g.state.lifetimeEarned, g.state.totalEarned);
   const kittens = Number(q.get('kittens'));
   for (let i = 0; i < Math.min(3, kittens || 0); i++) {
     g.state.kittens.push({ breed: g.state.breeds[i % g.state.breeds.length], born: Date.now() - i * 20 * 60 * 1000 });

@@ -46,7 +46,11 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .tab-page { display: none; }
 .tab-page.active { display: block; }
 
-.row { display: flex; align-items: center; gap: 10px; background: var(--row); border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.row, .upgrade-row { display: flex; align-items: center; gap: 10px; background: var(--row); border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.upgrade-strip:not(:empty) { margin-bottom: 10px; }
+.upgrade-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 2px 4px 6px; }
+.upgrade-row { background: #5a4a82; }
+.upgrade-row .row-icon-wrap { background: rgba(255,214,102,.18); }
 .row.locked { background: var(--row-locked); color: var(--muted); }
 .row-icon-wrap { flex: none; width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .row-icon { image-rendering: pixelated; max-width: 44px; max-height: 44px; transform: scale(1.4); }

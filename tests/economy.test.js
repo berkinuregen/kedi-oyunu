@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ITEMS } from '../src/data/items.js';
 import {
   itemCost, itemMultiplier, productionPerSec, tapValue, tapUpgradeCost,
-  canBuyItem, buyItem, buyTapUpgrade, earn,
+  canBuyItem, buyItem, buyTapUpgrade, earn, globalMultiplier, FRENZY_MULT,
 } from '../src/core/economy.js';
 import { makeState } from './helpers.js';
 
@@ -21,13 +21,13 @@ describe('ekonomi', () => {
   });
   it('saniyelik üretim kilometre taşlarını içerir', () => {
     const s = makeState({ items: { ...makeState().items, box: 3, bowl: 25 } });
-    expect(productionPerSec(s)).toBeCloseTo(3 * 1 + 25 * 0.1 * 2);
+    expect(productionPerSec(s)).toBeCloseTo((3 * 1 + 25 * 0.1 * 2) * 1.01); // tek cins +%1
   });
   it('dokunma değeri = 2^seviye + üretimin %5i', () => {
     expect(tapValue(makeState())).toBe(1);
     const s = makeState({ tapLevel: 2, items: { ...makeState().items, box: 100 } });
-    // 100 kutu → 100 × 1 × 8 = 800/sn → 4 + 40
-    expect(tapValue(s)).toBeCloseTo(4 + 0.05 * 800);
+    // 100 kutu → 100 × 1 × 8 = 800/sn × 1.01 (tek cins) = 808 → 4 + 40.4
+    expect(tapValue(s)).toBeCloseTo(4 + 0.05 * 808);
   });
   it('sevgi eli fiyatı 100 × 5^seviye', () => {
     expect(tapUpgradeCost(0)).toBe(100);
@@ -64,5 +64,34 @@ describe('ekonomi', () => {
     const s = makeState({ lifetimeEarned: 100 });
     earn(s, 12.5);
     expect(s.lifetimeEarned).toBe(112.5);
+  });
+  it('bir geliştirme kademesi eşyanın üretimini ×2 yapar', () => {
+    const s = makeState({ items: { ...makeState().items, box: 5 }, breeds: [] });
+    expect(productionPerSec(s)).toBeCloseTo(5);
+    s.upgrades.box = 1;
+    expect(productionPerSec(s)).toBeCloseTo(10);
+    s.upgrades.box = 3;
+    expect(productionPerSec(s)).toBeCloseTo(40);
+  });
+  it('pati, başarım ve cins çarpanları elle hesaplanmış örnekle uygulanır', () => {
+    // 10 kutu = 10/sn; 3 pati ×1.3; 5 başarım ×1.1; 4 cins ×1.04; 2 büyümüş kedi ×1.04
+    const s = makeState({
+      items: { ...makeState().items, box: 10 }, paws: 3, grownCats: 2,
+      achievements: ['a', 'b', 'c', 'd', 'e'], breeds: ['sarman', 'siyah', 'tekir', 'kizil'],
+    });
+    expect(productionPerSec(s)).toBeCloseTo(10 * 1.3 * 1.1 * 1.04 * 1.04);
+    expect(globalMultiplier(s)).toBeCloseTo(1.3 * 1.1 * 1.04 * 1.04);
+  });
+  it('coşku üretimi ×5 yapar, frenzy:false yok sayar', () => {
+    const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: [], lastSeen: 1000, frenzyUntil: 5000 });
+    expect(FRENZY_MULT).toBe(5);
+    expect(productionPerSec(s)).toBeCloseTo(50);
+    expect(productionPerSec(s, { frenzy: false })).toBeCloseTo(10);
+    s.lastSeen = 5000; // süre doldu
+    expect(productionPerSec(s)).toBeCloseTo(10);
+  });
+  it('dokunuş altın pati çarpanını uygular; coşku dokunuşa girmez', () => {
+    const s = makeState({ tapLevel: 2, paws: 5, breeds: [], frenzyUntil: 9e12 });
+    expect(tapValue(s)).toBeCloseTo(4 * 1.5);
   });
 });

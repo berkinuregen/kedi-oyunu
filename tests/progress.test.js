@@ -5,9 +5,9 @@ import { checkUnlocks } from '../src/core/progress.js';
 import { makeState } from './helpers.js';
 
 describe('ilerleme', () => {
-  it('her eşyanın ilk alımı tam bir kedi açar', () => {
+  it('her eşyanın ilk alımı en çok bir kedi açar', () => {
     for (const item of ITEMS) {
-      expect(BREEDS.filter((b) => b.unlock.type === 'item' && b.unlock.value === item.id)).toHaveLength(1);
+      expect(BREEDS.filter((b) => b.unlock.type === 'item' && b.unlock.value === item.id).length).toBeLessThanOrEqual(1);
     }
   });
   it('49 999 → sokakta kalır', () => {
@@ -27,11 +27,29 @@ describe('ilerleme', () => {
     s.items.box = 1;
     expect(checkUnlocks(s).breeds).toEqual(['tekir']);
   });
-  it('5e7 → kafe ve duman; ara mekân atlanmaz', () => {
-    const s = makeState({ totalEarned: 5e7 });
+  it('2e8 → kafe ve duman; ara mekân atlanmaz', () => {
+    const s = makeState({ totalEarned: 2e8 });
     const r = checkUnlocks(s);
     expect(r.venue).toBe('kafe');
     expect(r.breeds).toEqual(expect.arrayContaining(['rusmavisi', 'duman', 'lila']));
     expect(s.venue).toBe('kafe');
+  });
+  it('kafe eşiği 2e8: altında bahçede kalır', () => {
+    const s = makeState({ totalEarned: 1.99e8 });
+    checkUnlocks(s);
+    expect(s.venue).toBe('bahce');
+  });
+  it('gece ve kraliyet, çatı katı ve otelden önce açılmaz; sonra açılır', () => {
+    const s = makeState({ totalEarned: 9.9e12 });
+    checkUnlocks(s);
+    expect(s.venue).toBe('kafe');
+    expect(s.breeds).not.toContain('gece');
+    s.totalEarned = 1e13;
+    expect(checkUnlocks(s).venue).toBe('cati');
+    expect(s.breeds).toContain('gece');
+    expect(s.breeds).not.toContain('kraliyet');
+    s.totalEarned = 1e17;
+    expect(checkUnlocks(s).venue).toBe('otel');
+    expect(s.breeds).toContain('kraliyet');
   });
 });

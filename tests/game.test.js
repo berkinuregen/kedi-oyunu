@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, shopRows, tapRow } from '../src/game.js';
+import { createGame, shopRows, tapRow, upgradeRows } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
 import { makeState } from './helpers.js';
 
@@ -17,12 +17,12 @@ describe('oyun', () => {
   it('tick adımı 1 saniyeyle sınırlı', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
     g.tick(5);
-    expect(g.state.purrs).toBeCloseTo(10);
+    expect(g.state.purrs).toBeCloseTo(10 * 1.01); // tek cins +%1
   });
   it('resume aradaki süreyi bir kez sayar', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
     const r = g.resume(T0 + 2 * 3600 * 1000);
-    expect(r.amount).toBeCloseTo(72_000);
+    expect(r.amount).toBeCloseTo(72_000 * 1.01);
     expect(g.state.lastSeen).toBe(T0 + 2 * 3600 * 1000);
     expect(g.resume(T0 + 2 * 3600 * 1000).amount).toBe(0);
   });
@@ -31,7 +31,9 @@ describe('oyun', () => {
     for (let i = 0; i < 10; i++) g.tick(1);
     const r = g.resume(T0 + 10_000);
     expect(r.amount).toBeCloseTo(0);
-    expect(g.state.purrs).toBeCloseTo(100);
+    // 10 sn × 10/sn; cinsler tick sırasında açıldığı için +%1..%3 sapma olur, resume ise bir şey eklemez
+    expect(g.state.purrs).toBeGreaterThanOrEqual(100);
+    expect(g.state.purrs).toBeLessThan(103);
   });
   it('alım kilit açılışını tetikler ve unlock olayı yayar', () => {
     const g = gameWith({ purrs: 15 });
@@ -77,7 +79,7 @@ describe('son gözden geçirme düzeltmeleri', () => {
     expect(g.state.purrs).toBe(after);
     expect(g.state.lastSeen).toBe(T0 + 3600 * 1000);
     g.tick(1);
-    expect(g.state.purrs).toBeCloseTo(after + 10);
+    expect(g.state.purrs).toBeCloseTo(after + 10 * (1 + 0.01 * g.state.breeds.length));
   });
 });
 
@@ -140,5 +142,22 @@ describe('dükkân satırları', () => {
   });
   it('sevgi eli satırı dokunma değerinin nasıl değişeceğini söyler', () => {
     expect(tapRow(makeState({ tapLevel: 1 }), 'tr').effect).toBe('Sevme: +2 → +4');
+  });
+});
+
+describe('geliştirmeler (oyun)', () => {
+  it('buyUpgrade alımı purchase olayıyla bildirir ve üretimi artırır', () => {
+    const g = gameWith({ purrs: 1000, items: { ...createState(T0).items, bowl: 10 } });
+    const events = [];
+    g.on('purchase', (id) => events.push(id));
+    expect(upgradeRows(g.state, 'tr')).toMatchObject([{ id: 'bowl', tier: 1, name: 'Mama Kabı ×2', affordable: true }]);
+    expect(g.buyUpgrade('bowl')).toBe(true);
+    expect(events).toEqual(['bowl']);
+    expect(g.buyUpgrade('bowl')).toBe(false); // 2. kademe 25 adet ister
+    expect(upgradeRows(g.state, 'tr')).toEqual([]);
+  });
+  it('şerit en fazla 4 satır gösterir', () => {
+    const g = gameWith({ venue: 'kafe', items: Object.fromEntries(Object.keys(createState(T0).items).map((k) => [k, 10])) });
+    expect(upgradeRows(g.state, 'en')).toHaveLength(4);
   });
 });

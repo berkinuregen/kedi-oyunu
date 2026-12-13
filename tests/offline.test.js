@@ -3,7 +3,7 @@ import { offlineEarnings } from '../src/core/offline.js';
 import { makeState } from './helpers.js';
 
 const HOUR = 3600 * 1000;
-const tenPerSec = () => makeState({ items: { ...makeState().items, box: 10 }, lastSeen: 1_000_000 });
+const tenPerSec = () => makeState({ items: { ...makeState().items, box: 10 }, breeds: [], lastSeen: 1_000_000 });
 
 describe('offline kazanç', () => {
   it('2 saat, 10/sn → 72 000', () => {
@@ -18,5 +18,9 @@ describe('offline kazanç', () => {
   it('lastSeen bozuksa kazanç yok', () => {
     const s = tenPerSec(); s.lastSeen = NaN;
     expect(offlineEarnings(s, 1_000_000)).toEqual({ seconds: 0, amount: 0 });
+  });
+  it('altın kedi coşkusu çevrimdışı süreye uygulanmaz', () => {
+    const s = tenPerSec(); s.frenzyUntil = s.lastSeen + 10 * HOUR;
+    expect(offlineEarnings(s, 1_000_000 + 2 * HOUR).amount).toBe(72_000);
   });
 });
