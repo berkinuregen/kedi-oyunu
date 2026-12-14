@@ -325,7 +325,7 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .setting.cheat { gap: 8px; }
 .setting.cheat .seg button { min-height: 44px; padding: 0 8px; font-size: 17px; }
-.danger { width: 100%; margin-top: 14px; font-size: 20px; }
+.danger, .layout-reset { width: 100%; margin-top: 14px; font-size: 20px; min-height: 44px; }
 
 /* ---------- pencereler ---------- */
 .modal-overlay { position: fixed; inset: 0; background: rgba(20, 14, 35, .75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; animation: fade .2s; }
