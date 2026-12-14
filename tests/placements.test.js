@@ -52,4 +52,15 @@ describe('eşya yerleşimi', () => {
     expect(r.state.placements).toEqual({ sokak: { bowl: { x: 40, y: zone.minY } } });
     expect(deserialize(JSON.stringify({ ...raw, placements: 5 }), 0).state.placements).toEqual({});
   });
+  it('prototip adlı anahtarlar atılır, sahne dışı konum sahneye çekilir', () => {
+    const raw = { version: 3, basket: { paid: 0, free: 0, pity: 0 }, placements: {
+      sokak: { constructor: { x: 1, y: 1 }, toString: { x: 1, y: 1 }, bowl: { x: 99999, y: -5 } }, __proto__x: {},
+    } };
+    const p = deserialize(JSON.stringify(raw), 0).state.placements;
+    expect(Object.keys(p.sokak)).toEqual(['bowl']);
+    expect(p.sokak.bowl).toEqual({ x: 112, y: zone.minY - 10 });
+    const s = makeState();
+    expect(placeItem(s, 'sokak', 'constructor', { x: 1, y: 1 }, 1)).toBeNull();
+  });
 });
+

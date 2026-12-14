@@ -58,7 +58,6 @@ export function createGame({ storage, now, rng = Math.random }) {
     /** Eşyayı bulunulan mekânda yeni yerine koyar (w: görsel genişliği); kaydedilen konum ya da null. */
     moveItem(itemId, pos, w) {
       const venue = game.state.venue;
-      if (!(itemId in VENUE_LAYOUT[venue].itemSlots)) return null;
       return placeItem(game.state, venue, itemId, pos, w);
     },
 

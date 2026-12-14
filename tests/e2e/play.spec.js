@@ -773,3 +773,47 @@ test('kedi yumakla oynar, yumak yuvarlanıp yeni yerinde kalır', async ({ page 
   expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(11);
   expect(page.errors).toEqual([]);
 });
+
+/** Sahneye sentetik işaretçi olayı (çoklu dokunuş için pointerId ile). */
+async function ptr(page, type, id, x, y) {
+  await page.locator('#scene').evaluate((n, [type, id, x, y]) => n.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, bubbles: true, isPrimary: id === 1, pointerType: 'touch' })), [type, id, x, y]);
+}
+
+test('iki parmak: biri eşyada beklerken diğeri dokununca iki mırlama gelir; kayan dokunuş da mırlama verir', async ({ page }) => {
+  const { slot, start } = await buyBowl(page);
+  const p = await scenePoint(page, slot.x, slot.y - 3);
+  const q = await scenePoint(page, 60, 175);
+  await ptr(page, 'pointerdown', 1, p.x, p.y);
+  await ptr(page, 'pointerdown', 2, q.x, q.y);
+  await ptr(page, 'pointermove', 2, q.x + 30, q.y);
+  await ptr(page, 'pointerup', 2, q.x + 30, q.y);
+  await ptr(page, 'pointerup', 1, p.x, p.y);
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.purrs).then((v) => Math.floor(v - start))).toBe(2);
+  await ptr(page, 'pointerdown', 3, p.x, p.y);
+  await ptr(page, 'pointermove', 3, p.x + 8, p.y);
+  await ptr(page, 'pointerup', 3, p.x + 8, p.y);
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.purrs).then((v) => Math.floor(v - start))).toBe(3);
+  expect(await page.evaluate(() => window.__kedi.game.state.placements)).toEqual({});
+  expect(page.errors).toEqual([]);
+});
+
+test('bir eşya taşınınca başka eşyadaki kedi yerinde kalır; gidilen eşya taşınınca kedi havaya zıplamaz', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(1e4); g.buy('box'); g.buy('bowl'); });
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => window.__kedi.scene.forceInteract('box'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract()[0]?.phase), { timeout: 15000 }).toBe('perched');
+  await page.evaluate(() => window.__kedi.game.moveItem('bowl', { x: 30, y: 195 }, 12));
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__kedi.scene.debugInteract()[0]?.phase)).toBe('perched');
+  // kutu taşınınca kedi iner; yeniden giderken kutu yine taşınırsa eski yere zıplamaz
+  await page.evaluate(() => window.__kedi.game.moveItem('box', { x: 80, y: 195 }, 34));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract().length), { timeout: 5000 }).toBe(0);
+  await page.evaluate(() => window.__kedi.scene.forceInteract('box'));
+  expect(await page.evaluate(() => window.__kedi.scene.debugInteract()[0]?.phase)).toBe('toPerch');
+  await page.evaluate(() => window.__kedi.game.moveItem('box', { x: 30, y: 195 }, 34));
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__kedi.scene.debugInteract())).toEqual([]);
+  expect(page.errors).toEqual([]);
+});

@@ -216,23 +216,26 @@ async function start() {
     const itemId = press ? null : scene.hitItem(x, y);
     if (!itemId) { tapAt(e, x, y); return; }
     // eşyanın üstü: dokunuş mu tutma mı, parmak kalkınca ya da süre dolunca belli olur
-    canvas.setPointerCapture?.(e.pointerId);
-    press = { id: itemId, x: e.clientX, y: e.clientY, lifted: false };
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* sentetik ya da bitmiş işaretçi */ }
+    press = { id: itemId, pointerId: e.pointerId, x: e.clientX, y: e.clientY, lifted: false };
     press.timer = setTimeout(() => {
       if (!press) return;
+      if (!scene.liftItem(press.id)) { press = null; return; } // eşya bu arada gitti (mekân değişti)
       press.lifted = true;
-      scene.liftItem(press.id);
       audio.play('buy');
       navigator.vibrate?.(15);
     }, HOLD_MS);
   });
+  // yalnızca eşyaya basan parmağın olayları basışı etkiler (ikinci parmak normal dokunuştur)
+  const mine = (e) => press && e.pointerId === press.pointerId;
   canvas.addEventListener('pointermove', (e) => {
-    if (!press) return;
+    if (!mine(e)) return;
     if (press.lifted) { scene.dragItem(...local(e)); return; }
-    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > HOLD_SLOP) { clearTimeout(press.timer); press = null; }
+    // parmak kaydı: tutma iptal, ama dokunuş sayılır (hızlı tıklarken parmak kayabilir)
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > HOLD_SLOP) { clearTimeout(press.timer); press = null; tapAt(e, ...local(e)); }
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (!press) return;
+    if (!mine(e)) return;
     clearTimeout(press.timer);
     const p = press;
     press = null;
@@ -243,8 +246,8 @@ async function start() {
       tapAt(e, ...local(e));
     }
   });
-  canvas.addEventListener('pointercancel', () => {
-    if (!press) return;
+  canvas.addEventListener('pointercancel', (e) => {
+    if (!mine(e)) return;
     clearTimeout(press.timer);
     if (press.lifted) scene.cancelLift();
     press = null;

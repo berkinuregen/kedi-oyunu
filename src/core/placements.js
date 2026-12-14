@@ -18,6 +18,7 @@ export function itemSlots(state, venue) {
 
 /** Eşyayı sıkıştırıp kaydeder; kaydedilen konumu döndürür. */
 export function placeItem(state, venue, itemId, pos, w) {
+  if (!Object.hasOwn(VENUE_LAYOUT[venue].itemSlots, itemId)) return null;
   const p = floorClamp(venue, w, pos);
   ((state.placements ||= {})[venue] ||= {})[itemId] = p;
   return p;
@@ -32,11 +33,11 @@ export function cleanPlacements(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [venue, items] of Object.entries(raw)) {
-    const slots = VENUE_LAYOUT[venue]?.itemSlots;
+    const slots = Object.hasOwn(VENUE_LAYOUT, venue) ? VENUE_LAYOUT[venue].itemSlots : null;
     if (!slots || !items || typeof items !== 'object' || Array.isArray(items)) continue;
     for (const [id, p] of Object.entries(items)) {
-      if (!(id in slots) || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
-      (out[venue] ||= {})[id] = { x: Math.round(p.x), y: Math.round(p.y) };
+      if (!Object.hasOwn(slots, id) || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      (out[venue] ||= {})[id] = floorClamp(venue, 0, p); // elle bozulmuş kayıt: sahnenin dışına düşmesin
     }
   }
   return out;

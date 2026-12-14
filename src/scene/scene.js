@@ -367,6 +367,13 @@ export function createScene(canvas, assets) {
 
   /** Tırmalama oyuncağına gidiş, zıplayış, oturuş ve iniş. true: kedi bu karede işlendi. */
   function updatePerch(cat, dt, zone, n, f) {
+    // gidilen tünek yok oldu (eşya tutuldu ya da taşındı): boşa zıplamaz
+    if ((cat.phase === 'toPerch' || cat.phase === 'perchUp') && !perches.includes(cat.perch)) {
+      if (cat.phase === 'toPerch') { cat.phase = null; cat.perch = null; chooseNext(cat, zone); return true; }
+      cat.phase = 'perchDown'; cat.jumpT = 0;
+      cat.from = { x: cat.x, y: cat.y }; cat.to = randomPoint(zone);
+      return true;
+    }
     if (cat.phase === 'toPerch') {
       cat.frame = f % n;
       if (stepToward(cat, cat.target, WALK_SPEED, dt)) {
@@ -553,7 +560,12 @@ export function createScene(canvas, assets) {
         fresh.push({ item: id, x: p.x, y: p.y - img.height + seatOf(img) + 1, anim: how.anim, time: how.time, seat: true });
       }
       const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
-      if (key !== perchKey) { perchKey = key; perches = fresh; }
+      // değişmeyen noktalar aynı nesne kalır: yalnız taşınan eşyadaki kedi iner, aynı noktaya iki kedi gitmez
+      if (key !== perchKey) {
+        const old = new Map(perches.map((p) => [`${p.item}:${p.x}:${p.y}`, p]));
+        perchKey = key;
+        perches = fresh.map((p) => old.get(`${p.item}:${p.x}:${p.y}`) ?? p);
+      }
       for (const [id, cat] of cats) {
         cat.s = breedScale(state, id); // yavru boy: yıldızla büyür; zıplama yüksekliği de buna göre
         cat.t += dt;
@@ -631,8 +643,10 @@ export function createScene(canvas, assets) {
     },
     /** Eşyayı tutar (kalkar, titrer). */
     liftItem(id) {
-      const p = slotsOf(this.state)[id];
-      held = { id, x: p.x, y: p.y, t: 0, dy: 0 };
+      const p = this.state && (this.state.items[id] || 0) > 0 && slotsOf(this.state)[id];
+      if (!p) return false;
+      held = { id, x: p.x, y: p.y, t: 0 };
+      return true;
     },
     /** Tutulan eşyayı parmağın altına taşır (taban parmakta); zemine sıkıştırılmış konumu döndürür. */
     dragItem(cssX, cssY) {
