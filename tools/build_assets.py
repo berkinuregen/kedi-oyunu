@@ -1755,7 +1755,8 @@ def extend_top(im, venue):
 
 VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe, "cati": venue_cati, "otel": venue_otel}
 
-# Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı).
+# Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı). Çatı ve otelin kalabalık
+# yerleşimi örtüşmeyi en aza indiren bir aramayla bulundu (eşya sahneden taşmaz, en çok %35 örtüşme).
 # entry: yeni kedilerin yürüyerek geldiği duvar/çit üstünün yüksekliği.
 # zone: kedilerin dolaştığı alan; dükkân paneli açıkken de görünür kalacak şekilde ekranın üst yarısında.
 VENUE_LAYOUT = {
@@ -1774,25 +1775,25 @@ VENUE_LAYOUT = {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
         "itemSlots": {"counter": {"x": 22, "y": 100}, "espresso": {"x": 62, "y": 108}, "cattree": {"x": 98, "y": 116},
-                      "cathouse_kafe": {"x": 52, "y": 88}, "scratcher_kafe": {"x": 80, "y": 92}, "box_kafe": {"x": 10, "y": 120},
+                      "cathouse_kafe": {"x": 52, "y": 88}, "scratcher_kafe": {"x": 80, "y": 92}, "box_kafe": {"x": 13, "y": 120},
                       "cushion_kafe": {"x": 36, "y": 121}, "bowl_kafe": {"x": 58, "y": 122}, "yarn_kafe": {"x": 76, "y": 121}},
     },
     "cati": {
         "entry": {"y": 66},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"hammock": {"x": 24, "y": 106}, "tunnel": {"x": 62, "y": 114}, "telescope": {"x": 96, "y": 110},
-                      "counter_cati": {"x": 22, "y": 87}, "cathouse_cati": {"x": 58, "y": 86}, "scratcher_cati": {"x": 82, "y": 88},
-                      "cattree_cati": {"x": 102, "y": 90}, "espresso_cati": {"x": 46, "y": 100}, "box_cati": {"x": 12, "y": 122},
-                      "cushion_cati": {"x": 40, "y": 122}, "bowl_cati": {"x": 76, "y": 121}, "yarn_cati": {"x": 104, "y": 121}},
+        "itemSlots": {"counter_cati": {"x": 18, "y": 86}, "cathouse_cati": {"x": 48, "y": 86}, "scratcher_cati": {"x": 72, "y": 86},
+                      "cattree_cati": {"x": 100, "y": 86}, "espresso_cati": {"x": 53, "y": 102}, "hammock": {"x": 25, "y": 107},
+                      "telescope": {"x": 91, "y": 111}, "tunnel": {"x": 64, "y": 116}, "bowl_cati": {"x": 89, "y": 121},
+                      "box_cati": {"x": 15, "y": 122}, "cushion_cati": {"x": 42, "y": 122}, "yarn_cati": {"x": 104, "y": 122}},
     },
     "otel": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"suite": {"x": 22, "y": 106}, "spa": {"x": 64, "y": 112}, "fountain": {"x": 97, "y": 108},
-                      "cattree_otel": {"x": 8, "y": 88}, "counter_otel": {"x": 32, "y": 86}, "cathouse_otel": {"x": 66, "y": 87},
-                      "scratcher_otel": {"x": 88, "y": 89}, "telescope_otel": {"x": 104, "y": 90}, "hammock_otel": {"x": 58, "y": 99},
-                      "tunnel_otel": {"x": 18, "y": 122}, "cushion_otel": {"x": 44, "y": 121}, "box_otel": {"x": 104, "y": 122},
-                      "bowl_otel": {"x": 66, "y": 121}, "espresso_otel": {"x": 84, "y": 122}, "yarn_otel": {"x": 47, "y": 112}},
+        "itemSlots": {"cattree_otel": {"x": 13, "y": 86}, "counter_otel": {"x": 37, "y": 86}, "cathouse_otel": {"x": 63, "y": 86},
+                      "scratcher_otel": {"x": 83, "y": 86}, "telescope_otel": {"x": 99, "y": 87}, "hammock_otel": {"x": 49, "y": 103},
+                      "suite": {"x": 20, "y": 105}, "spa": {"x": 70, "y": 110}, "yarn_otel": {"x": 45, "y": 110},
+                      "fountain": {"x": 90, "y": 113}, "bowl_otel": {"x": 62, "y": 120}, "tunnel_otel": {"x": 18, "y": 122},
+                      "cushion_otel": {"x": 43, "y": 122}, "box_otel": {"x": 101, "y": 122}, "espresso_otel": {"x": 79, "y": 122}},
     },
 }
 

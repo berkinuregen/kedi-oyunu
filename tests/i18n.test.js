@@ -29,6 +29,10 @@ describe('çeviri', () => {
     expect(t('tr', 'renewed.body', { n: '12K' })).toContain('12K');
     expect(t('en', 'renewed.body', { n: '12K' })).toContain('12K');
   });
+  it('"her eşyadan bir tane" başarımı otel kuralını anlatır', () => {
+    expect(tr['ach.allItems.desc']).toMatch(/Otel/);
+    expect(en['ach.allItems.desc']).toMatch(/Hotel/);
+  });
   it('bilinmeyen anahtar kendini döndürür', () => {
     expect(t('en', 'yok.boyle')).toBe('yok.boyle');
   });

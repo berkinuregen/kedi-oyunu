@@ -41,6 +41,29 @@ SEATS = {"scratcher": [(0, 0)], "cattree": [(0, 0), (20, -2)],
 GIT_NOTE = []
 
 
+def slot_box(item, p):
+    """Eşyanın sahnedeki kutusu (kademe 0, alt-orta noktaya göre): (x0, y0, x1, y1)."""
+    w, h = Image.open(PUB / "items" / f"{item}.png").size
+    x0 = round(p["x"] - w / 2)
+    return x0, p["y"] - h, x0 + w, p["y"]
+
+
+def slot_box_errors(v, slots):
+    """Eşya sahneden taşmaz; iki eşya birbirinin en çok %35'ini örter (küçük olanın alanına göre)."""
+    errs = []
+    boxes = {k: slot_box(k, p) for k, p in slots.items()}
+    for k, (x0, y0, x1, y1) in boxes.items():
+        if x0 < 0 or x1 > 112: errs.append(f"{v}: {k} sahneden taşıyor ({x0}..{x1})")
+    items = list(boxes.items())
+    for i, (a, A) in enumerate(items):
+        for b, B in items[i + 1:]:
+            ow = min(A[2], B[2]) - max(A[0], B[0]); oh = min(A[3], B[3]) - max(A[1], B[1])
+            if ow > 0 and oh > 0:
+                small = min((A[2] - A[0]) * (A[3] - A[1]), (B[2] - B[0]) * (B[3] - B[1]))
+                if ow * oh > 0.35 * small: errs.append(f"{v}: {a} ile {b} birbirine giriyor (%{round(100 * ow * oh / small)})")
+    return errs
+
+
 def item_tier_errors(iv):
     """Kademe görselleri: dosya var, ayak izi sınırı, her kademe öncekinden farklı, kademe 0 değişmemiş."""
     errs = []
@@ -103,10 +126,7 @@ def main():
         for k, p in venues[v]["itemSlots"].items():
             if not (0 < p["x"] < 112 and venues[v]["zone"]["minY"] - 10 <= p["y"] <= venues[v]["zone"]["maxY"] + 6):
                 errors.append(f"{v}: {k} yuvası zone dışında")
-        slots = list(venues[v]["itemSlots"].items())
-        for i, (a, pa) in enumerate(slots):  # aynı yere iki eşya konmasın
-            for b, pb in slots[i + 1:]:
-                if abs(pa["x"] - pb["x"]) < 8 and abs(pa["y"] - pb["y"]) < 4: errors.append(f"{v}: {a} ile {b} üst üste")
+        errors += slot_box_errors(v, venues[v]["itemSlots"])
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")
     people = json.loads((ROOT / "src/data/people.json").read_text())
