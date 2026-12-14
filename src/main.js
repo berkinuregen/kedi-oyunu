@@ -202,13 +202,15 @@ async function start() {
   });
 
   // mekân açılışı (cinsler artık yalnızca Kedi Sepeti'nden gelir; onların ekranı açılış katmanıdır)
-  game.on('unlock', ({ venue }) => {
+  game.on('unlock', ({ venue, refund }) => {
     if (!venue) return;
     audio.play('unlock');
     requestAnimationFrame(fit);
+    const moved = t(lang(), 'moved', { venue: t(lang(), `venue.${venue}`) });
     showModal({
       title: t(lang(), `venue.${venue}`),
-      body: t(lang(), 'moved', { venue: t(lang(), `venue.${venue}`) }),
+      // önceki mekânın eşyaları yenilendiyse geri gelen mırlama da söylenir
+      body: refund > 0 ? `${moved} ${t(lang(), 'moved.refund', { n: formatNumber(refund) })}` : moved,
       button: 'OK',
       image: el('img.modal-venue', { src: assets.venues[venue].src, alt: '' }),
     });
@@ -263,7 +265,21 @@ async function start() {
     // tarayıcı testlerinde (yalnızca geliştirme) günlük pencere __skipDaily ile kapatılabilir
     if (!(import.meta.env.DEV && window.__skipDaily)) await showDaily();
     await showWelcomeOnce();
+    await showRenewedOnce();
   };
+  // mekân eşyaları öncesi kayıt: eşyalar yüklemede bir kez yenilendi, oyuncuya bir kez söylenir
+  let renewedPending = game.renewedOnLoad;
+  async function showRenewedOnce() {
+    if (!(renewedPending > 0)) return;
+    const n = renewedPending;
+    renewedPending = 0;
+    const l = lang();
+    await showModal({
+      title: t(l, 'renewed.title'),
+      body: t(l, 'renewed.body', { n: formatNumber(n) }),
+      button: t(l, 'renewed.button'),
+    });
+  }
   // sepet öncesi kayıt ilk kez yüklenince tek seferlik tanıtım (çevrimdışı ve günlük pencerelerden sonra)
   let welcomePending = game.welcome;
   async function showWelcomeOnce() {

@@ -23,6 +23,12 @@ describe('çeviri', () => {
   it('yer tutucuları doldurur', () => {
     expect(t('tr', 'offline.body', { n: '3.2K' })).toContain('3.2K');
   });
+  it('taşınma ve yenileme metinleri sayıyı içerir', () => {
+    expect(t('tr', 'moved.refund', { n: '12K' })).toContain('12K');
+    expect(t('en', 'moved.refund', { n: '12K' })).toContain('12K');
+    expect(t('tr', 'renewed.body', { n: '12K' })).toContain('12K');
+    expect(t('en', 'renewed.body', { n: '12K' })).toContain('12K');
+  });
   it('bilinmeyen anahtar kendini döndürür', () => {
     expect(t('en', 'yok.boyle')).toBe('yok.boyle');
   });
