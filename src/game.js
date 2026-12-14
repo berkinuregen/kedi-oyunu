@@ -33,6 +33,8 @@ export function createGame({ storage, now, rng = Math.random }) {
     state: loaded.state,
     /** Sepet öncesi kayıt ilk kez yüklendi: arayüz hoş geldin penceresini gösterir. */
     welcome: loaded.welcome,
+    /** Eski kayıtta eşyalar yenilendiyse geri verilen mırlama (arayüz bir kez bildirir). */
+    renewedOnLoad: loaded.renewed || 0,
     on(event, fn) { (listeners[event] ||= []).push(fn); },
 
     unlocks() {

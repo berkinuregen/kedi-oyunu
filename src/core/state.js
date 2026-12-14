@@ -1,8 +1,9 @@
 import { ITEMS, VENUES } from '../data/items.js';
 import { ACHIEVEMENT_IDS } from './achievements.js';
 import { FREE_WELCOME, MAX_STARS } from './basket.js';
+import { renewTo } from './renew.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3; // 3: her mekânın kendi eşyaları (eski kayıtta eşyalar bir kez yenilenir)
 
 export function createState(now) {
   return {
@@ -40,10 +41,10 @@ const okNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 /** Kayıt metnini oyun durumuna çevirir. Bozuk kayıt oyunu çökertmez: yeni oyun döner. */
 export function deserialize(text, now) {
   const fresh = createState(now);
-  if (text === null || text === undefined) return { state: fresh, corrupt: false, welcome: false };
+  if (text === null || text === undefined) return { state: fresh, corrupt: false, welcome: false, renewed: 0 };
   try {
     const raw = JSON.parse(text);
-    if (!raw || typeof raw !== 'object' || (raw.version !== 1 && raw.version !== SAVE_VERSION)) throw new Error('sürüm');
+    if (!raw || typeof raw !== 'object' || ![1, 2, SAVE_VERSION].includes(raw.version)) throw new Error('sürüm');
     const state = createState(now);
     let welcome = false; // sepet öncesi kayıt: bir kerelik hoş geldin penceresi gösterilir
     for (const key of ['purrs', 'totalEarned', 'tapLevel', 'lastSeen', 'grownCats', 'lifetimeEarned', 'paws', 'bonusPaws', 'frenzyUntil']) {
@@ -130,8 +131,10 @@ export function deserialize(text, now) {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;
       if (raw.settings.lang === 'en' || raw.settings.lang === 'tr') state.settings.lang = raw.settings.lang;
     }
-    return { state, corrupt: false, welcome };
+    // mekân eşyaları öncesi kayıt: önceki mekânların eşyaları bir kez yenilenir (geri ödemeli)
+    const renewed = raw.version < 3 && state.venue !== 'sokak' ? renewTo(state, state.venue) : 0;
+    return { state, corrupt: false, welcome, renewed };
   } catch {
-    return { state: fresh, corrupt: true, welcome: false };
+    return { state: fresh, corrupt: true, welcome: false, renewed: 0 };
   }
 }

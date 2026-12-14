@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { createState, serialize, deserialize } from '../src/core/state.js';
+import { spentOn } from '../src/core/renew.js';
 
 const NOW = 1_800_000_000_000;
 
 describe('oyun durumu ve kayıt', () => {
   it('yeni oyun varsayılan değerlerle başlar', () => {
     const s = createState(NOW);
-    expect(s).toMatchObject({ version: 2, purrs: 0, totalEarned: 0, tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: NOW, settings: { sound: true, lang: null } });
+    expect(s).toMatchObject({ version: 3, purrs: 0, totalEarned: 0, tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: NOW, settings: { sound: true, lang: null } });
     expect(Object.values(s.items).every((n) => n === 0)).toBe(true);
     expect(Object.keys(s.items)).toHaveLength(45);
     expect(s).toMatchObject({
@@ -68,22 +69,51 @@ describe('oyun durumu ve kayıt', () => {
     expect(r.state.settings).toEqual({ sound: true, lang: null });
     expect(r.state.items.counter).toBe(0);
   });
-  it('v1 kayıt kayıpsız v2 olur', () => {
+  it('v1 kayıt (sokakta) kayıpsız v3 olur', () => {
     const v1 = {
-      version: 1, purrs: 70, totalEarned: 5000, items: { bowl: 12, box: 3 }, tapLevel: 2, venue: 'bahce',
+      version: 1, purrs: 70, totalEarned: 5000, items: { bowl: 12, box: 3 }, tapLevel: 2, venue: 'sokak',
       breeds: ['sarman', 'siyah'], kittens: [{ breed: 'siyah', born: 99 }], grownCats: 3, lastSeen: 42,
       settings: { sound: false, lang: 'en' },
     };
     const r = deserialize(JSON.stringify(v1), NOW);
     expect(r.corrupt).toBe(false);
     expect(r.state).toMatchObject({
-      version: 2, purrs: 70, totalEarned: 5000, lifetimeEarned: 5000, paws: 0, tapLevel: 2, venue: 'bahce',
+      version: 3, purrs: 70, totalEarned: 5000, lifetimeEarned: 5000, paws: 0, tapLevel: 2, venue: 'sokak',
       breeds: ['sarman', 'siyah'], kittens: [{ breed: 'siyah', born: 99 }], grownCats: 3, lastSeen: 42,
       settings: { sound: false, lang: 'en' }, upgrades: {}, achievements: [], frenzyUntil: 0,
     });
     expect(r.state.items.bowl).toBe(12);
     expect(r.state.items.box).toBe(3);
     expect(r.state.daily).toEqual({ lastDay: null, streak: 0 });
+  });
+  it('v2 kayıt kafede: sokak+bahçe eşyaları geri ödenir, kafe eşyaları kalır', () => {
+    const raw = { version: 2, venue: 'kafe', purrs: 10, totalEarned: 3e8, items: { bowl: 4, cushion: 2, counter: 3 }, upgrades: { cushion: 1 }, basket: { paid: 0, free: 0, pity: 0 } };
+    const r = deserialize(JSON.stringify(raw), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(r.renewed).toBeCloseTo(spentOn('bowl', 4, 0) + spentOn('cushion', 2, 1));
+    expect(r.state.purrs).toBeCloseTo(10 + r.renewed);
+    expect([r.state.items.bowl, r.state.items.cushion, r.state.items.counter]).toEqual([0, 0, 3]);
+    expect(r.state.upgrades).toEqual({});
+    expect(r.state.totalEarned).toBe(3e8);
+    expect(r.state.version).toBe(3);
+  });
+  it('göç bir kez olur: kaydedip yeniden yükleyince geri ödeme yok', () => {
+    const first = deserialize(JSON.stringify({ version: 2, venue: 'bahce', totalEarned: 6e4, items: { bowl: 4 }, basket: { paid: 0, free: 0, pity: 0 } }), NOW);
+    expect(first.renewed).toBeGreaterThan(0);
+    const again = deserialize(serialize(first.state), NOW);
+    expect(again.renewed).toBe(0);
+    expect(again.state.purrs).toBeCloseTo(first.state.purrs);
+  });
+  it('v2 kayıt sokakta: göç yok', () => {
+    const r = deserialize(JSON.stringify({ version: 2, venue: 'sokak', items: { bowl: 4 }, basket: { paid: 0, free: 0, pity: 0 } }), NOW);
+    expect(r.renewed).toBe(0);
+    expect(r.state.items.bowl).toBe(4);
+  });
+  it('v3 kayıtta yeni eşya kimlikleri okunur, geçmiş eşya dokunulmaz', () => {
+    const r = deserialize(JSON.stringify({ version: 3, venue: 'bahce', items: { bowl_bahce: 7 }, upgrades: { bowl_bahce: 1 }, basket: { paid: 0, free: 0, pity: 0 } }), NOW);
+    expect(r.renewed).toBe(0);
+    expect(r.state.items.bowl_bahce).toBe(7);
+    expect(r.state.upgrades.bowl_bahce).toBe(1);
   });
   it('v2 alanları kaydet → yükle korunur', () => {
     const s = createState(NOW);

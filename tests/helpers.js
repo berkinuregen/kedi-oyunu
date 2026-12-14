@@ -3,7 +3,7 @@ import { ITEMS } from '../src/data/items.js';
 /** Testler için elle kurulmuş oyun durumu (Task 3'teki createState ile aynı şekil). */
 export function makeState(over = {}) {
   return {
-    version: 2, purrs: 0, totalEarned: 0, lifetimeEarned: 0, paws: 0, bonusPaws: 0,
+    version: 3, purrs: 0, totalEarned: 0, lifetimeEarned: 0, paws: 0, bonusPaws: 0,
     items: Object.fromEntries(ITEMS.map((i) => [i.id, 0])),
     tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: 0,
     settings: { sound: true, lang: null },
