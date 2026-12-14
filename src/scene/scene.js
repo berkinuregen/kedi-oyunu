@@ -38,6 +38,7 @@ export function createScene(canvas, assets) {
   let venue = null;
   const cats = new Map(); // breedId → {x, y, dir, target, anim, t, frame, until}
   const hearts = [];
+  const bounces = new Map(); // eşya kimliği → geliştirme zıplamasının süresi (sn)
   const puffs = []; // eşya alınınca çıkan toz
   const kittens = new Map(); // anahtar → {breed, x, y, dir, target, anim, ..., leaving}
   const people = []; // {id, bag, x, dir, t, used}
@@ -457,6 +458,7 @@ export function createScene(canvas, assets) {
         if (m.y < 60) m.y = 200;
         if (m.x < 0) m.x += SCENE_W; if (m.x > SCENE_W) m.x -= SCENE_W;
       }
+      for (const [id, bt] of bounces) { if (bt + dt >= 0.3) bounces.delete(id); else bounces.set(id, bt + dt); }
       for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
       while (puffs.length && puffs[0].t > 0.6) puffs.shift();
       for (const sp of sparkles) sp.t += dt;
@@ -475,8 +477,11 @@ export function createScene(canvas, assets) {
       const drawables = [];
       for (const [itemId, pos] of Object.entries(layout.itemSlots)) {
         if ((state.items[itemId] || 0) < 1) continue;
-        const img = assets.items[itemId];
-        drawables.push({ y: pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2), pos.y - img.height) });
+        const img = assets.items[itemId][Math.min(4, state.upgrades?.[itemId] || 0)];
+        // geliştirme kutlamasında görsel ~300 ms içinde 3 sahne pikseli zıplar (tam piksel)
+        const bt = bounces.get(itemId);
+        const lift = bt === undefined ? 0 : Math.round(3 * Math.sin(Math.min(1, bt / 0.3) * Math.PI));
+        drawables.push({ y: pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2), pos.y - img.height - lift) });
       }
       for (const [id, cat] of cats) {
         if (cat.phase === 'wait') continue;
@@ -607,6 +612,19 @@ export function createScene(canvas, assets) {
         const a = rand(Math.PI, Math.PI * 2);
         const v = rand(15, 40);
         puffs.push({ x: pos.x, y: pos.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c: i % 3 ? '#fff4e6' : '#ffd35c' });
+      }
+    },
+
+    /** Geliştirme alınınca: eşyanın slotunda altın parıltı ve görselin kısa zıplaması. */
+    celebrateUpgrade(itemId) {
+      const pos = VENUE_LAYOUT[this.state?.venue]?.itemSlots[itemId];
+      if (!pos) return;
+      bounces.set(itemId, 0);
+      const h = assets.items[itemId]?.[Math.min(4, this.state?.upgrades?.[itemId] || 0)]?.height ?? 16;
+      for (let i = 0; i < 18; i++) {
+        const a = rand(0, Math.PI * 2);
+        const v = rand(12, 34);
+        puffs.push({ x: pos.x + rand(-6, 6), y: pos.y - h / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 14, t: 0, c: i % 3 ? '#ffd35c' : '#fff4c2' });
       }
     },
 

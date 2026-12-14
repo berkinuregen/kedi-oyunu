@@ -1,10 +1,12 @@
-import { el, icon } from './dom.js';
+import { el, icon, withIcons } from './dom.js';
 
 const MAX_TOASTS = 3;
 
 /** Kısa bildirim. HUD'un hemen altındaki #toasts kutusunda çıkar; HUD büyüyünce (pati, coşku rozeti) o da aşağı kayar, rozetleri örtmez. */
 export function showToast(text, iconName) {
-  const node = el('div.toast', {}, iconName ? icon(iconName, '.x2') : null, el('span', {}, text));
+  // iconName bir ad ya da hazır bir düğüm (ör. eşya görseli) olabilir; ★ piksel ikonla çizilir
+  const lead = typeof iconName === 'string' ? icon(iconName, '.x2') : iconName;
+  const node = el('div.toast', {}, lead || null, el('span', {}, ...withIcons(text)));
   const box = document.getElementById('toasts') || document.body;
   box.append(node);
   // aynı anda en fazla 3 bildirim: fazlası sahneyi kapatmasın, en eskisi gider

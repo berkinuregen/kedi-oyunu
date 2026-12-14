@@ -1,5 +1,5 @@
 import BREEDS from './data/breeds.json';
-import { ITEMS, VENUES } from './data/items.js';
+import { ITEMS, VENUES, itemArt } from './data/items.js';
 import { createGame, adoptRow, FRENZY_MS } from './game.js';
 import { FRENZY_MULT } from './core/economy.js';
 import { storage } from './platform/storage.js';
@@ -16,7 +16,7 @@ import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
 import { VENUE_THRESHOLDS } from './core/progress.js';
-import { el, icon } from './ui/dom.js';
+import { el, icon, assetUrl, pixelFit } from './ui/dom.js';
 import PEOPLE from './data/people.json';
 
 const SAVE_EVERY_MS = 10_000;
@@ -113,6 +113,10 @@ async function start() {
     }
   }
   game.on('purchase', (id) => scene.puff(id));
+  game.on('upgrade', ({ itemId, tier }) => later(() => {
+    scene.celebrateUpgrade(itemId);
+    showToast(t(lang(), 'upgrade.toast', { item: t(lang(), `item.${itemId}.name`), n: tier }), pixelFit(el('img.toast-item', { src: assetUrl(itemArt(itemId, tier)), alt: '' }), 32, assetUrl(itemArt(itemId, 0))));
+  }));
 
   // Kedi Sepeti açılışı. `opening` açık katman varken ikinci açılışı engeller (hızlı çift dokunuş);
   // katman açıkken olan sahne kutlaması ve başarım bildirimleri katman kapanınca gösterilir.

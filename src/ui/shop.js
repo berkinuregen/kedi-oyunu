@@ -3,6 +3,7 @@ import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
 import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
 import { t } from '../core/i18n.js';
+import { itemArt } from '../data/items.js';
 import { createAdoptCard } from './adopt.js';
 
 export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
@@ -14,14 +15,14 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
   let stripKey = '';
 
   /** Satır: ikon kutusu, yazılar, adet ve fiyat düğmesi (kilitliyken kalp yerine kilit ikonu). */
-  function rowNode({ src, art, onClick }) {
+  function rowNode({ src, refSrc, art, onClick }) {
     const name = el('div.row-name');
     const desc = el('div.row-effect');
     const detail = el('div.row-detail');
     const owned = el('div.row-owned');
     const cost = el('span.row-cost');
     const btn = el('button.row-buy', { onClick }, icon('heart'), icon('lock'), cost);
-    const img = art || pixelFit(el('img.row-icon', { src, alt: '' }), 44);
+    const img = art || pixelFit(el('img.row-icon', { src, alt: '' }), 44, refSrc);
     const node = el('div.row', {}, el('div.row-icon-wrap', {}, img), el('div.row-text', {}, name, desc, detail), owned, btn);
     return { node, name, desc, detail, owned, cost, btn, img };
   }
@@ -37,7 +38,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
     root.append(tapRow.node);
     rows = {};
     for (const r of shopRows(state, lang)) {
-      rows[r.id] = rowNode({ src: assetUrl(`items/${r.id}.png`), onClick: (e) => onBuy(r.id, e) });
+      rows[r.id] = rowNode({ src: assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0)), refSrc: assetUrl(itemArt(r.id, 0)), onClick: (e) => onBuy(r.id, e) });
       root.append(rows[r.id].node);
     }
     root.append(adoptCard.node);
@@ -57,9 +58,13 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
         for (const u of list) {
           const cost = el('span.row-cost');
           const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, icon('heart'), cost);
-          const img = pixelFit(el('img.row-icon', { src: assetUrl(`items/${u.id}.png`), alt: '' }), 28);
+          // şimdiki kademe → ok → alınacak kademe (28 px kutuda tam piksel)
+          const cur = pixelFit(el('img.row-icon', { src: assetUrl(itemArt(u.id, u.tier - 1)), alt: '' }), 28, assetUrl(itemArt(u.id, 0)));
+          const next = pixelFit(el('img.row-icon', { src: assetUrl(itemArt(u.id, u.tier)), alt: '' }), 28, assetUrl(itemArt(u.id, 0)));
           tiles.append(el('div.upgrade-row', { 'data-item': u.id },
-            el('div.upgrade-head', {}, el('div.row-icon-wrap', {}, img), el('div.row-name', {}, u.name)),
+            el('div.upgrade-head', {},
+              el('div.upgrade-art', {}, el('div.row-icon-wrap', {}, cur), el('span.upgrade-arrow', {}, '→'), el('div.row-icon-wrap', {}, next)),
+              el('div.row-name', {}, u.name)),
             btn));
         }
       }
@@ -93,6 +98,9 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
         v.cost.textContent = r.locked ? '' : formatNumber(r.cost);
         v.btn.disabled = !r.affordable;
         v.node.classList.toggle('locked', r.locked);
+        // geliştirme alınınca ikon yeni kademe görseline geçer
+        const want = assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0));
+        if (v.img.getAttribute('src') !== want) { v.img.setAttribute('src', want); pixelFit(v.img, 44, assetUrl(itemArt(r.id, 0))); }
       }
     },
   };

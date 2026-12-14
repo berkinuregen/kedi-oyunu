@@ -127,6 +127,7 @@ export function createGame({ storage, now, rng = Math.random }) {
     buyUpgrade(itemId) {
       if (!buyUpgrade(game.state, itemId)) return false;
       emit('purchase', itemId);
+      emit('upgrade', { itemId, tier: game.state.upgrades[itemId] });
       game.unlocks();
       return true;
     },

@@ -355,4 +355,20 @@ describe('altın kedi ve coşku', () => {
     expect(r.amount).toBeCloseTo(200, -1); // 20 sn × 10/sn; ×5 olsaydı 1000
   });
 });
+
+  it('geliştirme alınınca tam bir kez upgrade olayı yayılır; yetersiz parada yayılmaz', () => {
+    const g = gameWith({ items: { ...createState(T0).items, bowl: 10 }, purrs: 10 });
+    const got = [];
+    g.on('upgrade', (e) => got.push(e));
+    expect(g.buyUpgrade('bowl')).toBe(false);
+    expect(got).toEqual([]);
+    g.state.purrs = 1000;
+    expect(g.buyUpgrade('bowl')).toBe(true);
+    expect(got).toEqual([{ itemId: 'bowl', tier: 1 }]);
+  });
+  it('upgradeRows her satırda alınacak kademeyi verir', () => {
+    const s = makeState();
+    s.items.bowl = 25; s.upgrades.bowl = 1;
+    expect(upgradeRows(s, 'tr')[0]).toMatchObject({ id: 'bowl', tier: 2 });
+  });
 });

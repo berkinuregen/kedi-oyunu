@@ -84,6 +84,7 @@
   "colony": "Colony: {n} cats, +{p}% production",
   "upgrade.name": "{item} ×2",
   "upgrades.title": "Upgrades",
+  "upgrade.toast": "{item} ★{n}",
   "adopt.title": "Rehome the Cats",
   "adopt.gain": "Golden paws +{n} (now +{p}% production)",
   "adopt.next": "Next paw: ♥{n} more",

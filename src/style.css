@@ -166,8 +166,11 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .upgrade-list::-webkit-scrollbar { display: none; }
 .upgrade-row { flex: 0 0 auto; width: 150px; scroll-snap-align: start; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .upgrade-head { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.upgrade-art { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.upgrade-arrow { color: var(--gold); font-weight: 700; font-size: 17px; line-height: 1; }
+.toast-item { image-rendering: pixelated; flex: 0 0 auto; }
 .upgrade-row .row-icon-wrap { width: 32px; height: 32px; }
-.upgrade-row .row-name { font-size: 17px; }
+.upgrade-row .row-name { font-size: 15px; line-height: 1.1; min-width: 0; }
 .upgrade-row .row-buy { margin-top: auto; width: 100%; min-height: 44px; font-size: 19px; }
 
 /* ---------- Kedileri Sahiplendir kartı ---------- */

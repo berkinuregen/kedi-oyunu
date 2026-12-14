@@ -26,13 +26,24 @@ export function withIcons(text) {
 }
 
 /** Piksel çizimi kutuya sığan en büyük TAM SAYI katıyla büyütür (1.4× gibi kesirli büyütme pikselleri bozar). */
-export function pixelFit(img, box) {
+export function pixelFit(img, box, refSrc) {
+  // refSrc: katı ölçek bu görselin boyutundan hesaplanır (kademeler arasında ikon boyu zıplamasın)
+  const ref = refSrc ? new Image() : null;
+  if (ref) ref.src = refSrc;
   const apply = () => {
-    const k = Math.max(1, Math.floor(Math.min(box / img.naturalWidth, box / img.naturalHeight)));
+    // kademe görseli en çok +4 px büyür: ölçek ona göre seçilir, hem sığar hem kademeler arasında zıplamaz
+    const rw = ref ? ref.naturalWidth + 4 : img.naturalWidth;
+    const rh = ref ? ref.naturalHeight + 4 : img.naturalHeight;
+    const k = Math.max(1, Math.floor(Math.min(box / rw, box / rh)));
     img.style.width = `${img.naturalWidth * k}px`;
     img.style.height = `${img.naturalHeight * k}px`;
   };
-  if (img.complete && img.naturalWidth) apply();
-  else img.addEventListener('load', apply, { once: true });
+  const ready = () => img.complete && img.naturalWidth && (!ref || (ref.complete && ref.naturalWidth));
+  if (ready()) apply();
+  else {
+    const once = () => { if (ready()) apply(); };
+    img.addEventListener('load', once);
+    ref?.addEventListener('load', once);
+  }
   return img;
 }

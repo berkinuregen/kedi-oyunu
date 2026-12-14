@@ -84,6 +84,7 @@
   "colony": "Koloni: {n} kedi, +{p}% üretim",
   "upgrade.name": "{item} ×2",
   "upgrades.title": "Geliştirmeler",
+  "upgrade.toast": "{item} ★{n}",
   "adopt.title": "Kedileri Sahiplendir",
   "adopt.gain": "+{n} altın pati (şu an +{p}% üretim)",
   "adopt.next": "Bir sonraki pati için: ♥{n} daha",

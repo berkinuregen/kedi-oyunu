@@ -20,3 +20,9 @@ export const ITEMS = [
 export const VENUES = ['sokak', 'bahce', 'kafe', 'cati', 'otel'];
 
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+
+/** Eşyanın kademe görselinin yolu (BASE_URL'siz; çağıran önekler). Kademe 0..4 aralığına sıkıştırılır. */
+export function itemArt(id, tier = 0) {
+  const k = Math.min(4, Math.max(0, Math.floor(tier) || 0));
+  return k === 0 ? `items/${id}.png` : `items/${id}-t${k}.png`;
+}

@@ -61,3 +61,14 @@ describe('geliştirmeler', () => {
     expect(buyUpgrade(s, 'bowl')).toBe(false);
   });
 });
+
+describe('eşya görseli yolu', () => {
+  it('kademe 0 eski yol, diğerleri -t{n}; aralık dışı sıkıştırılır', async () => {
+    const { itemArt } = await import('../src/data/items.js');
+    expect(itemArt('bowl', 0)).toBe('items/bowl.png');
+    expect(itemArt('bowl', 3)).toBe('items/bowl-t3.png');
+    expect(itemArt('bowl', 9)).toBe('items/bowl-t4.png');
+    expect(itemArt('bowl', -2)).toBe('items/bowl.png');
+    expect(itemArt('bowl')).toBe('items/bowl.png');
+  });
+});
