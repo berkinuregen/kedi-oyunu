@@ -16,7 +16,7 @@ import { createBasketCard, showOdds, showOpening, preloadBasketFx, albumBadge } 
 import { showModal } from './ui/modal.js';
 import { showToast, floatText, burstAt } from './ui/toast.js';
 import { audio } from './audio.js';
-import { VENUE_THRESHOLDS } from './core/progress.js';
+import { VENUE_PRICES, nextVenue, venueCost, moveVenue } from './core/progress.js';
 import { el, icon, assetUrl, pixelFit, setArtSrc } from './ui/dom.js';
 import PEOPLE from './data/people.json';
 
@@ -27,7 +27,7 @@ const OFFLINE_MODAL_MIN_SEC = 60;
 const TEST_TOOLS = import.meta.env.DEV || import.meta.env.VITE_TEST_TOOLS === '1';
 
 const game = createGame({ storage, now: Date.now() });
-if (import.meta.env.DEV) applyDebugParams(game);
+const debugVenue = import.meta.env.DEV ? applyDebugParams(game) : null;
 audio.setEnabled(game.state.settings.sound);
 const lang = () => game.state.settings.lang ?? detectLang(navigator.language);
 
@@ -57,6 +57,7 @@ async function start() {
     onBuyUpgrade: (id, ev) => { if (game.buyUpgrade(id)) celebrate(ev); },
     onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
     onAdopt: () => confirmAdopt(),
+    onMoveVenue: (ev) => { if (game.moveVenue()) celebrate(ev); },
   });
   // albüm sekmesi: üstte Kedi Sepeti kartı (kendi küçük güncellemesi), altında albüm
   const albumTab = document.getElementById('tab-album');
@@ -348,6 +349,7 @@ async function start() {
     selectTab('album');
   }
   welcome(game.resume(Date.now()));
+  if (debugVenue) debugMoveTo(game, debugVenue);
 
   // kayıt
   setInterval(() => game.save(Date.now()), SAVE_EVERY_MS);
@@ -404,9 +406,8 @@ function applyDebugParams(g) {
   if (q.get('debug') !== '1') return;
   const purrs = Number(q.get('purrs'));
   if (purrs > 0) { g.state.purrs = purrs; g.state.totalEarned = Math.max(g.state.totalEarned, purrs); }
-  const thresholds = VENUE_THRESHOLDS;
+  const thresholds = VENUE_PRICES;
   const venue = q.get('venue');
-  if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
   g.state.lifetimeEarned = Math.max(g.state.lifetimeEarned, g.state.totalEarned);
   // items=N: hedef mekâna kadar (dahil) bütün eşyalardan N adet; taşınınca geçmiş mekânlarınki yenilenir
   const items = Number(q.get('items'));
@@ -418,5 +419,16 @@ function applyDebugParams(g) {
   for (let i = 0; i < Math.min(3, kittens || 0); i++) {
     g.state.kittens.push({ breed: g.state.breeds[i % g.state.breeds.length], born: Date.now() - i * 20 * 60 * 1000 });
   }
-  // açılışlar resume() içinde, olay dinleyicileri kurulduktan sonra işlenir
+  // venue=: mekân dinleyiciler kurulduktan sonra satın alınır (taşınma penceresi bir kez çıkar)
+  return thresholds[venue] ? venue : null;
+}
+
+/** Yalnızca geliştirmede: hedef mekâna kadar parasını verip taşınır; son taşınma olay yayar. */
+function debugMoveTo(g, venue) {
+  while (g.state.venue !== venue && nextVenue(g.state)) {
+    const next = nextVenue(g.state);
+    g.state.purrs += venueCost(next);
+    if (next === venue) g.moveVenue();
+    else moveVenue(g.state);
+  }
 }

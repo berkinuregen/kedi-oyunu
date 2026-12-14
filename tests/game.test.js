@@ -1,6 +1,6 @@
 import VENUE_LAYOUT from '../src/data/venues.json';
 import { describe, it, expect } from 'vitest';
-import { createGame, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
+import { createGame, venueRow, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
 import { FRENZY_MS } from '../src/game.js';
 import { makeState } from './helpers.js';
@@ -45,15 +45,20 @@ describe('oyun', () => {
     expect(events).toEqual([]);
     expect(g.state.breeds).toEqual(['sarman']);
   });
-  it('yeni mekâna ilk ulaşınca +1 bedava sepet (atlanan mekânlar da sayılır)', () => {
+  it('mekân satın alınınca +1 bedava sepet ve taşınma olayı; kazanç tek başına taşımaz', () => {
     const g = gameWith({});
-    g.addPurrs(5e4);
-    expect(g.state.venue).toBe('bahce');
+    const unlocks = [];
+    g.on('unlock', (r) => unlocks.push(r));
+    g.addPurrs(3e8);
+    expect(g.state.venue).toBe('sokak');
+    expect(unlocks).toEqual([]);
+    expect(g.moveVenue()).toMatchObject({ venue: 'bahce' });
     expect(g.state.basket.free).toBe(1);
-    g.addPurrs(1);
-    expect(g.state.basket.free).toBe(1); // aynı mekân tekrar vermez
-    g.addPurrs(2e8);
+    expect(g.moveVenue()).toMatchObject({ venue: 'kafe' });
     expect(g.state.basket.free).toBe(2);
+    expect(unlocks.map((r) => r.venue)).toEqual(['bahce', 'kafe']);
+    expect(g.moveVenue()).toBeNull(); // çatı 5e12: para yetmez
+    expect(g.state.venue).toBe('kafe');
   });
   it('her 5. altın kedi dokunuşunda +1 bedava sepet', () => {
     const g = gameWith({ stats: { ...createState(T0).stats, golden: 3 } });
@@ -69,17 +74,19 @@ describe('oyun', () => {
     const ev = [];
     g.on('freeBasket', (e) => ev.push(e));
     g.golden(T0); // 5. dokunuş
-    g.addPurrs(5e4); // bahçe
+    g.addPurrs(5e4); g.moveVenue(); // bahçe
     g.state.daily = { lastDay: new Date(T0 - 86_400_000).toISOString().slice(0, 10), streak: 6 };
     g.claimDaily(T0);
     expect(ev).toEqual([{ n: 1, reason: 'golden' }, { n: 1, reason: 'venue' }, { n: 1, reason: 'daily' }]);
   });
-  it('atlanan mekânlar tek olayda toplanır; olay yoksa (4. dokunuş, 3. gün) hiç yayılmaz', () => {
+  it('olay yoksa (4. dokunuş, eşik aşılması) bedava sepet yayılmaz', () => {
     const g = gameWith({});
     const ev = [];
     g.on('freeBasket', (e) => ev.push(e));
     g.addPurrs(2e8);
-    expect(ev).toEqual([{ n: 2, reason: 'venue' }]);
+    expect(ev).toEqual([]);
+    g.moveVenue();
+    expect(ev).toEqual([{ n: 1, reason: 'venue' }]);
     g.golden(T0);
     expect(ev.length).toBe(1);
   });
@@ -188,14 +195,15 @@ describe('yavrular oyunda', () => {
 });
 
 describe('test parası', () => {
-  it('addPurrs mırlama ve toplam kazancı artırır, mekân açılışını tetikler', () => {
+  it('addPurrs mırlama ve toplam kazancı artırır, taşımaz', () => {
     const g = gameWith({});
     const unlocks = [];
     g.on('unlock', (r) => unlocks.push(r));
     g.addPurrs(60_000);
     expect(g.state.purrs).toBe(60_000);
     expect(g.state.totalEarned).toBe(60_000);
-    expect(unlocks.some((r) => r.venue === 'bahce')).toBe(true);
+    expect(unlocks).toEqual([]);
+    expect(g.state.venue).toBe('sokak');
   });
 });
 
@@ -387,6 +395,17 @@ describe('eşya yerleşimi (oyun)', () => {
     const g = gameWith({ venue: 'bahce' });
     expect(g.moveItem('bowl', { x: 40, y: 180 }, 12)).toBeNull();
     expect(g.state.placements.bahce).toBeUndefined();
+  });
+});
+
+describe('mekân satırı', () => {
+  it('sıradaki mekânın adı ve fiyatı; para yetince alınabilir; otelde yok', () => {
+    const r = venueRow(makeState({ purrs: 2e4 }), 'tr');
+    expect(r).toMatchObject({ venue: 'bahce', cost: 2.5e4, affordable: false });
+    expect(r.name).toContain('Arka Bahçe');
+    expect(venueRow(makeState({ purrs: 2.5e4 }), 'tr').affordable).toBe(true);
+    expect(venueRow(makeState({ venue: 'otel', purrs: 1e20 }), 'en')).toBeNull();
+    expect(venueRow(makeState({ venue: 'kafe' }), 'en').name).toContain('Rooftop');
   });
 });
 

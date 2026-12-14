@@ -1,16 +1,17 @@
 import { el, assetUrl, icon, pixelFit, setArtSrc } from './dom.js';
 import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
-import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
+import { shopRows, upgradeRows, venueRow, tapRow as tapInfo } from '../game.js';
 import { t } from '../core/i18n.js';
 import { itemArt } from '../data/items.js';
 import { createAdoptCard } from './adopt.js';
 
-export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
+export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMoveVenue }) {
   const adoptCard = createAdoptCard({ onAdopt });
   let key = '';
   let rows = {};
   let tapRow = null;
+  let venueNode = null; // sıradaki mekân satırı (otelde yok)
   let strip = null;
   let stripKey = '';
 
@@ -36,6 +37,15 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
     const cat = el('div.row-icon-cat', { style: { backgroundImage: `url(${assetUrl('cats/sarman/meow.png')})` } });
     tapRow = rowNode({ art: cat, onClick: (e) => onBuyTap(e) });
     root.append(tapRow.node);
+    // sıradaki mekân: küçük resmi mekânın zemininden bir kesit
+    const vr = venueRow(state, lang);
+    venueNode = null;
+    if (vr) {
+      const art = el('div.row-icon-venue', { style: { backgroundImage: `url(${assetUrl(`venues/${vr.venue}.png`)})` } });
+      venueNode = rowNode({ art, onClick: (e) => onMoveVenue(e) });
+      venueNode.node.classList.add('venue-row');
+      root.append(venueNode.node);
+    }
     rows = {};
     for (const r of shopRows(state, lang)) {
       rows[r.id] = rowNode({ src: assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0)), refSrc: assetUrl(itemArt(r.id, 0)), onClick: (e) => onBuy(r.id, e) });
@@ -90,6 +100,14 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
       tapRow.owned.textContent = t(lang, 'level', { n: state.tapLevel });
       tapRow.cost.textContent = formatNumber(tapCost);
       tapRow.btn.disabled = state.purrs < tapCost;
+      const vr = venueRow(state, lang);
+      if (venueNode && vr) {
+        venueNode.name.textContent = vr.name;
+        venueNode.desc.textContent = vr.effect;
+        venueNode.detail.textContent = vr.detail;
+        venueNode.cost.textContent = formatNumber(vr.cost);
+        venueNode.btn.disabled = !vr.affordable;
+      }
       for (const r of shopRows(state, lang)) {
         const v = rows[r.id];
         v.name.textContent = r.locked ? r.lockedLabel : r.name;

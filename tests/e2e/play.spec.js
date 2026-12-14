@@ -52,11 +52,11 @@ test('eşya alımı cins açmaz; bedava sepet verilip açılınca kedi gelir', a
 test('15 mırlamayla kap alınır ve yenilemeden sonra durur', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 16; i++) await tapFloor(page);
-  await page.locator('.row').nth(1).locator('.row-buy').tap();
-  await expect(page.locator('.row').nth(1).locator('.row-owned')).toHaveText('x1');
+  await page.locator('.row:not(.venue-row)').nth(1).locator('.row-buy').tap();
+  await expect(page.locator('.row:not(.venue-row)').nth(1).locator('.row-owned')).toHaveText('x1');
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await page.reload();
-  await expect(page.locator('.row').nth(1).locator('.row-owned')).toHaveText('x1');
+  await expect(page.locator('.row:not(.venue-row)').nth(1).locator('.row-owned')).toHaveText('x1');
   expect(page.errors).toEqual([]);
 });
 
@@ -74,7 +74,7 @@ test('otele taşınınca eski eşyalar yenilenir, 15 eşya sahnede', async ({ pa
 });
 
 test('bahçe açılınca taşınma penceresi çıkar', async ({ page }, info) => {
-  await page.goto('/?debug=1&purrs=1e6');
+  await page.goto('/?debug=1&purrs=1e6&venue=bahce');
   await expect(page.locator('.modal h2')).toHaveText(/Arka Bahçe|Backyard/);
   await page.screenshot({ path: `docs/ekranlar/${info.project.name}-bahce-acildi.png` });
   await page.locator('.modal .primary').tap();
@@ -95,7 +95,7 @@ test('sahne bütün ekranı boşluksuz kaplar', async ({ page }) => {
 });
 
 test('kediler yürüyerek yer değiştirir', async ({ page }) => {
-  await page.goto('/?debug=1&purrs=1e6');
+  await page.goto('/?debug=1&purrs=1e6&venue=bahce');
   await page.locator('.modal .primary').tap();
   const shot = () => page.locator('#scene').evaluate((c) => c.toDataURL());
   const a = await shot();
@@ -120,8 +120,8 @@ test('panel tutamakla küçülür, sekmeye dokununca açılır', async ({ page }
 
 test('eşya satırları ne işe yaradığını yazar', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.row').nth(1).locator('.row-effect')).toHaveText(/\+0\.1/);
-  await expect(page.locator('.row').nth(0).locator('.row-effect')).toHaveText(/\+1 → \+2/);
+  await expect(page.locator('.row:not(.venue-row)').nth(1).locator('.row-effect')).toHaveText(/\+0\.1/);
+  await expect(page.locator('.row:not(.venue-row)').nth(0).locator('.row-effect')).toHaveText(/\+1 → \+2/);
 });
 
 test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
@@ -167,7 +167,7 @@ test('test parası düğmesi mırlama ekler', async ({ page }) => {
 });
 
 test('kediler tırmalama oyuncağına zıplar, köpek geçer', async ({ page }) => {
-  await page.goto('/?debug=1&purrs=1e6');
+  await page.goto('/?debug=1&purrs=1e6&venue=bahce');
   await page.locator('.modal .primary').tap();
   await page.evaluate(() => { const g = window.__kedi.game; g.state.purrs = 1e6; g.buy('scratcher'); window.__kedi.scene.spawnDog(); });
   await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugPerches().perches)).toBe(1);
@@ -211,8 +211,7 @@ test('kedileri sahiplendir: kart etkinleşir, onaylanınca pati gelir, albüm ka
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('.adopt-btn')).toBeDisabled();
   await page.locator('#tabs button[data-tab="settings"]').tap();
-  await page.getByRole('button', { name: '+1B' }).tap();
-  await page.locator('.modal .primary').tap(); // mekân açıldı penceresi
+  await page.getByRole('button', { name: '+1B' }).tap(); // kazanç artık mekân açmaz: pencere çıkmaz
   await expect(page.locator('.modal-overlay')).toHaveCount(0);
   await page.locator('#tabs button[data-tab="items"]').tap();
   await card.scrollIntoViewIfNeeded();
@@ -630,9 +629,10 @@ test('kademe görseli 404 verirse mağaza, kart ve bildirim ikonu kademe 0a dü�
 const FINAL = '.superpowers/sdd/2026-12-14-esya-gorunumleri/final-screens';
 
 test('geliştirme kartı: uzun adlar taşmaz, kademe ikonları okunur boyda; ★ bildirimi rakama yapışmaz', async ({ page }, info) => {
-  await page.goto('/');
+  await page.goto('/?debug=1&venue=otel');
   await sceneSettled(page);
-  // 1e15 mırlama oteli açar; yalnızca otelin eşyaları geliştirilir: kademe 0→1 (kase), 2→3 (sütun), 3→4 (çay seti) + yumak, ağaç
+  await page.locator('.modal .primary').tap();
+  // otelde yalnızca otelin eşyaları geliştirilir: kademe 0→1 (kase), 2→3 (sütun), 3→4 (çay seti) + yumak, ağaç
   const TIERS = { bowl_otel: 0, scratcher_otel: 2, espresso_otel: 3, yarn_otel: 0, cattree_otel: 1 };
   for (const [id, tier] of Object.entries(TIERS)) {
     await page.evaluate(([id, tier]) => {
@@ -855,5 +855,23 @@ test('sürüklerken oyun sıfırlanırsa eşya yeni oyuna konmaz', async ({ page
   });
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => window.__kedi.game.state.placements)).toEqual({});
+  expect(page.errors).toEqual([]);
+});
+
+test('mekân satırı: para yetmezken kapalı, ödenince bahçeye taşınır', async ({ page }, info) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const row = page.locator('.venue-row');
+  await expect(row.locator('.row-name')).toHaveText(/Arka Bahçe|Backyard/);
+  await expect(row.locator('.row-buy')).toBeDisabled();
+  await page.evaluate(() => window.__kedi.game.addPurrs(3e4));
+  await expect(row.locator('.row-buy')).toBeEnabled();
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-mekan-satiri.png` });
+  await row.locator('.row-buy').tap();
+  await expect(page.locator('.modal h2')).toHaveText(/Arka Bahçe|Backyard/);
+  expect(await page.evaluate(() => window.__kedi.game.state.venue)).toBe('bahce');
+  expect(await page.evaluate(() => window.__kedi.game.state.purrs)).toBeLessThan(5100);
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.venue-row .row-name')).toHaveText(/Kedi Kafe|Cat Caf/);
   expect(page.errors).toEqual([]);
 });

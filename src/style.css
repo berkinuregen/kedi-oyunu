@@ -30,7 +30,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
   font-family: 'Jersey 15', -apple-system, system-ui, sans-serif; font-synthesis: none; font-size: 18px;
   -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
-img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rendering: crisp-edges; }
+img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* ---------- 9-dilim çerçeveler (border-image) ---------- */
 .row, .setting, .album-card, .ach-card, .upgrade-row, .adopt-card, .daily-box, .toast {
@@ -146,6 +146,7 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .row-icon-wrap { flex: none; width: 48px; height: 48px; background: #352c4d; box-shadow: inset 2px 2px 0 #241d38, inset -2px -2px 0 #5a4a82;
   display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .row-icon { display: block; }
+.row-icon-venue { width: 44px; height: 44px; background-repeat: no-repeat; background-size: 112px 320px; background-position: -34px -150px; }
 .row-icon-cat { width: 38px; height: 28px; background-repeat: no-repeat; background-size: 400px 100px; background-position: -32px -36px; }
 .row.locked .row-icon { filter: brightness(0) opacity(.4); }
 .row-text { flex: 1 1 auto; min-width: 0; }

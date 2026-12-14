@@ -6,7 +6,7 @@ import {
   buyItem, buyTapUpgrade, earn,
 } from '../src/core/economy.js';
 import { availableUpgrades, buyUpgrade } from '../src/core/upgrades.js';
-import { checkUnlocks } from '../src/core/progress.js';
+import { moveVenue, nextVenue, venueCost } from '../src/core/progress.js';
 import { VENUES, itemsOfVenue } from '../src/data/items.js';
 import { pawsAvailable, adopt } from '../src/core/prestige.js';
 import { checkAchievements } from '../src/core/achievements.js';
@@ -48,6 +48,17 @@ function basketBot(rng) {
 
 const TAPS_PER_SEC = 2;
 
+/**
+ * Oyuncunun mekân kararı: bu turdaki kazancı mekânın fiyatına ulaşınca (eskiden kendiliğinden taşındığı an)
+ * eşya almayı bırakıp biriktirir, para yetince taşınır. saving: o adımda alışveriş yapılmaz.
+ */
+function venueStep(s) {
+  const next = nextVenue(s);
+  if (!next || s.totalEarned < venueCost(next)) return { saving: false, venue: null };
+  const r = moveVenue(s);
+  return { saving: !r, venue: r?.venue ?? null };
+}
+
 /** Saniyede 2 dokunan, her an en verimli hedefi (eşya, geliştirme, sevgi eli) bekleyip alan oyuncu. */
 function simulate(maxMinutes, seed = 2024) {
   const s = makeState();
@@ -60,13 +71,14 @@ function simulate(maxMinutes, seed = 2024) {
     const income = (productionPerSec(s) + TAPS_PER_SEC * tapValue(s)) * dt;
     earn(s, income);
     const before = productionPerSec(s, { frenzy: false });
-    const { venue } = checkUnlocks(s); // taşınınca eski eşyalar yenilenir, harcanan geri gelir
+    const { venue, saving } = venueStep(s); // taşınınca eski eşyalar yenilenir, harcanan geri gelir
     if (venue) {
       unlockedAt[venue] = t / 60;
       grantFreeBaskets(s, 1); // yeni mekâna ilk ulaşma bedava sepet verir
       watch.push({ venue, at: t, before });
     }
     for (const w of watch) if (w.after === undefined && t - w.at >= 120) w.after = productionPerSec(s, { frenzy: false });
+    if (saving) continue; // mekân için biriktirir
     bot.step(s, income, t);
     if (bot.firstPaidAt === null) continue; // oyuncu ilk sepet için biriktirir
     // en iyi kazanç/fiyat oranlı hedef
@@ -152,15 +164,13 @@ function simulateRuns(maxHours) {
   for (let t = 0; t < maxHours * 3600; t += dt) {
     const income = (productionPerSec(s) + 0.5 * tapValue(s)) * dt;
     earn(s, income);
-    bot.step(s, income, t);
     s.stats.taps += 0.5 * dt;
     // oyuncunun kazanacağı başarımlar (yavru, günlük seri, altın kedi hesaba katılmaz: temkinli yaklaşım)
     checkAchievements(s);
     const before = productionPerSec(s, { frenzy: false });
-    const from = VENUES.indexOf(s.venue);
-    const { venue: v } = checkUnlocks(s);
+    const { venue: v, saving } = venueStep(s);
     if (v) {
-      grantFreeBaskets(s, VENUES.indexOf(v) - from);
+      grantFreeBaskets(s, 1);
       out.achievements = s.achievements.length;
       out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
       if (!(v in out.venueH)) out.venueH[v] = t / 3600;
@@ -173,6 +183,8 @@ function simulateRuns(maxHours) {
       if (out.firstAdoptionH === null) out.firstAdoptionH = t / 3600;
       out.adoptions.push({ h: Math.round(t / 360) / 10, got: n, paws: s.paws });
     }
+    if (saving) continue; // mekân için biriktirir
+    bot.step(s, income, t);
     if (bot.firstPaidAt !== null) greedyBuy(s, 0.5); // ilk sepet için biriktirme
   }
   return out;

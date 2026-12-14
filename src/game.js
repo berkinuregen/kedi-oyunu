@@ -6,7 +6,7 @@ import {
   productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen, itemMultiplier, MILESTONES,
 } from './core/economy.js';
 import { formatNumber } from './core/format.js';
-import { checkUnlocks } from './core/progress.js';
+import { checkUnlocks, moveVenue, nextVenue, venueCost } from './core/progress.js';
 import { offlineEarnings } from './core/offline.js';
 import { t } from './core/i18n.js';
 import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
@@ -39,16 +39,19 @@ export function createGame({ storage, now, rng = Math.random }) {
     renewedOnLoad: loaded.renewed || 0,
     on(event, fn) { (listeners[event] ||= []).push(fn); },
 
+    /** Sıradaki mekânı satın alıp taşınır (bir bedava sepet verir); para yetmezse null. */
+    moveVenue() {
+      const r = moveVenue(game.state);
+      if (!r) return null;
+      grantFreeBaskets(game.state, 1);
+      emit('freeBasket', { n: 1, reason: 'venue' });
+      emit('unlock', r);
+      game.unlocks();
+      return r;
+    },
+
     unlocks() {
-      const before = VENUES.indexOf(game.state.venue);
       const r = checkUnlocks(game.state);
-      // turda her yeni mekâna ilk ulaşma bir bedava sepet verir (atlanan mekânlar da sayılır)
-      const reached = VENUES.indexOf(game.state.venue) - before;
-      if (reached > 0) {
-        grantFreeBaskets(game.state, reached);
-        emit('freeBasket', { n: reached, reason: 'venue' });
-      }
-      if (r.venue || r.breeds.length) emit('unlock', r);
       for (const k of growKittens(game.state, game.state.lastSeen)) emit('grown', k);
       // başarımlar tek yerden denetlenir: sayaçlar artınca ilgili işlem unlocks() çağırır
       for (const id of checkAchievements(game.state)) emit('achievement', id);
@@ -229,6 +232,21 @@ export function upgradeRows(state, lang) {
     cost: u.cost,
     affordable: state.purrs >= u.cost,
   }));
+}
+
+/** Sıradaki mekânın satırı (eşya listesinin üstünde); otelde null. */
+export function venueRow(state, lang) {
+  const venue = nextVenue(state);
+  if (!venue) return null;
+  const cost = venueCost(venue);
+  return {
+    venue,
+    name: t(lang, 'venueBuy.name', { venue: t(lang, `venue.${venue}`) }),
+    effect: t(lang, 'venueBuy.effect'),
+    detail: t(lang, 'venueBuy.detail'),
+    cost,
+    affordable: state.purrs >= cost,
+  };
 }
 
 /** Eşya listesinin ekranda gösterilecek hali: güncel mekânın eşyaları ve sonraki mekânın kendi eşyaları (kilitli). */
