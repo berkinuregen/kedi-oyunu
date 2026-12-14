@@ -192,6 +192,7 @@ Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsı
 - **Etkileşimler:** Her yetişkin kedi 20–40 sn'de bir sahip olunan rastgele bir eşyaya gider (`interactionFor`, `src/scene/layout.js`): kase → yanında yemek; kutu/sandık/çuval/hediye → üstüne çıkıp oturur; minder, puf, salıncak → üstünde uyur; yumak → gerinip miyavlar, yumak 6–10 px yuvarlanır ve yeni yeri kaydedilir; tırmalama, kedi ağacı, kafedeki kedi evi → tırmanır; kedi evi → önünde yalanır; diğerleri → yanında oturur ya da miyavlar.
 - **Oturma yüzeyi:** Görselden hesaplanır: orta yarı sütunların üst sınırı ortancası ile dolu genişliğin %60'a ulaştığı ilk satırdan aşağıdaki (`seatRow`).
 - Taşınan ya da tutulan eşyayı kullanan kedi bırakıp dolaşmaya döner; üstündeki kedi aşağı atlar.
+- **Dolaşma alanı:** Kediler yürüme alanının üstünden yolun başladığı satıra (`floor.maxY`) kadar dolaşır (`walkZone`).
 
 ## Mekânı satın alma (2026-12-15)
 - Kazanç artık kendiliğinden taşımaz. Eşyalar listesinde sevgi elinin altındaki satırdan sıradaki mekân satın alınır (`moveVenue`, `src/core/progress.js`).

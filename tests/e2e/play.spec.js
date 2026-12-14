@@ -909,3 +909,18 @@ test('dokunurken anlık dokunuş mırlaması görünür, hıza göre artar, bır
   await expect(line).toBeHidden({ timeout: 4000 });
   expect(page.errors).toEqual([]);
 });
+
+test('kediler yolun başladığı yere kadar dolaşır, yola çıkmaz', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.grantFreeBaskets(4); for (let i = 0; i < 4; i++) g.openBasket('free'); });
+  let maxY = 0;
+  for (let i = 0; i < 40; i++) {
+    const ys = await page.evaluate(() => window.__kedi.scene.debugCats().filter((c) => !c.phase).map((c) => c.y));
+    for (const y of ys) { expect(y).toBeLessThanOrEqual(246.01); maxY = Math.max(maxY, y); }
+    if (maxY > 215) break;
+    await page.waitForTimeout(500);
+  }
+  expect(maxY).toBeGreaterThan(215); // eski alan 196'da bitiyordu
+  expect(page.errors).toEqual([]);
+});

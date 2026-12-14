@@ -2,7 +2,7 @@ import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
 import { breedScale } from '../core/basket.js';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow, walkZone } from './layout.js';
 import { itemSlots, floorClamp } from '../core/placements.js';
 
 const FRAME = 50;
@@ -247,8 +247,8 @@ export function createScene(canvas, assets) {
       if (cats.has(id)) continue;
       const cat = { x: 0, y: 0, dir: 1, target: null, phase: null };
       if (firstLoad) {
-        Object.assign(cat, randomPoint(layout.zone), { dir: Math.random() < 0.5 ? 1 : -1 });
-        chooseNext(cat, layout.zone);
+        Object.assign(cat, randomPoint(walkZone(layout)), { dir: Math.random() < 0.5 ? 1 : -1 });
+        chooseNext(cat, walkZone(layout));
       } else {
         enter(cat, layout, queued++ * ENTRY_GAP);
       }
@@ -257,7 +257,7 @@ export function createScene(canvas, assets) {
   }
 
   function syncKittens(state) {
-    const zone = VENUE_LAYOUT[state.venue].zone;
+    const zone = walkZone(VENUE_LAYOUT[state.venue]);
     const keys = new Set();
     for (const k of state.kittens) {
       const key = `${k.breed}:${k.born}`;
@@ -453,8 +453,8 @@ export function createScene(canvas, assets) {
     const ids = Object.keys(assets.cats);
     const fromLeft = Math.random() < 0.5;
     golden = {
-      breed: [...cats.keys()][0] ?? ids[0], x: fromLeft ? -16 : SCENE_W + 16, y: randomPoint(layout.zone).y,
-      dir: fromLeft ? 1 : -1, target: randomPoint(layout.zone), t: 0, frame: 0, phase: 'in', life: 0,
+      breed: [...cats.keys()][0] ?? ids[0], x: fromLeft ? -16 : SCENE_W + 16, y: randomPoint(walkZone(layout)).y,
+      dir: fromLeft ? 1 : -1, target: randomPoint(walkZone(layout)), t: 0, frame: 0, phase: 'in', life: 0,
     };
   }
 
@@ -499,7 +499,7 @@ export function createScene(canvas, assets) {
     debugPerchNow() {
       forcePerch = true;
       const cat = [...cats.values()].find((c) => !c.phase);
-      if (cat) chooseNext(cat, VENUE_LAYOUT[venue].zone);
+      if (cat) chooseNext(cat, walkZone(VENUE_LAYOUT[venue]));
     },
     /** Test için: ilk yavrunun ve annesinin konumu, animasyonu. */
     debugKitten() {
@@ -514,8 +514,10 @@ export function createScene(canvas, assets) {
     forceInteract(itemId) {
       forceItem = itemId;
       const cat = [...cats.values()].find((c) => !c.phase && !c.kitten);
-      if (cat) chooseNext(cat, VENUE_LAYOUT[venue].zone);
+      if (cat) chooseNext(cat, walkZone(VENUE_LAYOUT[venue]));
     },
+    /** Test için: yetişkin kedilerin ayak konumları. */
+    debugCats() { return [...cats.values()].map((c) => ({ x: c.x, y: c.y, phase: c.phase ?? null })); },
     /** Test için: eşyayla meşgul kediler. */
     debugInteract() {
       return [...cats.values()].filter((c) => c.useItem || c.perch).map((c) => ({ item: c.useItem ?? c.perch.item, phase: c.phase, anim: c.anim, x: c.x, y: c.y }));
@@ -553,10 +555,10 @@ export function createScene(canvas, assets) {
       if (held && (held.state !== state || held.venue !== state.venue)) held = null;
       syncCats(state);
       syncKittens(state);
-      updateKittens(dt, VENUE_LAYOUT[state.venue].zone);
+      updateKittens(dt, walkZone(VENUE_LAYOUT[state.venue]));
       updatePeople(dt);
       updateDogs(dt);
-      const zone = VENUE_LAYOUT[state.venue].zone;
+      const zone = walkZone(VENUE_LAYOUT[state.venue]);
       updateGolden(dt, zone);
       // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
       // tutulan eşyanın tünekleri kalkar: üstündeki kedi aşağı atlar

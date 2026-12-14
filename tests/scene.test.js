@@ -1,6 +1,7 @@
+import VENUE_LAYOUT from '../src/data/venues.json';
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow, walkZone, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -179,6 +180,17 @@ describe('kedi–eşya etkileşimi', () => {
     expect(seatRow(img(['#...#', '#...#', '#.#.#', '##.##']), 5, 4)).toBe(3); // salıncak: sarkan bez
     expect(seatRow(img(['##.##', '##.##', '##.##']), 5, 3)).toBe(0); // boş sütun sayılmaz
     expect(seatRow(() => false, 4, 3)).toBe(0);
+  });
+});
+
+describe('kedilerin dolaşma alanı', () => {
+  it('yolun başladığı satıra kadar iner, üst sınır ve yanlar aynı kalır', () => {
+    for (const v of Object.keys(VENUE_LAYOUT)) {
+      const L = VENUE_LAYOUT[v];
+      expect(walkZone(L)).toEqual({ ...L.zone, maxY: L.floor.maxY });
+    }
+    expect(walkZone(VENUE_LAYOUT.sokak).maxY).toBe(246);
+    expect(walkZone(VENUE_LAYOUT.bahce).maxY).toBe(230);
   });
 });
 

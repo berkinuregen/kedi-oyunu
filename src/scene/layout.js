@@ -149,3 +149,8 @@ export function seatRow(opaque, w, h) {
   }
   return Math.max(median, wide);
 }
+
+/** Kedilerin dolaştığı alan: yürüme alanı, aşağıda yolun başladığı satıra (zemin bandının altı) kadar. */
+export function walkZone(L) {
+  return { ...L.zone, maxY: L.floor.maxY };
+}
