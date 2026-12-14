@@ -2,6 +2,7 @@ import { ITEMS, VENUES } from '../data/items.js';
 import { ACHIEVEMENT_IDS } from './achievements.js';
 import { FREE_WELCOME, MAX_STARS } from './basket.js';
 import { renewTo } from './renew.js';
+import { cleanPlacements } from './placements.js';
 
 export const SAVE_VERSION = 3; // 3: her mekânın kendi eşyaları (eski kayıtta eşyalar bir kez yenilenir)
 
@@ -29,6 +30,7 @@ export function createState(now) {
     legacyAdult: [], // sepet öncesi kayıttan gelen, tam boy kalan cinsler
     daily: { lastDay: null, streak: 0 },
     frenzyUntil: 0,
+    placements: {}, // mekân → eşya → {x, y}: oyuncunun sürükleyip bıraktığı konumlar
   };
 }
 
@@ -131,6 +133,8 @@ export function deserialize(text, now) {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;
       if (raw.settings.lang === 'en' || raw.settings.lang === 'tr') state.settings.lang = raw.settings.lang;
     }
+    // eşya yerleşimi şema sürümü artırmadan eklendi: bozuk girişler atılır, oyun bozulmaz
+    state.placements = cleanPlacements(raw.placements);
     // mekân eşyaları öncesi kayıt: önceki mekânların eşyaları bir kez yenilenir (geri ödemeli)
     const renewed = raw.version < 3 && state.venue !== 'sokak' ? renewTo(state, state.venue) : 0;
     return { state, corrupt: false, welcome, renewed };

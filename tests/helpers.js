@@ -10,7 +10,7 @@ export function makeState(over = {}) {
     upgrades: {}, achievements: [],
     stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0, baskets: 0 },
     stars: {}, basket: { paid: 0, free: 0, pity: 0 }, legacyAdult: [],
-    daily: { lastDay: null, streak: 0 }, frenzyUntil: 0,
+    daily: { lastDay: null, streak: 0 }, frenzyUntil: 0, placements: {},
     ...over,
   };
 }
