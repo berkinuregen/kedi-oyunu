@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ITEMS, ITEM_BY_ID, VENUES, itemsOfVenue } from '../src/data/items.js';
+import { ITEMS, ITEM_BY_ID, VENUES, itemsOfVenue, RENEW_EFF } from '../src/data/items.js';
 
 const own = (v) => itemsOfVenue(v).filter((i) => i.base === i.id);
 const renewed = (v) => itemsOfVenue(v).filter((i) => i.base !== i.id);
@@ -25,10 +25,16 @@ describe('mekân eşyaları', () => {
       expect(costs).toEqual([...costs].sort((a, b) => a - b));
     }
   });
-  it('yenilenmiş eşyanın üretim/fiyat oranı mekânın kendi eşyalarınınkini aşmaz', () => {
+  it('yenilenmiş eşyanın verimi kökü ile mekânın en ucuz kendi eşyası arasında (× RENEW_EFF)', () => {
     for (const v of VENUES.slice(1)) {
-      const maxOwn = Math.max(...own(v).map((i) => i.pps / i.baseCost));
-      for (const r of renewed(v)) expect(r.pps / r.baseCost).toBeLessThanOrEqual(maxOwn * 1.01);
+      const first = own(v).reduce((a, b) => (b.baseCost < a.baseCost ? b : a));
+      for (const r of renewed(v)) {
+        const root = ITEM_BY_ID[r.base];
+        const [lo, hi] = [first.pps / first.baseCost, root.pps / root.baseCost].sort((a, b) => a - b);
+        const eff = r.pps / r.baseCost / RENEW_EFF;
+        expect(eff).toBeGreaterThanOrEqual(lo * 0.99);
+        expect(eff).toBeLessThanOrEqual(hi * 1.01);
+      }
     }
   });
   it('itemsOfVenue ucuzdan pahalıya', () => {

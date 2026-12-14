@@ -3,11 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { ITEMS } from '../src/data/items.js';
 import {
   itemCost, itemMultiplier, productionPerSec, tapValue, tapUpgradeCost,
-  isVenueOpen, buyItem, buyTapUpgrade, earn,
+  buyItem, buyTapUpgrade, earn,
 } from '../src/core/economy.js';
 import { availableUpgrades, buyUpgrade } from '../src/core/upgrades.js';
-import { VENUE_THRESHOLDS } from '../src/core/progress.js';
-import { VENUES } from '../src/data/items.js';
+import { checkUnlocks } from '../src/core/progress.js';
+import { VENUES, itemsOfVenue } from '../src/data/items.js';
 import { pawsAvailable, adopt } from '../src/core/prestige.js';
 import { checkAchievements } from '../src/core/achievements.js';
 import { openBasket, basketPrice, basketPool, grantFreeBaskets } from '../src/core/basket.js';
@@ -47,7 +47,6 @@ function basketBot(rng) {
 }
 
 const TAPS_PER_SEC = 2;
-const THRESHOLDS = [['bahce', 5e4], ['kafe', 2e8]];
 
 /** Saniyede 2 dokunan, her an en verimli hedefi (eşya, geliştirme, sevgi eli) bekleyip alan oyuncu. */
 function simulate(maxMinutes, seed = 2024) {
@@ -55,21 +54,24 @@ function simulate(maxMinutes, seed = 2024) {
   const unlockedAt = {};
   const dt = 0.1;
   const bot = basketBot(seeded(seed));
+  const watch = []; // taşınmadan hemen önceki ve 60 sn sonraki üretim
+  unlockedAt.moves = watch;
   for (let t = 0; t < maxMinutes * 60; t += dt) {
     const income = (productionPerSec(s) + TAPS_PER_SEC * tapValue(s)) * dt;
     earn(s, income);
-    for (const [venue, need] of THRESHOLDS) {
-      if (!unlockedAt[venue] && s.totalEarned >= need) {
-        s.venue = venue; unlockedAt[venue] = t / 60;
-        grantFreeBaskets(s, 1); // yeni mekâna ilk ulaşma bedava sepet verir
-      }
+    const before = productionPerSec(s, { frenzy: false });
+    const { venue } = checkUnlocks(s); // taşınınca eski eşyalar yenilenir, harcanan geri gelir
+    if (venue) {
+      unlockedAt[venue] = t / 60;
+      grantFreeBaskets(s, 1); // yeni mekâna ilk ulaşma bedava sepet verir
+      watch.push({ venue, at: t, before });
     }
+    for (const w of watch) if (w.after === undefined && t - w.at >= 120) w.after = productionPerSec(s, { frenzy: false });
     bot.step(s, income, t);
     if (bot.firstPaidAt === null) continue; // oyuncu ilk sepet için biriktirir
     // en iyi kazanç/fiyat oranlı hedef
     let best = null;
-    for (const item of ITEMS) {
-      if (!isVenueOpen(s, item.venue)) continue;
+    for (const item of itemsOfVenue(s.venue)) {
       const owned = s.items[item.id];
       const gain = (owned + 1) * item.pps * itemMultiplier(owned + 1) - owned * item.pps * itemMultiplier(owned);
       const cost = itemCost(item, owned);
@@ -111,6 +113,10 @@ describe('oyun dengesi', () => {
     expect(result.firstTourPool).toBe(10);
     expect(result.ownedFirstTour).toBeGreaterThanOrEqual(7);
   });
+  it('taşınma üretimi yarıdan fazla düşürmez (ilk tur)', () => {
+    expect(result.moves.length).toBeGreaterThan(0);
+    for (const m of result.moves.filter((x) => x.after !== undefined)) expect(m.after).toBeGreaterThanOrEqual(0.5 * m.before);
+  });
   it('kafe 120–300 dakikada açılır', () => {
     expect(result.kafe).toBeGreaterThanOrEqual(120);
     expect(result.kafe).toBeLessThanOrEqual(300);
@@ -120,8 +126,7 @@ describe('oyun dengesi', () => {
 /** Açgözlü alıcı hedefini alır (tek adımda bekleyen en verimli şey). */
 function greedyBuy(s, tapsPerSec) {
   let best = null;
-  for (const item of ITEMS) {
-    if (!isVenueOpen(s, item.venue)) continue;
+  for (const item of itemsOfVenue(s.venue)) {
     const owned = s.items[item.id];
     const gain = (owned + 1) * item.pps * itemMultiplier(owned + 1) - owned * item.pps * itemMultiplier(owned);
     const cost = itemCost(item, owned);
@@ -142,7 +147,7 @@ function greedyBuy(s, tapsPerSec) {
 function simulateRuns(maxHours) {
   const s = makeState();
   const dt = Number(process.env.SIM_DT) || 2;
-  const out = { firstAdoptionH: null, venueH: {}, adoptions: [] };
+  const out = { firstAdoptionH: null, venueH: {}, adoptions: [], moves: [] };
   const bot = basketBot(seeded(7));
   for (let t = 0; t < maxHours * 3600; t += dt) {
     const income = (productionPerSec(s) + 0.5 * tapValue(s)) * dt;
@@ -151,16 +156,17 @@ function simulateRuns(maxHours) {
     s.stats.taps += 0.5 * dt;
     // oyuncunun kazanacağı başarımlar (yavru, günlük seri, altın kedi hesaba katılmaz: temkinli yaklaşım)
     checkAchievements(s);
-    for (const v of VENUES) {
-      const need = VENUE_THRESHOLDS[v];
-      if (need !== undefined && s.totalEarned >= need && VENUES.indexOf(v) > VENUES.indexOf(s.venue)) {
-        s.venue = v;
-        grantFreeBaskets(s, 1);
-        out.achievements = s.achievements.length;
-        out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
-        if (!(v in out.venueH)) out.venueH[v] = t / 3600;
-      }
+    const before = productionPerSec(s, { frenzy: false });
+    const from = VENUES.indexOf(s.venue);
+    const { venue: v } = checkUnlocks(s);
+    if (v) {
+      grantFreeBaskets(s, VENUES.indexOf(v) - from);
+      out.achievements = s.achievements.length;
+      out.venueH[`${v}@${s.stats.adoptions}`] = t / 3600;
+      if (!(v in out.venueH)) out.venueH[v] = t / 3600;
+      out.moves.push({ venue: v, at: t, before });
     }
+    for (const w of out.moves) if (w.after === undefined && t - w.at >= 120) w.after = productionPerSec(s, { frenzy: false });
     if (s.venue === 'otel') break;
     if (pawsAvailable(s) >= Math.max(5, s.paws / 2)) {
       const n = adopt(s, 0);
@@ -182,6 +188,9 @@ describe('çok turlu denge (sahiplendirme)', () => {
   it('Kedi Oteli 100–250 saatte açılır (başarım bonuslu)', () => {
     expect(r.venueH.otel).toBeGreaterThanOrEqual(100);
     expect(r.venueH.otel).toBeLessThanOrEqual(250);
+  });
+  it('taşınma üretimi yarıdan fazla düşürmez (çok tur)', () => {
+    for (const m of r.moves.filter((x) => x.after !== undefined)) expect(m.after).toBeGreaterThanOrEqual(0.5 * m.before);
   });
   it('Çatı Katı Kedi Otelinden önce açılır', () => {
     expect(r.venueH.cati).toBeLessThan(r.venueH.otel);

@@ -20,17 +20,19 @@ const ROOT_ITEMS = [
 export const VENUES = ['sokak', 'bahce', 'kafe', 'cati', 'otel'];
 
 /**
- * Yenilenmiş eşyaların üretim/fiyat oranı, mekânın en ucuz kendi eşyasının oranına göre bu çarpanla
- * belirlenir (1 = aynı verim). Denge testleri ile ayarlanır.
+ * Yenilenmiş eşyanın verimi (üretim/fiyat), kök eşyanın verimi ile mekânın en ucuz kendi eşyasının
+ * verimi arasında geometrik karışımdır: kök^RENEW_BLEND × mekân^(1−RENEW_BLEND), sonra × RENEW_EFF.
+ * Denge testleriyle ayarlandı (2026-12-15): taşınmadan 2 dk sonra üretim ≥ %50, otel 100–250 saat.
  */
-export const RENEW_EFF = 1;
+export const RENEW_BLEND = 0.55;
+export const RENEW_EFF = 0.95;
 
 const round = (x, digits) => Number(x.toPrecision(digits));
 
 /**
  * Mekân v'de, kökleri önceki mekânlarda olan her eşyanın o mekâna özgü sürümü (`<kök>_<mekân>`).
  * Fiyatlar önceki mekânın en ucuz kendi eşyası ile bu mekânınki arasında geometrik olarak dizilir,
- * köken sırası korunur; üretim, mekânın en ucuz kendi eşyasının verimiyle hesaplanır.
+ * köken sırası korunur; üretim RENEW_BLEND / RENEW_EFF kuralıyla hesaplanır.
  */
 function renewedItems() {
   const out = [];
@@ -43,7 +45,8 @@ function renewedItems() {
     const n = roots.length;
     roots.forEach((root, k) => {
       const baseCost = round(prev * (first.baseCost / prev) ** ((k + 1) / (n + 1)), 2);
-      const pps = round(baseCost * (first.pps / first.baseCost) * RENEW_EFF, 3);
+      const eff = (root.pps / root.baseCost) ** RENEW_BLEND * (first.pps / first.baseCost) ** (1 - RENEW_BLEND);
+      const pps = round(baseCost * eff * RENEW_EFF, 3);
       out.push({ id: `${root.id}_${venue}`, baseCost, pps, venue, base: root.id });
     });
   }
