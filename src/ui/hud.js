@@ -7,14 +7,16 @@ export function createHud(root) {
   const count = el('div.hud-count');
   const label = el('div.hud-label');
   const rate = el('div.hud-rate');
+  const tapRate = el('div.hud-taprate'); // anlık dokunuş mırlaması (dokunmayınca gizli)
+  tapRate.hidden = true;
   const pawCount = el('span');
   const paws = el('div.hud-paws', {}, icon('paw'), pawCount);
   const frenzy = el('div.hud-frenzy');
   frenzy.hidden = true;
-  root.append(el('div.hud-main', {}, icon('heart', '.x3.hud-heart'), count), label, rate, frenzy, paws);
+  root.append(el('div.hud-main', {}, icon('heart', '.x3.hud-heart'), count), label, rate, tapRate, frenzy, paws);
   let last = '';
   return {
-    update(state, lang) {
+    update(state, lang, { tapPerSec = 0 } = {}) {
       const text = formatNumber(state.purrs);
       if (text !== last) {
         count.textContent = text;
@@ -28,6 +30,8 @@ export function createHud(root) {
       frenzy.hidden = !isFrenzy(state);
       if (isFrenzy(state)) frenzy.textContent = t(lang, 'frenzy.badge', { m: FRENZY_MULT, s: Math.ceil((state.frenzyUntil - state.lastSeen) / 1000) });
       rate.textContent = t(lang, 'perSec', { n: formatNumber(productionPerSec(state)) });
+      tapRate.hidden = !(tapPerSec > 0);
+      if (tapPerSec > 0) tapRate.textContent = t(lang, 'tapPerSec', { n: formatNumber(tapPerSec) });
     },
   };
 }

@@ -94,10 +94,12 @@ Görseller için: yapay zekâ ağırlıklı üretim, elle çizim, sade vektör v
 ### Mekânlar
 
 1. **Sokak köşesi** (başlangıç) – akşam, tuğla duvar, karton kutu, sokak lambası.
-2. **Arka bahçe** – bu turun kazancı 50K olunca açılır.
-3. **Kedi kafe** – bu turun kazancı 200M olunca açılır.
-4. **Çatı katı** – bu turun kazancı 1e13 olunca açılır.
-5. **Kedi oteli** – bu turun kazancı 1e15 (1e15) olunca açılır.
+2. **Arka bahçe** – 25K mırlamaya satın alınır.
+3. **Kedi kafe** – 100M mırlamaya satın alınır.
+4. **Çatı katı** – 5T (5e12) mırlamaya satın alınır.
+5. **Kedi oteli** – 500T (5e14) mırlamaya satın alınır.
+
+Mekânlar sırayla, eşya listesindeki satırdan satın alınır (bkz. Mekânı satın alma).
 
 Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür). Taşınınca önceki mekânların eşyaları yenilenir: adetleri ve geliştirmeleri sıfırlanır, harcanan mırlama geri verilir; yeni mekânda o eşyaların mekâna özgü sürümleri 0'dan alınır (bkz. Mekân eşyaları).
 
@@ -185,11 +187,19 @@ Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsı
 
 ## Eşya taşıma (2026-12-15)
 - **Taşıma:** Sahnede bir eşyanın üstüne 0,5 sn basılı tutunca eşya 3 piksel kalkar, titrer, altına gölge düşer; parmakla sürüklenir. Kısa dokunuş eskisi gibi mırlama verir (eşya üstünde parmak kalkınca). Parmak 4 CSS pikselden fazla kayarsa basış iptal olur.
-- **Zemin:** Eşyanın tabanı `zone.minY − 10 … zone.maxY + 6` bandına ve sahnenin içine sıkıştırılır (`src/core/placements.js`).
+- **Zemin:** Eşyanın tabanı mekânın zemin bandına (`venues.json` → `floor`: duvarın bittiği satırdan yolun başladığı satıra; sokak 173–246, bahçe 174–230, kafe 172–246, çatı 173–232, otel 173–246) ve sahnenin içine sıkıştırılır (`src/core/placements.js`). Duvara konamaz.
 - **Kayıt:** `state.placements[mekân][eşya] = {x, y}`. Kayıt sürümü değişmedi; bozuk girişler yüklemede atılır. Sahiplendirme düzeni silmez. Ayarlarda "Eşya yerlerini sıfırla" bulunulan mekânı varsayılana döndürür.
 - **Etkileşimler:** Her yetişkin kedi 20–40 sn'de bir sahip olunan rastgele bir eşyaya gider (`interactionFor`, `src/scene/layout.js`): kase → yanında yemek; kutu/sandık/çuval/hediye → üstüne çıkıp oturur; minder, puf, salıncak → üstünde uyur; yumak → gerinip miyavlar, yumak 6–10 px yuvarlanır ve yeni yeri kaydedilir; tırmalama, kedi ağacı, kafedeki kedi evi → tırmanır; kedi evi → önünde yalanır; diğerleri → yanında oturur ya da miyavlar.
 - **Oturma yüzeyi:** Görselden hesaplanır: orta yarı sütunların üst sınırı ortancası ile dolu genişliğin %60'a ulaştığı ilk satırdan aşağıdaki (`seatRow`).
 - Taşınan ya da tutulan eşyayı kullanan kedi bırakıp dolaşmaya döner; üstündeki kedi aşağı atlar.
+
+## Mekânı satın alma (2026-12-15)
+- Kazanç artık kendiliğinden taşımaz. Eşyalar listesinde sevgi elinin altındaki satırdan sıradaki mekân satın alınır (`moveVenue`, `src/core/progress.js`).
+- Fiyatlar (`VENUE_PRICES`) eski eşiklerin yarısı: bahçe 25K, kafe 100M, çatı 5T, otel 500T. Tam eşik fiyatında biriktirme, taşınmadan 2 dk sonra üretimi taşınma öncesinin %43'üne düşürüyordu (kural ≥ %50); yarı fiyatta en kötü %59, otel 105 saat.
+- Taşınınca: eski eşyalar yenilenir (harcanan geri), +1 bedava sepet, taşınma penceresi.
+
+## Anlık dokunuş mırlaması (2026-12-15)
+- HUD'da pasif üretimin altında "dokunuş: +X / sn": son 1,5 sn'deki dokunuş mırlaması saniyeye çevrilir (`src/core/tapRate.js`); dokunmayınca gizlenir.
 
 ## Claude'un kararları (değiştirilebilir)
 

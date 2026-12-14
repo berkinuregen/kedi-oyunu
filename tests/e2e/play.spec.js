@@ -893,3 +893,19 @@ test('eşya duvara konamaz, yol başlangıcına kadar konur; kedi oradaki kaseye
   expect(Math.abs(cat.y - placed.y)).toBeLessThan(4);
   expect(page.errors).toEqual([]);
 });
+
+test('dokunurken anlık dokunuş mırlaması görünür, hıza göre artar, bırakınca kaybolur', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const line = page.locator('.hud-taprate');
+  await expect(line).toBeHidden();
+  const value = async () => Number((await line.textContent()).replace(/[^\d.,]/g, '').replace(',', '.'));
+  for (let i = 0; i < 3; i++) { await tapFloor(page); await page.waitForTimeout(400); }
+  await expect(line).toBeVisible();
+  const slow = await value();
+  for (let i = 0; i < 12; i++) await tapFloor(page);
+  const fast = await value();
+  expect(fast).toBeGreaterThan(slow);
+  await expect(line).toBeHidden({ timeout: 4000 });
+  expect(page.errors).toEqual([]);
+});

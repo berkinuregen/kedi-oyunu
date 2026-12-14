@@ -1,6 +1,7 @@
 {
   "purrs": "mırlama",
   "perSec": "{n} / sn",
+  "tapPerSec": "dokunuş: +{n} / sn",
   "tab.items": "Eşyalar",
   "tab.album": "Albüm",
   "tab.settings": "Ayarlar",

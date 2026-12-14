@@ -1,6 +1,7 @@
 {
   "purrs": "purrs",
   "perSec": "{n} / sec",
+  "tapPerSec": "tapping: +{n} / sec",
   "tab.items": "Items",
   "tab.album": "Album",
   "tab.settings": "Settings",

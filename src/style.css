@@ -97,6 +97,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 .hud-count.bump { animation: bump .18s steps(2); }
 .hud-label { font-size: 18px; color: #fff; margin-top: 2px; }
 .hud-rate { font-size: 19px; color: var(--ok); font-weight: 600; }
+.hud-taprate { font-size: 17px; color: #ffd35c; font-weight: 600; }
 @keyframes bump { 50% { transform: translateY(-2px); } }
 .hud-frenzy { display: inline-block; margin-top: 4px; padding: 0 6px; font-size: 19px; font-weight: 700; color: #4a2a00; text-shadow: none;
   border: 6px solid transparent; border-width: 6px 6px 8px; border-image: url('/assets/ui/btn-gold.png') 3 3 4 fill / 6px 6px 8px stretch;

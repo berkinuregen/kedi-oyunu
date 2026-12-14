@@ -11,6 +11,7 @@ import { createHud } from './ui/hud.js';
 import { createShop } from './ui/shop.js';
 import { createAlbum } from './ui/album.js';
 import { itemSlots } from './core/placements.js';
+import { createTapRate } from './core/tapRate.js';
 import { createSettings } from './ui/settings.js';
 import { createBasketCard, showOdds, showOpening, preloadBasketFx, albumBadge } from './ui/basket.js';
 import { showModal } from './ui/modal.js';
@@ -52,6 +53,7 @@ async function start() {
   addEventListener('resize', fit);
 
   const hud = createHud(document.getElementById('hud'));
+  const tapRate = createTapRate(); // anlık dokunuş mırlaması (HUD)
   const shop = createShop(document.getElementById('tab-items'), {
     onBuy: (id, ev) => { if (game.buy(id)) celebrate(ev); },
     onBuyUpgrade: (id, ev) => { if (game.buyUpgrade(id)) celebrate(ev); },
@@ -194,6 +196,7 @@ async function start() {
   function tapAt(e, x, y) {
     const cat = scene.hitTest(x, y);
     const amount = game.tap();
+    tapRate.add(amount, performance.now());
     if (cat) scene.react(cat);
     audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
     floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
@@ -364,7 +367,7 @@ async function start() {
   let uiTimer = 0;
   const refreshUi = () => {
     const l = lang();
-    hud.update(game.state, l);
+    hud.update(game.state, l, { tapPerSec: tapRate.perSec(performance.now()) });
     shop.update(game.state, l);
     album.update(game.state, l);
     basketCard.update(game.state, l);
