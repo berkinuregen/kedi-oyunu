@@ -88,3 +88,21 @@ export function followSpeed(dist) {
   if (dist < 2) return 0;
   return Math.min(18, dist * 1.5);
 }
+
+const MIN_HIT = 10; // küçük eşyalar da parmakla tutulabilsin (sahne pikseli)
+
+/**
+ * Dokunulan eşya: kutular `{id, x0, y0, x1, y1, y}` (y: taban). Küçük kutu en az 10×10 olur
+ * (yatayda ortadan, dikeyde tabandan yukarı genişler). Üst üste binen eşyalarda öndeki (tabanı en aşağıda) seçilir.
+ */
+export function itemAt(boxes, x, y) {
+  let best = null;
+  for (const b of boxes) {
+    const cx = (b.x0 + b.x1) / 2;
+    const hw = Math.max(MIN_HIT, b.x1 - b.x0) / 2;
+    const top = Math.min(b.y0, b.y1 - MIN_HIT);
+    if (x < cx - hw || x > cx + hw || y < top || y > b.y1) continue;
+    if (!best || b.y > best.y) best = b;
+  }
+  return best ? best.id : null;
+}

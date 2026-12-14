@@ -2,7 +2,8 @@ import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
 import { breedScale } from '../core/basket.js';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt } from './layout.js';
+import { itemSlots, floorClamp } from '../core/placements.js';
 
 const FRAME = 50;
 const FPS = { eat: 6, default: 8 };
@@ -52,6 +53,17 @@ export function createScene(canvas, assets) {
   let perches = []; // o anki mekânda zıplanabilir eşya tepeleri
   let perchKey = '';
   let forcePerch = false; // test için: sıradaki boş kedi hemen oyuncağa gitsin
+  let held = null; // tutulan eşya: {id, x, y, t} (sürüklenirken konumu buradan)
+
+  /** Mekânın etkin eşya konumları: kayıt + varsayılan; tutulan eşya parmağın altında. */
+  function slotsOf(state) {
+    const slots = itemSlots(state, state.venue);
+    if (held && held.id in slots) slots[held.id] = { x: held.x, y: held.y };
+    return slots;
+  }
+  function itemImg(state, id) {
+    return assets.items[id][Math.min(4, state.upgrades?.[id] || 0)];
+  }
   const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(70, 200), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
@@ -406,7 +418,9 @@ export function createScene(canvas, assets) {
       const zone = VENUE_LAYOUT[state.venue].zone;
       updateGolden(dt, zone);
       // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
-      const fresh = perchPoints(VENUE_LAYOUT[state.venue], state.items);
+      // tutulan eşyanın tünekleri kalkar: üstündeki kedi aşağı atlar
+      const owned = held ? { ...state.items, [held.id]: 0 } : state.items;
+      const fresh = perchPoints({ ...VENUE_LAYOUT[state.venue], itemSlots: slotsOf(state) }, owned);
       const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
       if (key !== perchKey) { perchKey = key; perches = fresh; }
       for (const [id, cat] of cats) {
@@ -465,23 +479,67 @@ export function createScene(canvas, assets) {
       while (sparkles.length && sparkles[0].t > 0.7) sparkles.shift();
       for (const h of hearts) h.t += dt;
       while (hearts.length && hearts[0].t > 0.9) hearts.shift();
+      if (held) held.t += dt;
       this.state = state;
     },
+
+    /** Dokunulan, sahip olunan eşya (öndeki) ya da null. */
+    hitItem(cssX, cssY) {
+      const state = this.state;
+      if (!state) return null;
+      const boxes = [];
+      for (const [id, p] of Object.entries(slotsOf(state))) {
+        if ((state.items[id] || 0) < 1) continue;
+        const img = itemImg(state, id);
+        const x0 = Math.round(p.x - img.width / 2);
+        boxes.push({ id, x0, y0: p.y - img.height, x1: x0 + img.width, y1: p.y, y: p.y });
+      }
+      return itemAt(boxes, cssX / scale, cssY / scale);
+    },
+    /** Eşyayı tutar (kalkar, titrer). */
+    liftItem(id) {
+      const p = slotsOf(this.state)[id];
+      held = { id, x: p.x, y: p.y, t: 0, dy: 0 };
+    },
+    /** Tutulan eşyayı parmağın altına taşır (taban parmakta); zemine sıkıştırılmış konumu döndürür. */
+    dragItem(cssX, cssY) {
+      if (!held) return null;
+      const w = assets.items[held.id][0].width;
+      Object.assign(held, floorClamp(this.state.venue, w, { x: cssX / scale, y: cssY / scale }));
+      return { x: held.x, y: held.y };
+    },
+    /** Bırakır: son konumu döndürür (çağıran kaydeder), yere inişte toz. */
+    dropItem() {
+      if (!held) return null;
+      const out = { id: held.id, x: held.x, y: held.y };
+      dust(held.x, held.y);
+      held = null;
+      return out;
+    },
+    cancelLift() { held = null; },
+    /** Eşyanın görsel genişliği (kademe 0; zemin sınırı için). */
+    itemWidth(id) { return assets.items[id][0].width; },
 
     draw() {
       const state = this.state;
       if (!state) return;
       ctx.clearRect(0, 0, SCENE_W, SCENE_H);
       ctx.drawImage(assets.venues[state.venue], 0, 0);
-      const layout = VENUE_LAYOUT[state.venue];
+      const slots = slotsOf(state);
       const drawables = [];
-      for (const [itemId, pos] of Object.entries(layout.itemSlots)) {
+      for (const [itemId, pos] of Object.entries(slots)) {
         if ((state.items[itemId] || 0) < 1) continue;
-        const img = assets.items[itemId][Math.min(4, state.upgrades?.[itemId] || 0)];
+        const img = itemImg(state, itemId);
         // geliştirme kutlamasında görsel ~300 ms içinde 3 sahne pikseli zıplar (tam piksel)
         const bt = bounces.get(itemId);
-        const lift = bt === undefined ? 0 : Math.round(3 * Math.sin(Math.min(1, bt / 0.3) * Math.PI));
-        drawables.push({ y: pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2), pos.y - img.height - lift) });
+        let lift = bt === undefined ? 0 : Math.round(3 * Math.sin(Math.min(1, bt / 0.3) * Math.PI));
+        let jitter = 0;
+        if (held?.id === itemId) { // tutulan eşya: 3 px yukarıda, hafif titrer, altında gölge
+          lift = 3; jitter = Math.round(Math.sin(held.t * 40));
+          const sh = { y: pos.y + 0.1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(pos.x - img.width / 2) + 1, pos.y - 2, img.width - 2, 2); } };
+          drawables.push(sh);
+        }
+        drawables.push({ y: held?.id === itemId ? pos.y + 0.2 : pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2) + jitter, pos.y - img.height - lift) });
       }
       for (const [id, cat] of cats) {
         if (cat.phase === 'wait') continue;
@@ -490,7 +548,7 @@ export function createScene(canvas, assets) {
         const onPerch = cat.perch && (cat.phase === 'perched' || cat.phase === 'perchUp' || cat.phase === 'perchDown');
         drawables.push({
           // oyuncağın üstündeki kedi oyuncağın önünde çizilir
-          y: onPerch ? layout.itemSlots[cat.perch.item].y + 0.5 : cat.y + 0.5,
+          y: onPerch ? (slots[cat.perch.item]?.y ?? cat.y) + 0.5 : cat.y + 0.5,
           draw: () => {
             drawSprite(img, cat.frame, cat.x, cat.y, FRAME, FRAME, footY, cat.dir, cat.s ?? 1);
           },
@@ -508,7 +566,7 @@ export function createScene(canvas, assets) {
         const footY = assets.manifest.walk?.footY ?? 32;
         drawables.push({ y: gc.y + 0.5, draw: () => drawSprite(img, gc.frame, gc.x, gc.y, FRAME, FRAME, footY, gc.dir) });
       }
-      const lane = layout.lane.y;
+      const lane = VENUE_LAYOUT[state.venue].lane.y;
       const df = PEOPLE.dog.frame;
       for (const d of dogs) {
         const img = assets.dogs[d.id];
@@ -606,7 +664,7 @@ export function createScene(canvas, assets) {
 
     /** Eşya alınınca slotunda toz ve yıldız parçacıkları. */
     puff(itemId) {
-      const pos = VENUE_LAYOUT[this.state?.venue]?.itemSlots[itemId];
+      const pos = this.state && slotsOf(this.state)[itemId];
       if (!pos) return;
       for (let i = 0; i < 14; i++) {
         const a = rand(Math.PI, Math.PI * 2);
@@ -617,7 +675,7 @@ export function createScene(canvas, assets) {
 
     /** Geliştirme alınınca: eşyanın slotunda altın parıltı ve görselin kısa zıplaması. */
     celebrateUpgrade(itemId) {
-      const pos = VENUE_LAYOUT[this.state?.venue]?.itemSlots[itemId];
+      const pos = this.state && slotsOf(this.state)[itemId];
       if (!pos) return;
       bounces.set(itemId, 0);
       const h = assets.items[itemId]?.[Math.min(4, this.state?.upgrades?.[itemId] || 0)]?.height ?? 16;

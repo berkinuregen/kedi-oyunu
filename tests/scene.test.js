@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -116,6 +116,25 @@ describe('yol ve tünekler', () => {
       { item: 'cattree_cati', x: 102, y: 123 }, { item: 'cattree_cati', x: 102, y: 143 },
     ]);
     expect(perchPoints(layout, { scratcher_cati: 1 })).toEqual([{ item: 'scratcher_cati', x: 82, y: 137 }]);
+  });
+});
+
+describe('eşyaya dokunma', () => {
+  const boxes = [
+    { id: 'box', x0: 10, y0: 160, x1: 40, y1: 180, y: 180 },
+    { id: 'cushion', x0: 20, y0: 170, x1: 48, y1: 190, y: 190 },
+    { id: 'yarn', x0: 80, y0: 186, x1: 86, y1: 190, y: 190 },
+  ];
+  it('üst üste iki eşyada öndeki (tabanı aşağıda olan) seçilir', () => {
+    expect(itemAt(boxes, 30, 175)).toBe('cushion');
+    expect(itemAt(boxes, 12, 165)).toBe('box');
+  });
+  it('küçük eşyanın kutusu 10×10 olacak şekilde genişler', () => {
+    expect(itemAt(boxes, 87, 184)).toBe('yarn');
+    expect(itemAt(boxes, 83, 181)).toBe('yarn');
+  });
+  it('boşlukta null', () => {
+    expect(itemAt(boxes, 100, 100)).toBeNull();
   });
 });
 
