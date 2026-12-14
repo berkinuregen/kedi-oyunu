@@ -240,7 +240,7 @@ async function start() {
     const p = press;
     press = null;
     if (p.lifted) {
-      const r = scene.dropItem();
+      const r = scene.dropItem(game.state);
       if (r) { game.moveItem(r.id, r, scene.itemWidth(r.id)); audio.play('tap'); }
     } else {
       tapAt(e, ...local(e));

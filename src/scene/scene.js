@@ -79,10 +79,12 @@ export function createScene(canvas, assets) {
   }
 
   /** Mekânın etkin eşya konumları: kayıt + varsayılan; tutulan eşya parmağın altında. */
+  let slotCache = null; // kare başına bir kez kurulur (update başında sıfırlanır)
+  let slotState = null;
   function slotsOf(state) {
-    const slots = itemSlots(state, state.venue);
-    if (held && held.id in slots) slots[held.id] = { x: held.x, y: held.y };
-    return slots;
+    if (!slotCache || slotState !== state) { slotCache = itemSlots(state, state.venue); slotState = state; }
+    if (held && Object.hasOwn(slotCache, held.id)) slotCache[held.id] = { x: held.x, y: held.y };
+    return slotCache;
   }
   function itemImg(state, id) {
     return assets.items[id][Math.min(4, state.upgrades?.[id] || 0)];
@@ -122,8 +124,8 @@ export function createScene(canvas, assets) {
     }
   }
 
-  const spotTaken = (p) => [...cats.values()].some((c) => c.perch === p);
-  const itemBusy = (id) => [...cats.values()].some((c) => c.useItem === id);
+  function spotTaken(p) { for (const c of cats.values()) if (c.perch === p) return true; return false; }
+  function itemBusy(id) { for (const c of cats.values()) if (c.useItem === id) return true; return false; }
 
   /** Tüneğe (oyuncak tepesi ya da eşya üstü) git: önce yanına yürür, sonra zıplar. */
   function goPerch(cat, spot, zone) {
@@ -201,7 +203,13 @@ export function createScene(canvas, assets) {
     cat.frame = n > 1 ? f % n : 0;
     cat.until -= dt;
     if (cat.until <= 0) {
-      if (cat.useHow.nudge) nudgeHandler?.(cat.useItem, { x: slot.x + cat.dir * rand(...NUDGE), y: slot.y });
+      if (cat.useHow.nudge) {
+        // kenarda dışarı itilemiyorsa içeri doğru yuvarlanır
+        const half = Math.ceil(itemImg(cur, cat.useItem).width / 2);
+        const d = rand(...NUDGE);
+        const dir = slot.x + cat.dir * d < half || slot.x + cat.dir * d > SCENE_W - half ? -cat.dir : cat.dir;
+        nudgeHandler?.(cat.useItem, { x: slot.x + dir * d, y: slot.y });
+      }
       endInteract(cat); chooseNext(cat, zone);
     }
     return true;
@@ -539,6 +547,9 @@ export function createScene(canvas, assets) {
 
     update(dt, state) {
       cur = state;
+      slotCache = null;
+      // sürüklerken oyun sıfırlandı, sahiplendirildi ya da taşınıldı: tutulan eşya bırakılır (yeni oyuna yazılmaz)
+      if (held && (held.state !== state || held.venue !== state.venue)) held = null;
       syncCats(state);
       syncKittens(state);
       updateKittens(dt, VENUE_LAYOUT[state.venue].zone);
@@ -645,27 +656,28 @@ export function createScene(canvas, assets) {
     liftItem(id) {
       const p = this.state && (this.state.items[id] || 0) > 0 && slotsOf(this.state)[id];
       if (!p) return false;
-      held = { id, x: p.x, y: p.y, t: 0 };
+      held = { id, x: p.x, y: p.y, t: 0, state: this.state, venue: this.state.venue };
       return true;
     },
     /** Tutulan eşyayı parmağın altına taşır (taban parmakta); zemine sıkıştırılmış konumu döndürür. */
     dragItem(cssX, cssY) {
       if (!held) return null;
-      const w = assets.items[held.id][0].width;
+      const w = itemImg(this.state, held.id).width;
       Object.assign(held, floorClamp(this.state.venue, w, { x: cssX / scale, y: cssY / scale }));
       return { x: held.x, y: held.y };
     },
     /** Bırakır: son konumu döndürür (çağıran kaydeder), yere inişte toz. */
-    dropItem() {
+    dropItem(state = this.state) {
       if (!held) return null;
+      if (held.state !== state || held.venue !== state.venue) { held = null; return null; } // arada oyun değişti
       const out = { id: held.id, x: held.x, y: held.y };
       dust(held.x, held.y);
       held = null;
       return out;
     },
     cancelLift() { held = null; },
-    /** Eşyanın görsel genişliği (kademe 0; zemin sınırı için). */
-    itemWidth(id) { return assets.items[id][0].width; },
+    /** Eşyanın güncel kademedeki görsel genişliği (zemin sınırı için). */
+    itemWidth(id) { return this.state ? itemImg(this.state, id).width : assets.items[id][0].width; },
 
     draw() {
       const state = this.state;
@@ -849,7 +861,8 @@ export function createScene(canvas, assets) {
 
     react(breedId) {
       const cat = cats.get(breedId);
-      if (!cat || (cat.phase && cat.phase !== 'perched')) return;
+      if (!cat || (cat.phase && cat.phase !== 'perched' && cat.phase !== 'atItem')) return;
+      if (cat.phase === 'atItem') { hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20 * (cat.s ?? 1), t: 0 }); return; } // yemeğini bırakmaz
       if (!cat.phase) cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
       hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20 * (cat.s ?? 1), t: 0 });

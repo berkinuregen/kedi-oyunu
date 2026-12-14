@@ -817,3 +817,43 @@ test('bir eşya taşınınca başka eşyadaki kedi yerinde kalır; gidilen eşya
   expect(await page.evaluate(() => window.__kedi.scene.debugInteract())).toEqual([]);
   expect(page.errors).toEqual([]);
 });
+
+async function dragTo(page, from, to, { hold = 700, beforeUp } = {}) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.waitForTimeout(hold);
+  await page.mouse.move(to.x, to.y, { steps: 6 });
+  if (beforeUp) await beforeUp();
+  await page.mouse.up();
+}
+
+test('geliştirilmiş eşya kenara bırakılınca güncel genişliğiyle sahnede kalır', async ({ page }) => {
+  const { slot } = await buyBowl(page);
+  await page.evaluate(() => { window.__kedi.game.state.upgrades.bowl = 4; });
+  const w = await page.evaluate(() => window.__kedi.scene.itemWidth('bowl'));
+  expect(w).toBeGreaterThan(12);
+  await dragTo(page, await scenePoint(page, slot.x, slot.y - 3), await scenePoint(page, 200, slot.y));
+  const placed = await page.evaluate(() => window.__kedi.game.state.placements.sokak.bowl);
+  expect(placed.x).toBe(112 - Math.ceil(w / 2));
+});
+
+test('kenardaki yumak içeri doğru yuvarlanır', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(1e4); g.buy('yarn'); g.moveItem('yarn', { x: 0, y: 195 }, window.__kedi.scene.itemWidth('yarn')); });
+  const edge = await page.evaluate(() => window.__kedi.slot('yarn'));
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => window.__kedi.scene.forceInteract('yarn'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.slot('yarn').x), { timeout: 25000 }).toBeGreaterThan(edge.x + 4);
+  expect(page.errors).toEqual([]);
+});
+
+test('sürüklerken oyun sıfırlanırsa eşya yeni oyuna konmaz', async ({ page }) => {
+  const { slot } = await buyBowl(page);
+  await dragTo(page, await scenePoint(page, slot.x, slot.y - 3), await scenePoint(page, slot.x + 20, slot.y), {
+    beforeUp: () => page.evaluate(() => window.__kedi.game.reset(Date.now())),
+  });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.__kedi.game.state.placements)).toEqual({});
+  expect(page.errors).toEqual([]);
+});
