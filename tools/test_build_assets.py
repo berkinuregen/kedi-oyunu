@@ -8,8 +8,20 @@ PUB = ROOT / "public" / "assets"
 ANIMS = ["idle", "sit", "lick", "lay", "sleep", "stretch", "meow", "walk", "eat"]
 
 def item_venues():
+    """Kök eşyalar items.js'ten okunur; yenilenmiş sürümler (`<kök>_<mekân>`) items.js'teki kuralla türetilir."""
     src = (ROOT / "src/data/items.js").read_text()
-    return dict(re.findall(r"id: '(\w+)'.*?venue: '(\w+)'", src))
+    roots = re.findall(r"id: '(\w+)'.*?venue: '(\w+)'", src)
+    venues = venue_list_from(src)
+    out = dict(roots)
+    for v in range(1, len(venues)):
+        for rid, rv in roots:
+            if venues.index(rv) < v:
+                out[f"{rid}_{venues[v]}"] = venues[v]
+    return out
+
+
+def venue_list_from(src):
+    return re.findall(r"'(\w+)'", re.search(r"VENUES = \[(.*?)\]", src).group(1))
 
 def venue_list():
     src = (ROOT / "src/data/items.js").read_text()
@@ -21,7 +33,9 @@ def lic_text():
     return (ROOT / "assets/LISANSLAR.md").read_text()
 
 # kedilerin oturduğu yüzeyler: kademe 0 tuvalinde oturma satırı (üstten) ve kedinin yatay merkezi (dx)
-SEATS = {"scratcher": [(0, 0)], "cattree": [(0, 0), (20, -2)]}
+SEATS = {"scratcher": [(0, 0)], "cattree": [(0, 0), (20, -2)],
+         "scratcher_kafe": [(0, 0)], "cathouse_kafe": [(0, 0)], "scratcher_cati": [(0, 0)],
+         "cattree_cati": [(0, 0), (20, 0)], "scratcher_otel": [(0, 0)], "cattree_otel": [(0, 0), (20, -2)]}
 
 
 GIT_NOTE = []
@@ -89,6 +103,10 @@ def main():
         for k, p in venues[v]["itemSlots"].items():
             if not (0 < p["x"] < 112 and venues[v]["zone"]["minY"] - 10 <= p["y"] <= venues[v]["zone"]["maxY"] + 6):
                 errors.append(f"{v}: {k} yuvası zone dışında")
+        slots = list(venues[v]["itemSlots"].items())
+        for i, (a, pa) in enumerate(slots):  # aynı yere iki eşya konmasın
+            for b, pb in slots[i + 1:]:
+                if abs(pa["x"] - pb["x"]) < 8 and abs(pa["y"] - pb["y"]) < 4: errors.append(f"{v}: {a} ile {b} üst üste")
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")
     people = json.loads((ROOT / "src/data/people.json").read_text())

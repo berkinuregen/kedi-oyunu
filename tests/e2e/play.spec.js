@@ -60,6 +60,19 @@ test('15 mırlamayla kap alınır ve yenilemeden sonra durur', async ({ page }) 
   expect(page.errors).toEqual([]);
 });
 
+test('otele taşınınca eski eşyalar yenilenir, 15 eşya sahnede', async ({ page }, info) => {
+  await page.goto('/?debug=1&purrs=1e15&venue=otel&items=1');
+  await expect(page.locator('.modal h2')).toHaveText(/Kedi Oteli|Cat Hotel/);
+  await expect(page.locator('.modal')).toContainText(/geri geldi|came back/);
+  await page.locator('.modal .primary').tap();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  await expect(page.locator('.row:not(.locked)')).toHaveCount(15 + 1); // 15 eşya + sevgi eli
+  await sceneSettled(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `docs/ekranlar/${info.project.name}-otel-esyalar.png` });
+  expect(page.errors).toEqual([]);
+});
+
 test('bahçe açılınca taşınma penceresi çıkar', async ({ page }, info) => {
   await page.goto('/?debug=1&purrs=1e6');
   await expect(page.locator('.modal h2')).toHaveText(/Arka Bahçe|Backyard/);
@@ -619,8 +632,8 @@ const FINAL = '.superpowers/sdd/2026-12-14-esya-gorunumleri/final-screens';
 test('geliştirme kartı: uzun adlar taşmaz, kademe ikonları okunur boyda; ★ bildirimi rakama yapışmaz', async ({ page }, info) => {
   await page.goto('/');
   await sceneSettled(page);
-  // üç farklı kart: kademe 0→1 (kâse), 2→3 (tırmalama tahtası), 3→4 (espresso) + yumak, kedi ağacı
-  const TIERS = { bowl: 0, scratcher: 2, espresso: 3, yarn: 0, cattree: 1 };
+  // 1e15 mırlama oteli açar; yalnızca otelin eşyaları geliştirilir: kademe 0→1 (kase), 2→3 (sütun), 3→4 (çay seti) + yumak, ağaç
+  const TIERS = { bowl_otel: 0, scratcher_otel: 2, espresso_otel: 3, yarn_otel: 0, cattree_otel: 1 };
   for (const [id, tier] of Object.entries(TIERS)) {
     await page.evaluate(([id, tier]) => {
       const g = window.__kedi.game;
@@ -648,7 +661,7 @@ test('geliştirme kartı: uzun adlar taşmaz, kademe ikonları okunur boyda; ★
     for (const w of m.wraps) { expect(w.sw).toBeLessThanOrEqual(w.cw); expect(w.sh).toBeLessThanOrEqual(w.ch); } // ikon kutudan taşmaz
     for (const im of m.imgs) expect(Number.isInteger(im.w / im.nw), `${id} tam sayı katı`).toBe(true); // keskin piksel
     // küçük eşyalar (kâse, yumak) en az 2× büyür
-    if (id === 'bowl' || id === 'yarn') expect(m.imgs[0].w / m.imgs[0].nw).toBeGreaterThanOrEqual(2);
+    if (id === 'bowl_otel' || id === 'yarn_otel') expect(m.imgs[0].w / m.imgs[0].nw).toBeGreaterThanOrEqual(2);
     await page.waitForTimeout(150);
     await page.screenshot({ path: `${FINAL}/${info.project.name}-kart-${id}.png` });
   }

@@ -830,6 +830,448 @@ ITEM_TIERS = {
 }
 
 
+# ---------------------------------------------------------------- mekân eşyaları (yenilenmiş sürümler)
+# Her mekânda önceki mekânların eşyalarının o mekâna özgü sürümü (`<kök>_<mekân>`). Malzeme ve renk
+# mekânın havasından: bahçe toprak/ahşap/yeşil, kafe porselen/kahve/krem, çatı bakır/kiremit/gece
+# mavisi, otel gümüş/kadife bordo/altın.
+
+def _img(w, h):
+    im = Image.new("RGBA", (w, h)); return im, ImageDraw.Draw(im)
+
+
+def _px(im, pts, c):
+    for x, y in pts:
+        if 0 <= x < im.width and 0 <= y < im.height:
+            im.putpixel((x, y), c if len(c) == 4 else (*c, 255))
+
+
+# --- bahçe
+def item_bowl_bahce():  # Toprak Kase: pişmiş toprak, üstünde yaprak
+    im, d = _img(14, 9)
+    R(d, 1, 3, 12, 4, (190, 100, 60)); R(d, 0, 3, 14, 1, (215, 130, 85)); R(d, 2, 7, 10, 1, (150, 75, 45)); R(d, 3, 8, 8, 1, (120, 60, 38))
+    R(d, 2, 5, 10, 1, (170, 88, 52))
+    R(d, 3, 2, 8, 1, (150, 95, 45)); R(d, 4, 1, 6, 1, (150, 95, 45)); _px(im, [(5, 1), (8, 2)], (200, 140, 75))
+    _px(im, [(9, 0), (10, 0), (11, 1), (10, 1)], (90, 170, 80)); _px(im, [(9, 1)], (60, 130, 60))
+    return im
+
+
+def item_box_bahce():  # Ahşap Sandık: tahta çıtalar
+    im, d = _img(32, 20)
+    R(d, 2, 4, 28, 16, (170, 120, 70))
+    for y in (4, 9, 14):
+        R(d, 2, y, 28, 4, (186, 136, 84)); R(d, 2, y, 28, 1, (210, 162, 108)); R(d, 2, y + 4, 28, 1, (120, 80, 45))
+    for x in (2, 27):
+        R(d, x, 3, 3, 17, (140, 96, 55)); R(d, x, 3, 1, 17, (165, 118, 70))
+    d.line([(5, 18), (26, 5)], fill=(140, 96, 55)); d.line([(5, 17), (26, 4)], fill=(160, 112, 66))
+    for x, y in ((3, 5), (28, 5), (3, 17), (28, 17)):
+        _px(im, [(x, y)], (70, 70, 80))
+    R(d, 6, 1, 4, 3, (90, 170, 80)); R(d, 21, 0, 5, 4, (110, 190, 95)); _px(im, [(23, 0), (8, 1)], (150, 220, 120))
+    return im
+
+
+def item_yarn_bahce():  # Çam Kozalağı
+    return from_rows(
+        ["...gg....", "..gGg....", "..bbb....", ".bBbBb...", ".BbBbB...", "bBbBbBb..", ".bBbBb...", ".BbBbB...", "..bBb.ss.", "...b..s.s", ".......s."],
+        {"g": (70, 140, 70, 255), "G": (110, 180, 90, 255), "b": (130, 85, 45, 255), "B": (175, 120, 65, 255), "s": (110, 75, 40, 255)})
+
+
+# --- kafe
+def item_bowl_kafe():  # Porselen Kase: beyaz, mavi desen
+    im, d = _img(14, 8)
+    R(d, 1, 2, 12, 4, (245, 245, 250)); R(d, 0, 2, 14, 1, (255, 255, 255)); R(d, 2, 6, 10, 1, (210, 215, 230)); R(d, 4, 7, 6, 1, (90, 110, 170))
+    for x in range(2, 12, 3):
+        _px(im, [(x, 4), (x + 1, 3)], (60, 90, 170))
+    R(d, 3, 1, 8, 1, (150, 95, 45)); R(d, 4, 0, 6, 1, (180, 120, 60))
+    return im
+
+
+def item_box_kafe():  # Kahve Çuvalı: çuval bezi, çekirdek baskısı
+    im, d = _img(26, 20)
+    d.polygon([(3, 6), (22, 6), (25, 19), (0, 19)], fill=(196, 160, 110))
+    d.polygon([(5, 1), (20, 1), (22, 6), (3, 6)], fill=(180, 145, 98))
+    R(d, 3, 6, 20, 1, (150, 115, 75)); R(d, 0, 19, 26, 1, (140, 105, 70))
+    for x in range(2, 24, 3):
+        R(d, x, 8, 1, 10, (180, 145, 98))
+    d.ellipse([7, 9, 18, 17], outline=(110, 70, 45)); d.ellipse([10, 11, 15, 15], fill=(90, 55, 35))
+    d.line([(12, 11), (13, 15)], fill=(196, 160, 110))  # damgada tek kahve çekirdeği
+    R(d, 7, 0, 12, 2, (120, 80, 50)); _px(im, [(9, 0), (16, 0)], (150, 110, 70))
+    return im
+
+
+def item_yarn_kafe():  # Kurdeleli Yumak: krem yün + kırmızı kurdele
+    return from_rows(
+        ["..rr.rr....", "...rrr.....", "..cCrcC....", ".cCccrCc...", ".CccCcrcc..", ".cCccCcrc..", "..cCcCcc...", "...cccc.ccc", "........c.."],
+        {"c": (225, 200, 160, 255), "C": (250, 235, 205, 255), "r": (210, 50, 60, 255)})
+
+
+def item_cushion_kafe():  # Kadife Puf: yuvarlak, düğmeli
+    im, d = _img(22, 14)
+    d.ellipse([0, 4, 21, 13], fill=(40, 120, 120)); d.rectangle([0, 4, 21, 9], fill=(50, 140, 140))
+    d.ellipse([0, 0, 21, 8], fill=(80, 175, 170)); d.ellipse([3, 1, 18, 6], fill=(110, 200, 190))
+    for x in (6, 11, 16):
+        _px(im, [(x, 4)], (30, 90, 90)); _px(im, [(x, 10)], (30, 90, 90))
+    R(d, 2, 13, 18, 1, (30, 80, 80))
+    return im
+
+
+def item_scratcher_kafe():  # Halat Sütun: halat sarılı direk, ahşap tabla (oturulur)
+    im, d = _img(16, 34)
+    R(d, 0, 0, 16, 3, (150, 100, 60)); R(d, 0, 0, 16, 1, (185, 135, 85))
+    R(d, 4, 3, 8, 27, (205, 175, 120))
+    for y in range(3, 30, 2):
+        R(d, 4, y, 8, 1, (170, 140, 90)); _px(im, [(5, y), (9, y)], (225, 200, 150))
+    R(d, 1, 30, 14, 4, (150, 100, 60)); R(d, 1, 30, 14, 1, (185, 135, 85))
+    R(d, 12, 8, 2, 2, (240, 230, 210)); _px(im, [(13, 10), (13, 11)], (200, 50, 60))
+    return im
+
+
+def item_cathouse_kafe():  # Kitaplık Yuvası: kitaplık, ortada kedi yuvası (oturulur)
+    im, d = _img(32, 34)
+    R(d, 0, 0, 32, 34, (120, 80, 55)); R(d, 0, 0, 32, 2, (150, 105, 70)); R(d, 2, 2, 28, 31, (90, 58, 40))
+    for y in (11, 22):
+        R(d, 0, y, 32, 2, (140, 96, 64))
+    books = [(214, 84, 96), (90, 140, 200), (230, 190, 90), (100, 170, 110), (190, 120, 190)]
+    x = 3
+    for i, w in enumerate((3, 2, 3, 2, 3, 2, 3, 3, 2)):
+        R(d, x, 4 + (i % 2), w, 7 - (i % 2), books[i % 5]); x += w + (1 if i == 4 else 0)
+    x = 3
+    for i, w in enumerate((2, 3, 3, 2)):
+        R(d, x, 25 + (i % 2), w, 8 - (i % 2), books[(i + 2) % 5]); x += w
+    d.ellipse([16, 13, 29, 23], fill=(60, 38, 28)); R(d, 16, 18, 14, 4, (60, 38, 28))
+    R(d, 17, 19, 12, 3, (200, 80, 80)); R(d, 17, 19, 12, 1, (230, 120, 120))
+    x = 19
+    for i, w in enumerate((3, 2, 3)):
+        R(d, x, 24 + (i % 2), w, 9 - (i % 2), books[(i + 3) % 5]); x += w + 1
+    R(d, 4, 13, 9, 8, (250, 240, 220)); R(d, 5, 14, 7, 5, (130, 180, 220)); R(d, 7, 16, 3, 3, (90, 160, 90))
+    return im
+
+
+# --- çatı
+def item_bowl_cati():  # Bakır Kase
+    im, d = _img(14, 8)
+    R(d, 1, 2, 12, 4, (190, 105, 55)); R(d, 0, 2, 14, 1, (230, 150, 90)); R(d, 2, 6, 10, 1, (140, 70, 35)); R(d, 4, 7, 6, 1, (110, 55, 28))
+    R(d, 2, 3, 2, 2, (240, 180, 120)); R(d, 10, 3, 2, 3, (150, 80, 40))
+    R(d, 3, 1, 8, 1, (150, 95, 45)); R(d, 4, 0, 6, 1, (180, 120, 60))
+    return im
+
+
+def item_box_cati():  # Çatı Sandığı: metal bantlı eski sandık
+    im, d = _img(30, 20)
+    R(d, 1, 7, 28, 13, (110, 70, 50)); d.ellipse([1, 0, 28, 13], fill=(130, 84, 58)); R(d, 1, 7, 28, 1, (80, 50, 36))
+    R(d, 1, 19, 28, 1, (70, 44, 32))
+    for x in (5, 23):
+        R(d, x, 1, 2, 19, (120, 125, 135)); R(d, x, 1, 1, 19, (170, 175, 185))
+    R(d, 13, 8, 4, 5, (200, 170, 90)); R(d, 14, 10, 2, 2, (60, 45, 30))
+    return im
+
+
+def item_yarn_cati():  # Uçurtma İpi: küçük uçurtma + makara
+    im, d = _img(16, 16)
+    d.polygon([(4, 0), (8, 4), (4, 9), (0, 4)], fill=(230, 90, 70)); d.polygon([(4, 0), (8, 4), (4, 4)], fill=(250, 200, 80))
+    d.polygon([(0, 4), (4, 4), (4, 9)], fill=(90, 150, 220))
+    _px(im, [(4, 10), (3, 11), (5, 12), (4, 13)], (240, 240, 240)); _px(im, [(2, 11), (6, 13)], (230, 90, 70))
+    d.line([(5, 9), (12, 12)], fill=(240, 240, 240))
+    R(d, 10, 10, 6, 6, (150, 105, 65)); R(d, 11, 11, 4, 4, (240, 240, 240)); R(d, 10, 12, 6, 1, (150, 105, 65))
+    return im
+
+
+def item_cushion_cati():  # Güneş Minderi: turuncu, güneş motifi
+    im, d = _img(28, 11)
+    d.ellipse([0, 0, 27, 10], fill=(220, 120, 50)); d.ellipse([3, 1, 24, 7], fill=(245, 170, 80))
+    d.ellipse([10, 2, 17, 7], fill=(255, 225, 100))
+    for x, y in ((8, 4), (19, 4), (13, 1), (11, 1), (16, 1)):
+        _px(im, [(x, y)], (255, 210, 90))
+    for x in (2, 25):
+        R(d, x, 0, 1, 2, (180, 70, 40))
+    return im
+
+
+def item_scratcher_cati():  # Baca Tırmığı: tuğla baca, önünde tırmalama halısı (oturulur)
+    im, d = _img(16, 32)
+    R(d, 0, 0, 16, 4, (120, 120, 130)); R(d, 0, 0, 16, 1, (160, 160, 170))
+    R(d, 1, 4, 14, 28, (170, 80, 60))
+    for y in range(4, 32, 3):
+        R(d, 1, y, 14, 1, (130, 60, 45))
+        off = 0 if (y // 3) % 2 else 4
+        for x in range(1 + off, 15, 7):
+            _px(im, [(x, y + 1), (x, y + 2)], (130, 60, 45))
+    R(d, 3, 14, 10, 14, (215, 190, 140))
+    for y in range(15, 28, 2):
+        R(d, 3, y, 10, 1, (185, 160, 110))
+    return im
+
+
+def item_cathouse_cati():  # Çatı Kulübesi: ahşap kulübe, oluklu sac çatı
+    im, d = _img(34, 32)
+    R(d, 3, 12, 28, 20, (150, 110, 75))
+    for x in range(3, 31, 4):
+        R(d, x, 12, 1, 20, (120, 85, 58))
+    d.polygon([(0, 13), (6, 3), (28, 3), (34, 13)], fill=(140, 150, 165))
+    for x in range(2, 33, 3):
+        d.line([(x, 13), (x + (17 - x) // 5, 3)], fill=(110, 118, 132))
+    R(d, 0, 12, 34, 2, (100, 108, 120))
+    d.ellipse([11, 18, 22, 31], fill=(50, 35, 28)); R(d, 11, 25, 12, 7, (50, 35, 28))
+    R(d, 24, 16, 5, 5, (255, 220, 130)); R(d, 26, 16, 1, 5, (120, 85, 58)); R(d, 24, 18, 5, 1, (120, 85, 58))
+    _px(im, [(27, 0), (27, 1), (27, 2), (26, 1), (28, 1)], (250, 240, 200))
+    return im
+
+
+def item_cattree_cati():  # Anten Kulesi: metal kafes kule, platformlar (oturulur)
+    im, d = _img(24, 48)
+    for x in (8, 15):
+        R(d, x, 2, 2, 44, (150, 155, 165)); R(d, x, 2, 1, 44, (190, 195, 205))
+    for y in range(6, 44, 6):
+        d.line([(9, y), (16, y + 6)], fill=(120, 125, 135)); d.line([(16, y), (9, y + 6)], fill=(120, 125, 135))
+    for y, x, w in [(0, 2, 20), (20, 4, 16), (44, 0, 24)]:
+        R(d, x, y, w, 4, (90, 100, 130)); R(d, x, y, w, 1, (140, 150, 180)); R(d, x, y + 3, w, 1, (60, 66, 90))
+    _px(im, [(20, 21), (21, 21)], (240, 70, 70))
+    return im
+
+
+def item_counter_cati():  # Çatı Barı: ahşap bar, ip ışıklar, süt şişesi
+    im, d = _img(36, 26)
+    R(d, 0, 10, 36, 16, (120, 82, 55)); R(d, 0, 10, 36, 3, (160, 115, 78)); R(d, 0, 25, 36, 1, (80, 54, 36))
+    for x in range(2, 36, 6):
+        R(d, x, 14, 1, 11, (100, 66, 44))
+    for x in (1, 34):
+        R(d, x, 0, 1, 10, (90, 60, 40))
+    for x in range(2, 34):
+        y = 1 + int(3 * (1 - ((x - 18) / 16) ** 2))
+        _px(im, [(x, y)], (60, 50, 40))
+        if x % 4 == 0:
+            _px(im, [(x, y + 1)], ((255, 220, 120), (255, 150, 150), (150, 220, 255))[(x // 4) % 3])
+    R(d, 6, 5, 4, 5, (245, 245, 250)); R(d, 7, 4, 2, 1, (90, 140, 200))
+    R(d, 24, 7, 4, 3, (250, 245, 235)); R(d, 28, 8, 1, 1, (250, 245, 235))
+    return im
+
+
+def item_espresso_cati():  # Termos + kapak fincanı
+    im, d = _img(14, 22)
+    R(d, 2, 3, 8, 19, (60, 110, 160)); R(d, 2, 3, 2, 19, (100, 150, 200)); R(d, 8, 3, 2, 19, (40, 80, 120))
+    R(d, 3, 0, 6, 3, (150, 155, 165)); R(d, 3, 0, 6, 1, (200, 205, 215))
+    R(d, 2, 9, 8, 2, (200, 205, 215)); R(d, 2, 20, 8, 2, (150, 155, 165))
+    R(d, 10, 16, 4, 6, (150, 155, 165)); R(d, 10, 16, 4, 1, (90, 60, 40))
+    _px(im, [(11, 14), (12, 13)], (255, 255, 255, 150))
+    return im
+
+
+# --- otel
+def item_bowl_otel():  # Gümüş Kase: ayaklı
+    im, d = _img(14, 10)
+    R(d, 1, 2, 12, 4, (195, 200, 212)); R(d, 0, 2, 14, 1, (240, 242, 250)); R(d, 2, 6, 10, 1, (150, 155, 170))
+    R(d, 2, 3, 3, 1, (250, 250, 255))
+    R(d, 6, 7, 2, 2, (150, 155, 170)); R(d, 4, 9, 6, 1, (120, 125, 140))
+    R(d, 3, 1, 8, 1, (150, 95, 45)); R(d, 4, 0, 6, 1, (180, 120, 60))
+    return im
+
+
+def item_box_otel():  # Hediye Kutusu
+    im, d = _img(22, 20)
+    R(d, 1, 7, 20, 13, (120, 40, 70)); R(d, 0, 5, 22, 4, (150, 55, 90)); R(d, 0, 5, 22, 1, (180, 90, 120))
+    R(d, 9, 5, 4, 15, (240, 196, 70)); R(d, 9, 5, 1, 15, (255, 236, 150))
+    d.polygon([(11, 5), (4, 0), (5, 4)], fill=(240, 196, 70)); d.polygon([(11, 5), (18, 0), (17, 4)], fill=(240, 196, 70))
+    R(d, 10, 3, 2, 3, (170, 120, 40)); R(d, 1, 19, 20, 1, (90, 28, 52))
+    return im
+
+
+def item_yarn_otel():  # İpek Yumak: leylak, parlak
+    return from_rows(
+        ["...pppp....", "..pPWpPp...", ".pPWPPpPp..", ".pPPpPPpp..", ".ppPPpPPp..", "..ppPPpp...", "...pppp.ppp", "........p.."],
+        {"p": (150, 110, 200, 255), "P": (195, 165, 235, 255), "W": (250, 245, 255, 255)})
+
+
+def item_cushion_otel():  # Saten Yastık: bordo, altın püsküller
+    im, d = _img(26, 12)
+    d.ellipse([1, 1, 24, 11], fill=(120, 30, 50)); d.ellipse([3, 1, 22, 7], fill=(165, 50, 75)); d.ellipse([6, 2, 14, 4], fill=(210, 110, 130))
+    for x, y in ((0, 2), (24, 2), (0, 9), (24, 9)):
+        R(d, x, y, 2, 2, (240, 196, 70))
+    R(d, 11, 5, 4, 3, (240, 196, 70))
+    return im
+
+
+def item_scratcher_otel():  # Mermer Sütun (oturulur)
+    im, d = _img(16, 34)
+    R(d, 0, 0, 16, 3, (235, 232, 225)); R(d, 0, 0, 16, 1, (255, 255, 250)); R(d, 1, 3, 14, 2, (200, 196, 190))
+    R(d, 3, 5, 10, 25, (230, 228, 222))
+    for x in (4, 7, 10):
+        R(d, x, 5, 1, 25, (205, 202, 196))
+    d.line([(5, 9), (8, 14), (6, 20)], fill=(180, 175, 190)); d.line([(10, 22), (11, 27)], fill=(180, 175, 190))
+    R(d, 1, 30, 14, 2, (200, 196, 190)); R(d, 0, 32, 16, 2, (235, 232, 225))
+    R(d, 3, 15, 10, 6, (215, 190, 140))
+    for y in range(16, 21, 2):
+        R(d, 3, y, 10, 1, (190, 165, 115))
+    return im
+
+
+def item_cathouse_otel():  # Köşk: kubbeli küçük saray
+    im, d = _img(34, 36)
+    R(d, 3, 16, 28, 20, (245, 235, 215)); R(d, 3, 16, 28, 2, (220, 205, 180))
+    d.ellipse([7, 4, 26, 24], fill=(90, 150, 140)); R(d, 7, 14, 20, 4, (245, 235, 215))
+    d.ellipse([11, 6, 20, 12], fill=(130, 190, 175))
+    R(d, 16, 0, 2, 5, (240, 196, 70)); _px(im, [(16, 0), (17, 0)], (255, 236, 150))
+    for x in (3, 28):
+        R(d, x, 14, 3, 22, (230, 218, 195)); R(d, x - 1, 12, 5, 3, (90, 150, 140))
+    d.ellipse([11, 22, 22, 36], fill=(70, 40, 50)); R(d, 11, 29, 12, 7, (70, 40, 50))
+    d.arc([10, 21, 23, 35], 180, 360, fill=(240, 196, 70))
+    R(d, 7, 21, 3, 5, (120, 180, 220)); R(d, 24, 21, 3, 5, (120, 180, 220))
+    return im
+
+
+def item_cattree_otel():  # Kristal Ağaç: altın gövde, kristal platformlar (oturulur)
+    im, d = _img(26, 48)
+    R(d, 11, 2, 4, 44, (220, 180, 80)); R(d, 11, 2, 1, 44, (250, 220, 130))
+    for y in range(6, 44, 5):
+        _px(im, [(13, y), (14, y + 1)], (180, 140, 50))
+    for y, x, w in [(0, 3, 20), (20, 5, 16), (44, 1, 24)]:
+        R(d, x, y, w, 4, (160, 210, 240)); R(d, x, y, w, 1, (230, 245, 255)); R(d, x, y + 3, w, 1, (100, 150, 200))
+        for k in range(x + 2, x + w - 1, 4):
+            _px(im, [(k, y + 1)], (255, 255, 255))
+    for x, y in ((4, 10), (20, 30), (6, 34)):
+        d.polygon([(x, y - 3), (x + 2, y), (x, y + 3), (x - 2, y)], fill=(180, 230, 255)); _px(im, [(x, y - 1)], (255, 255, 255))
+    return im
+
+
+def item_counter_otel():  # Resepsiyon: masa + zil + anahtarlık
+    im, d = _img(40, 30)
+    R(d, 0, 12, 40, 18, (110, 30, 50)); R(d, 0, 12, 40, 3, (240, 196, 70)); R(d, 0, 14, 40, 1, (170, 120, 40))
+    for x in range(4, 40, 9):
+        R(d, x, 17, 5, 10, (140, 45, 70)); R(d, x, 17, 5, 1, (170, 70, 95))
+    R(d, 0, 29, 40, 1, (70, 18, 32))
+    d.ellipse([6, 6, 13, 12], fill=(240, 196, 70)); R(d, 9, 5, 2, 2, (170, 120, 40)); R(d, 6, 11, 8, 1, (170, 120, 40))
+    R(d, 24, 0, 13, 11, (120, 80, 55))
+    for x in range(26, 36, 3):
+        for y in (2, 6):
+            _px(im, [(x, y)], (240, 196, 70)); _px(im, [(x, y + 1), (x, y + 2)], (200, 200, 210))
+    return im
+
+
+def item_espresso_otel():  # Çay Seti: tepsi, demlik, iki fincan
+    im, d = _img(26, 18)
+    R(d, 0, 15, 26, 3, (200, 205, 215)); R(d, 0, 15, 26, 1, (240, 242, 250))
+    d.ellipse([5, 4, 17, 15], fill=(245, 245, 250)); R(d, 5, 9, 13, 6, (245, 245, 250)); R(d, 6, 9, 11, 1, (60, 90, 170))
+    R(d, 10, 1, 3, 3, (240, 196, 70)); d.line([(17, 8), (21, 5)], fill=(245, 245, 250)); d.line([(17, 9), (21, 6)], fill=(220, 222, 235))
+    d.arc([1, 6, 8, 12], 90, 270, fill=(220, 222, 235))
+    for x in (19, 0):
+        R(d, x, 11, 5, 4, (245, 245, 250)); R(d, x, 11, 5, 1, (160, 80, 50)); R(d, x, 13, 5, 1, (60, 90, 170))
+    _px(im, [(20, 9), (21, 8), (1, 9), (2, 8)], (255, 255, 255, 150))
+    return im
+
+
+def item_hammock_otel():  # Kadife Salıncak: altın ayaklı bordo kadife
+    im, d = _img(40, 26)
+    for x in (0, 36):
+        R(d, x, 2, 4, 24, (220, 180, 80)); R(d, x, 2, 1, 24, (250, 220, 130)); R(d, x + 3, 2, 1, 24, (170, 120, 40))
+        R(d, x - 1, 0, 6, 3, (170, 120, 40)); R(d, x, 24, 4, 2, (140, 100, 30))
+    for x in range(4, 36):
+        t = (x - 4) / 31; sag = int(4 + 9 * (1 - (2 * t - 1) ** 2))
+        R(d, x, 3 + sag, 1, 8, (130, 30, 55) if (x // 4) % 2 else (150, 40, 65))
+        _px(im, [(x, 3 + sag)], (200, 90, 115)); _px(im, [(x, 10 + sag)], (240, 196, 70)); _px(im, [(x, 9 + sag)], (100, 22, 42))
+    return im
+
+
+def item_tunnel_otel():  # Kadife Tünel: bordo, altın halkalar
+    im, d = _img(36, 18)
+    d.rectangle([8, 1, 26, 17], fill=(140, 40, 65))
+    for x in range(9, 26, 5):
+        R(d, x, 1, 2, 16, (240, 196, 70)); R(d, x + 2, 1, 1, 16, (170, 60, 85))
+    R(d, 8, 1, 19, 2, (180, 70, 95)); R(d, 8, 15, 19, 2, (100, 25, 45))
+    d.ellipse([22, 0, 34, 17], fill=(100, 25, 45)); d.ellipse([25, 3, 33, 15], fill=(40, 10, 22)); d.ellipse([27, 5, 33, 12], fill=(20, 5, 12))
+    d.ellipse([0, 3, 10, 17], fill=(120, 32, 55)); d.ellipse([2, 5, 8, 15], fill=(140, 40, 65))
+    R(d, 4, 16, 26, 2, (70, 18, 32))
+    return im
+
+
+def item_telescope_otel():  # Pirinç Dürbün: ayaklı
+    im, d = _img(22, 30)
+    d.line([(11, 14), (3, 29)], fill=(170, 120, 40)); d.line([(11, 14), (19, 29)], fill=(170, 120, 40)); d.line([(11, 14), (11, 29)], fill=(200, 150, 60))
+    for x in (1, 11):
+        R(d, x, 2, 9, 10, (220, 180, 80)); R(d, x, 2, 9, 1, (255, 236, 150)); R(d, x, 11, 9, 1, (170, 120, 40))
+        R(d, x + 1, 0, 7, 3, (70, 80, 120)); R(d, x + 3, 0, 3, 1, (160, 190, 255))
+    R(d, 9, 5, 4, 4, (170, 120, 40))
+    R(d, 2, 28, 3, 2, (140, 100, 30)); R(d, 17, 28, 3, 2, (140, 100, 30))
+    return im
+
+
+# --- ortak geliştirme görünümleri: 1 detay ışığı, 2 renkli kenar + fiyonk, 3 altın taban + mücevher, 4 taç + parıltı
+def _edges(im):
+    """Her sütunun en üst ve en alt dolu pikseli: {x: (üst, alt)}."""
+    out = {}
+    for x in range(im.width):
+        ys = [y for y in range(im.height) if im.getpixel((x, y))[3]]
+        if ys:
+            out[x] = (ys[0], ys[-1])
+    return out
+
+
+def _lighten(c, k=50):
+    return tuple(min(255, v + k) for v in c[:3])
+
+
+def venue_tiers(base_fn, accent, seat=None):
+    """Mekân eşyası kademeleri. accent: mekânın vurgu rengi. seat: oturulan eşyada üst yüzeyin x merkezi (taç oraya konmaz)."""
+    base = base_fn()
+    edges = _edges(base)
+    w, h = base.size
+    xs = sorted(edges)
+    mid = (xs[0] + xs[-1]) // 2
+
+    def t1(t):  # üst kenar ışığı + ortada vurgu noktaları
+        for x, (top, _) in edges.items():
+            t.p(x, top, _lighten(base.getpixel((x, top))))
+        y = max(1, h // 2)
+        for dx in (-2, 0, 2):
+            if (mid + dx) in edges and edges[mid + dx][0] < y < edges[mid + dx][1]:
+                t.p(mid + dx, y, accent)
+
+    def t2(t):  # mekân renginde alt kenar + sol üstte fiyonk
+        for x, (_, bot) in edges.items():
+            t.p(x, bot, accent)
+        bx = xs[0]
+        top = edges[bx][0]
+        t.rows(bx - 1, top - 1, ["a.a", ".a.", "a.a"], {"a": accent})
+
+    def t3(t):  # altın alt kenar, altın köşeler, ortada yakut
+        for x, (_, bot) in edges.items():
+            t.p(x, bot, GOLD)
+            if bot - 1 > edges[x][0]:
+                t.p(x, bot - 1, GOLD_D)
+        for x in (xs[0], xs[-1]):
+            t.p(x, edges[x][1] - 2, GOLD_L)
+        t.p(mid, edges[mid][1] - 1, RUBY)
+
+    def t4(t):  # taç (oturulan eşyada yanda) + parıltılar
+        if seat is None:
+            t.crown(mid - 2, edges[mid][0] - 3, small=True)
+        else:
+            t.crown(xs[-1] - 4, h - 8, small=True)  # oturma yüzeyinin üstü boş kalsın: taç tabanda, sağda
+        t.sparkle(xs[0] - 1, edges[xs[0]][0] + 1)
+        t.sparkle(xs[-1] + 1, edges[xs[-1]][0] + 2)
+        t.p(mid + 3, h - 2, SPARK)
+    return tiers(base_fn, [t1, t2, t3, t4])
+
+
+VENUE_ACCENT = {"bahce": (90, 170, 80), "kafe": (190, 120, 70), "cati": (90, 120, 200), "otel": (200, 60, 100)}
+VENUE_ITEM_ART = {
+    "bowl_bahce": item_bowl_bahce, "box_bahce": item_box_bahce, "yarn_bahce": item_yarn_bahce,
+    "bowl_kafe": item_bowl_kafe, "box_kafe": item_box_kafe, "yarn_kafe": item_yarn_kafe,
+    "cushion_kafe": item_cushion_kafe, "scratcher_kafe": item_scratcher_kafe, "cathouse_kafe": item_cathouse_kafe,
+    "bowl_cati": item_bowl_cati, "box_cati": item_box_cati, "yarn_cati": item_yarn_cati,
+    "cushion_cati": item_cushion_cati, "scratcher_cati": item_scratcher_cati, "cathouse_cati": item_cathouse_cati,
+    "cattree_cati": item_cattree_cati, "counter_cati": item_counter_cati, "espresso_cati": item_espresso_cati,
+    "bowl_otel": item_bowl_otel, "box_otel": item_box_otel, "yarn_otel": item_yarn_otel,
+    "cushion_otel": item_cushion_otel, "scratcher_otel": item_scratcher_otel, "cathouse_otel": item_cathouse_otel,
+    "cattree_otel": item_cattree_otel, "counter_otel": item_counter_otel, "espresso_otel": item_espresso_otel,
+    "hammock_otel": item_hammock_otel, "tunnel_otel": item_tunnel_otel, "telescope_otel": item_telescope_otel,
+}
+# kedilerin oturduğu yeni eşyalar (layout.js PERCHES ve test_build_assets.py SEATS ile aynı)
+VENUE_SEAT_ITEMS = {"scratcher_kafe", "cathouse_kafe", "scratcher_cati", "cattree_cati", "scratcher_otel", "cattree_otel"}
+ITEM_ART.update(VENUE_ITEM_ART)
+ITEM_TIERS.update({
+    k: (lambda fn=fn, k=k: venue_tiers(fn, VENUE_ACCENT[k.split("_")[1]], seat=True if k in VENUE_SEAT_ITEMS else None))
+    for k, fn in VENUE_ITEM_ART.items()
+})
+
+
 # ---------------------------------------------------------------- mekânlar
 # 112×240 dikey sahne. Üst ~%25 gökyüzü/duvar (sayaç bunun üstünde durur), kedilerin
 # dolaştığı zemin ~y 90–116 arasında, alt kısım dükkân panelinin altında kalan zemin devamı.
@@ -1325,22 +1767,32 @@ VENUE_LAYOUT = {
     "bahce": {
         "entry": {"y": 56},
         "zone": {"minX": 10, "maxX": 100, "minY": 98, "maxY": 116},
-        "itemSlots": {"cathouse": {"x": 20, "y": 106}, "cushion": {"x": 58, "y": 114}, "scratcher": {"x": 98, "y": 112}},
+        "itemSlots": {"cathouse": {"x": 20, "y": 106}, "cushion": {"x": 58, "y": 114}, "scratcher": {"x": 98, "y": 112},
+                      "box_bahce": {"x": 74, "y": 94}, "bowl_bahce": {"x": 38, "y": 121}, "yarn_bahce": {"x": 80, "y": 121}},
     },
     "kafe": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"counter": {"x": 22, "y": 100}, "espresso": {"x": 62, "y": 108}, "cattree": {"x": 98, "y": 116}},
+        "itemSlots": {"counter": {"x": 22, "y": 100}, "espresso": {"x": 62, "y": 108}, "cattree": {"x": 98, "y": 116},
+                      "cathouse_kafe": {"x": 52, "y": 88}, "scratcher_kafe": {"x": 80, "y": 92}, "box_kafe": {"x": 10, "y": 120},
+                      "cushion_kafe": {"x": 36, "y": 121}, "bowl_kafe": {"x": 58, "y": 122}, "yarn_kafe": {"x": 76, "y": 121}},
     },
     "cati": {
         "entry": {"y": 66},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"hammock": {"x": 24, "y": 104}, "tunnel": {"x": 62, "y": 114}, "telescope": {"x": 96, "y": 110}},
+        "itemSlots": {"hammock": {"x": 24, "y": 106}, "tunnel": {"x": 62, "y": 114}, "telescope": {"x": 96, "y": 110},
+                      "counter_cati": {"x": 22, "y": 87}, "cathouse_cati": {"x": 58, "y": 86}, "scratcher_cati": {"x": 82, "y": 88},
+                      "cattree_cati": {"x": 102, "y": 90}, "espresso_cati": {"x": 46, "y": 100}, "box_cati": {"x": 12, "y": 122},
+                      "cushion_cati": {"x": 40, "y": 122}, "bowl_cati": {"x": 76, "y": 121}, "yarn_cati": {"x": 104, "y": 121}},
     },
     "otel": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"suite": {"x": 24, "y": 104}, "spa": {"x": 62, "y": 114}, "fountain": {"x": 96, "y": 110}},
+        "itemSlots": {"suite": {"x": 22, "y": 106}, "spa": {"x": 64, "y": 112}, "fountain": {"x": 97, "y": 108},
+                      "cattree_otel": {"x": 8, "y": 88}, "counter_otel": {"x": 32, "y": 86}, "cathouse_otel": {"x": 66, "y": 87},
+                      "scratcher_otel": {"x": 88, "y": 89}, "telescope_otel": {"x": 104, "y": 90}, "hammock_otel": {"x": 58, "y": 99},
+                      "tunnel_otel": {"x": 18, "y": 122}, "cushion_otel": {"x": 44, "y": 121}, "box_otel": {"x": 104, "y": 122},
+                      "bowl_otel": {"x": 66, "y": 121}, "espresso_otel": {"x": 84, "y": 122}, "yarn_otel": {"x": 47, "y": 112}},
     },
 }
 

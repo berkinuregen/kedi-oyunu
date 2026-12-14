@@ -345,7 +345,7 @@ start().catch((err) => {
   document.getElementById('loading').textContent = ':(';
 });
 
-/** Yalnızca geliştirmede: ?debug=1&purrs=1e6&venue=bahce */
+/** Yalnızca geliştirmede: ?debug=1&purrs=1e6&venue=bahce&items=3 */
 function applyDebugParams(g) {
   const q = new URLSearchParams(location.search);
   if (q.get('debug') !== '1') return;
@@ -355,6 +355,12 @@ function applyDebugParams(g) {
   const venue = q.get('venue');
   if (thresholds[venue]) g.state.totalEarned = Math.max(g.state.totalEarned, thresholds[venue]);
   g.state.lifetimeEarned = Math.max(g.state.lifetimeEarned, g.state.totalEarned);
+  // items=N: hedef mekâna kadar (dahil) bütün eşyalardan N adet; taşınınca geçmiş mekânlarınki yenilenir
+  const items = Number(q.get('items'));
+  if (items > 0) {
+    const upto = VENUES.indexOf(thresholds[venue] ? venue : g.state.venue);
+    for (const it of ITEMS) if (VENUES.indexOf(it.venue) <= upto) g.state.items[it.id] = items;
+  }
   const kittens = Number(q.get('kittens'));
   for (let i = 0; i < Math.min(3, kittens || 0); i++) {
     g.state.kittens.push({ breed: g.state.breeds[i % g.state.breeds.length], born: Date.now() - i * 20 * 60 * 1000 });

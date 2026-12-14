@@ -109,6 +109,14 @@ describe('yol ve tünekler', () => {
     ]);
     expect(perchPoints(layout, { box: 3 })).toEqual([]);
   });
+  it('yeni mekân eşyalarında da tünek var (yüzey: tuval yüksekliği − 1)', () => {
+    const layout = { itemSlots: { scratcher_kafe: { x: 80, y: 172 }, cattree_cati: { x: 102, y: 170 }, scratcher_cati: { x: 82, y: 168 } } };
+    expect(perchPoints(layout, { scratcher_kafe: 1 })).toEqual([{ item: 'scratcher_kafe', x: 80, y: 139 }]);
+    expect(perchPoints(layout, { cattree_cati: 1 })).toEqual([
+      { item: 'cattree_cati', x: 102, y: 123 }, { item: 'cattree_cati', x: 102, y: 143 },
+    ]);
+    expect(perchPoints(layout, { scratcher_cati: 1 })).toEqual([{ item: 'scratcher_cati', x: 82, y: 137 }]);
+  });
 });
 
 describe('yavru takibi', () => {

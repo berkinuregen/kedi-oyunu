@@ -30,6 +30,13 @@ export function sceneOffset({ scale, focusY, top, bottom, sceneH = SCENE_H, scre
 export const PERCHES = {
   scratcher: [{ dx: 0, dy: -33 }],
   cattree: [{ dx: 0, dy: -47 }, { dx: -2, dy: -27 }],
+  // mekân eşyaları (tools/test_build_assets.py SEATS ile aynı yüzeyler)
+  scratcher_kafe: [{ dx: 0, dy: -33 }],
+  cathouse_kafe: [{ dx: 0, dy: -33 }],
+  scratcher_cati: [{ dx: 0, dy: -31 }],
+  cattree_cati: [{ dx: 0, dy: -47 }, { dx: 0, dy: -27 }],
+  scratcher_otel: [{ dx: 0, dy: -33 }],
+  cattree_otel: [{ dx: 0, dy: -47 }, { dx: -2, dy: -27 }],
 };
 
 export function perchPoints(layout, items) {
