@@ -114,7 +114,7 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
   animation: drop .25s steps(3); transition: opacity .4s steps(3); filter: drop-shadow(0 3px 0 rgba(26, 19, 40, .55)); }
 .toast.out { opacity: 0; }
 /* bildirimdeki piksel ★/♥ yanındaki yazıya yapışmasın ("★1" ezilip bulanık görünüyordu) */
-.toast .ico { margin: 0 3px; vertical-align: -3px; }
+.toast span .ico { margin: 0 3px; vertical-align: -3px; }
 @keyframes drop { from { transform: translateY(-12px); opacity: 0; } }
 
 /* ---------- panel: tutamak üst kapak, panel ve sekmeler aynı çerçevenin devamı ---------- */
@@ -167,12 +167,12 @@ img, .ico, .row-icon-cat, .album-sprite { image-rendering: pixelated; image-rend
 .upgrade-list { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; scrollbar-width: none; }
 .upgrade-list::-webkit-scrollbar { display: none; }
 .upgrade-row { flex: 0 0 auto; width: 150px; scroll-snap-align: start; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.upgrade-head { display: flex; align-items: center; gap: 6px; min-height: 32px; }
-.upgrade-art { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.upgrade-head { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 2px 4px 0; }
+.upgrade-art { display: flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto; }
 .upgrade-arrow { color: var(--gold); font-weight: 700; font-size: 17px; line-height: 1; }
 .toast-item { image-rendering: pixelated; flex: 0 0 auto; }
-.upgrade-row .row-icon-wrap { width: 32px; height: 32px; }
-.upgrade-row .row-name { font-size: 15px; line-height: 1.1; min-width: 0; }
+.upgrade-row .row-icon-wrap { width: 48px; height: 56px; }
+.upgrade-row .row-name { font-size: 15px; line-height: 1.1; min-width: 0; overflow-wrap: anywhere; text-align: center; order: -1; }
 .upgrade-row .row-buy { margin-top: auto; width: 100%; min-height: 44px; font-size: 19px; }
 
 /* ---------- Kedileri Sahiplendir kartı ---------- */

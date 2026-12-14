@@ -58,10 +58,10 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
         for (const u of list) {
           const cost = el('span.row-cost');
           const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, icon('heart'), cost);
-          // şimdiki kademe → ok → alınacak kademe (28 px kutuda tam piksel)
+          // şimdiki kademe → ok → alınacak kademe (44 px kutuda tam piksel: küçük eşyalar 2× büyür, farkı okunur)
           const ref = assetUrl(itemArt(u.id, 0));
-          const cur = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier - 1)), ref), 28, ref);
-          const next = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier)), ref), 28, ref);
+          const cur = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier - 1)), ref), 44, ref);
+          const next = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier)), ref), 44, ref);
           tiles.append(el('div.upgrade-row', { 'data-item': u.id },
             el('div.upgrade-head', {},
               el('div.upgrade-art', {}, el('div.row-icon-wrap', {}, cur), el('span.upgrade-arrow', {}, '→'), el('div.row-icon-wrap', {}, next)),

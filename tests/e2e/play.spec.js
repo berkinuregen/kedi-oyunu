@@ -612,3 +612,60 @@ test('kademe görseli 404 verirse mağaza, kart ve bildirim ikonu kademe 0a dü�
   await page.waitForTimeout(1500);
   await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl\.png$/);
 });
+
+// ---- geliştirme kartı: okunur ikonlar, taşmayan ad; bildirim ikon aralığı ----
+const FINAL = '.superpowers/sdd/2026-12-14-esya-gorunumleri/final-screens';
+
+test('geliştirme kartı: uzun adlar taşmaz, kademe ikonları okunur boyda; ★ bildirimi rakama yapışmaz', async ({ page }, info) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  // üç farklı kart: kademe 0→1 (kâse), 2→3 (tırmalama tahtası), 3→4 (espresso) + yumak, kedi ağacı
+  const TIERS = { bowl: 0, scratcher: 2, espresso: 3, yarn: 0, cattree: 1 };
+  for (const [id, tier] of Object.entries(TIERS)) {
+    await page.evaluate(([id, tier]) => {
+      const g = window.__kedi.game;
+      for (const k of Object.keys(g.state.items)) delete g.state.items[k];
+      for (const k of Object.keys(g.state.upgrades)) delete g.state.upgrades[k];
+      g.state.items[id] = 100;
+      if (tier) g.state.upgrades[id] = tier;
+      g.addPurrs(1e15);
+    }, [id, tier]);
+    // mekân açılış penceresi çıkarsa kapat
+    const ok = page.locator('.modal .primary');
+    await ok.waitFor({ timeout: 1000 }).then(() => ok.tap()).catch(() => {});
+    await expect(page.locator('.modal-overlay')).toHaveCount(0);
+    const card = page.locator(`.upgrade-row[data-item="${id}"]`);
+    await expect(card).toBeVisible();
+    await card.scrollIntoViewIfNeeded();
+    const m = await card.evaluate((c) => {
+      const name = c.querySelector('.row-name');
+      const imgs = [...c.querySelectorAll('.upgrade-art img')].map((im) => ({ w: im.getBoundingClientRect().width, nw: im.naturalWidth }));
+      const wraps = [...c.querySelectorAll('.row-icon-wrap')].map((w) => ({ sw: w.scrollWidth, cw: w.clientWidth, sh: w.scrollHeight, ch: w.clientHeight }));
+      return { nameOver: name.scrollWidth > name.clientWidth, cardOver: c.scrollWidth > c.clientWidth, imgs, wraps };
+    });
+    expect(m.nameOver, `${id} adı taşıyor`).toBe(false);
+    expect(m.cardOver, `${id} kartı taşıyor`).toBe(false);
+    for (const w of m.wraps) { expect(w.sw).toBeLessThanOrEqual(w.cw); expect(w.sh).toBeLessThanOrEqual(w.ch); } // ikon kutudan taşmaz
+    for (const im of m.imgs) expect(Number.isInteger(im.w / im.nw), `${id} tam sayı katı`).toBe(true); // keskin piksel
+    // küçük eşyalar (kâse, yumak) en az 2× büyür
+    if (id === 'bowl' || id === 'yarn') expect(m.imgs[0].w / m.imgs[0].nw).toBeGreaterThanOrEqual(2);
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `${FINAL}/${info.project.name}-kart-${id}.png` });
+  }
+  // ★ bildirimi: öndeki ikon kenar boşluksuz, yazı içindeki ★ rakamdan ayrık
+  await page.waitForTimeout(3000); // eski bildirimler gitsin
+  await page.evaluate(() => window.__kedi.showToast('Şarman ★1 · Sepet', 'basket'));
+  const toast = page.locator('.toast').last();
+  const mg = await toast.evaluate((t) => ({
+    lead: getComputedStyle(t.querySelector(':scope > .ico')).marginLeft,
+    inline: getComputedStyle(t.querySelector('span .ico')).marginRight,
+  }));
+  expect(mg.lead).toBe('0px');
+  expect(mg.inline).toBe('3px');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${FINAL}/${info.project.name}-sepet-bildirimi.png` });
+  await page.evaluate(() => window.__kedi.showToast('Başarım kazanıldı: Mama Kabı Ustası', 'trophy'));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${FINAL}/${info.project.name}-basarim-bildirimi.png` });
+  expect(page.errors).toEqual([]);
+});

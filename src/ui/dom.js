@@ -39,9 +39,13 @@ export function pixelFit(img, box, refSrc) {
     img.style.height = `${img.naturalHeight * k}px`;
   };
   const ready = () => img.complete && img.naturalWidth && (!ref || (ref.complete && ref.naturalWidth));
+  // img başına TEK dinleyici: tekrar çağrı eskisini söker, yüklenince kendini de söker
+  img._fitOff?.();
   if (ready()) apply();
   else {
-    const once = () => { if (ready()) apply(); };
+    const once = () => { if (ready()) { off(); apply(); } };
+    const off = () => { img.removeEventListener('load', once); ref?.removeEventListener('load', once); img._fitOff = null; };
+    img._fitOff = off;
     img.addEventListener('load', once);
     ref?.addEventListener('load', once);
   }

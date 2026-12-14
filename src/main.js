@@ -219,7 +219,7 @@ async function start() {
   game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'));
   if (import.meta.env.DEV) {
     window.__kedi = {
-      game, scene,
+      game, scene, showToast, // showToast: yalnızca ekran görüntüsü/test için
       // yalnızca ekran görüntüsü için: verilen sonucu durumu değiştirmeden gösterir
       showOpening: (roll) => showOpening({ roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest }),
     };
