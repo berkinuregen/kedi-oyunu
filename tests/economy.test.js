@@ -5,6 +5,7 @@ import {
   canBuyItem, buyItem, buyTapUpgrade, earn, globalMultiplier, FRENZY_MULT,
 } from '../src/core/economy.js';
 import { makeState } from './helpers.js';
+import { availableUpgrades } from '../src/core/upgrades.js';
 
 const bowl = ITEMS.find((i) => i.id === 'bowl');
 
@@ -98,4 +99,16 @@ describe('ekonomi', () => {
     const s = makeState({ tapLevel: 2, paws: 5, breeds: [], frenzyUntil: 9e12 });
     expect(tapValue(s)).toBeCloseTo(4 * 1.5);
   });
+  it('geçmiş mekânın eşyası alınamaz, yeni mekânın sürümü alınır', () => {
+    const s = makeState({ venue: 'bahce', purrs: 1e6 });
+    expect(buyItem(s, 'bowl')).toBe(false);
+    expect(s.purrs).toBe(1e6);
+    expect(canBuyItem(s, 'bowl_bahce')).toBe(true);
+    expect(buyItem(s, 'bowl_bahce')).toBe(true);
+  });
+  it('geçmiş mekânın eşyası geliştirilemez', () => {
+    const s = makeState({ venue: 'bahce', purrs: 1e9, items: { ...makeState().items, bowl: 10, bowl_bahce: 10 } });
+    expect(availableUpgrades(s).map((u) => u.itemId)).toEqual(['bowl_bahce']);
+  });
 });
+

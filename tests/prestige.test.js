@@ -85,4 +85,13 @@ describe('sahiplendirme', () => {
     expect(adopt(s, 2000)).toBe(0);
     expect(s.paws).toBe(3);
   });
+  it('adopt yeni eşyaları da sıfırlar', () => {
+    const s = makeState({ venue: 'otel', lifetimeEarned: 8e9, items: { ...makeState().items, bowl_otel: 3, suite: 2 }, upgrades: { bowl_otel: 1 } });
+    expect(adopt(s, 1000)).toBeGreaterThan(0);
+    expect(Object.keys(s.items)).toHaveLength(45);
+    expect(Object.values(s.items).every((n) => n === 0)).toBe(true);
+    expect(s.upgrades).toEqual({});
+    expect(s.venue).toBe('sokak');
+  });
 });
+

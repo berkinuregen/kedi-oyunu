@@ -3,6 +3,7 @@ import { ACHIEVEMENTS, checkAchievements } from '../src/core/achievements.js';
 import { productionPerSec } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/state.js';
 import { makeState } from './helpers.js';
+import { itemsOfVenue } from '../src/data/items.js';
 
 const won = (over) => checkAchievements(makeState(over));
 
@@ -22,6 +23,12 @@ describe('başarımlar', () => {
     expect(won({ daily: { lastDay: 'x', streak: 7 } })).toContain('streak7');
     expect(won({ upgrades: { box: 1 } })).toContain('upgrade1');
     expect(won({ tapLevel: 10 })).toContain('tapLevel10');
+  });
+  it('her eşyadan bir tane: otelde 15 eşyanın hepsi', () => {
+    const all = (v) => ({ ...makeState().items, ...Object.fromEntries(itemsOfVenue(v).map((i) => [i.id, 1])) });
+    expect(won({ venue: 'otel', items: all('otel') })).toContain('allItems');
+    expect(won({ venue: 'otel', items: { ...all('otel'), bowl_otel: 0 } })).not.toContain('allItems');
+    expect(won({ venue: 'kafe', items: all('kafe') })).not.toContain('allItems');
   });
   it('efsane cins ve 10 sepet başarımları', () => {
     expect(won({ breeds: ['sarman', 'altin'] })).toContain('legend1');

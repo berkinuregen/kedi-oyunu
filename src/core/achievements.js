@@ -1,5 +1,4 @@
-import { ITEMS } from '../data/items.js';
-import { VENUES } from '../data/items.js';
+import { VENUES, itemsOfVenue } from '../data/items.js';
 import BREEDS from '../data/breeds.json';
 
 const BREED_RARITY = Object.fromEntries(BREEDS.map((b) => [b.id, b.rarity]));
@@ -12,7 +11,8 @@ export const ACHIEVEMENTS = [
   { id: 'taps100', test: (s) => s.stats.taps >= 100 },
   { id: 'taps1000', test: (s) => s.stats.taps >= 1000 },
   { id: 'taps10000', test: (s) => s.stats.taps >= 10000 },
-  { id: 'allItems', test: (s) => ITEMS.every((i) => (s.items[i.id] || 0) >= 1) },
+  // eşyalar taşınınca yenilendiği için: Kedi Otelinin 15 eşyasının hepsinden en az bir tane
+  { id: 'allItems', test: (s) => s.venue === 'otel' && itemsOfVenue('otel').every((i) => (s.items[i.id] || 0) >= 1) },
   { id: 'own50', test: (s) => maxOwned(s) >= 50 },
   { id: 'own100', test: (s) => maxOwned(s) >= 100 },
   { id: 'venueBahce', test: (s) => venueAtLeast(s, 'bahce') },

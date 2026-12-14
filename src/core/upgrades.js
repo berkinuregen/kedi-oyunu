@@ -1,5 +1,4 @@
 import { ITEMS, ITEM_BY_ID } from '../data/items.js';
-import { isVenueOpen } from './economy.js';
 
 /** 4 kademe: `at` adet olunca açılır, fiyat = baseCost × mult, her kademe eşyayı ×2 yapar. */
 export const UPGRADE_TIERS = [
@@ -14,11 +13,11 @@ export function upgradeCost(item, tier) {
   return item.baseCost * UPGRADE_TIERS[tier - 1].mult;
 }
 
-/** Açık mekânlardaki, adet eşiği geçilmiş, sıradaki kademeler; ucuzdan pahalıya. */
+/** Güncel mekândaki, adet eşiği geçilmiş, sıradaki kademeler; ucuzdan pahalıya. */
 export function availableUpgrades(state) {
   const list = [];
   for (const item of ITEMS) {
-    if (!isVenueOpen(state, item.venue)) continue;
+    if (item.venue !== state.venue) continue;
     const tier = (state.upgrades?.[item.id] || 0) + 1;
     if (tier > UPGRADE_TIERS.length) continue;
     if ((state.items[item.id] || 0) < UPGRADE_TIERS[tier - 1].at) continue;

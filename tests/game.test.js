@@ -218,14 +218,15 @@ describe('dükkân satırları', () => {
     expect(box.effect).toBe('Her biri +2 mırlama/sn');
     expect(box.detail).toBe('Şu an: +60/sn · 50 adette ×2');
   });
-  it('yalnızca açık mekânların ve bir sonraki mekânın eşyaları listelenir', () => {
+  it('yalnızca güncel mekânın eşyaları ve sonraki mekânın kendi eşyaları (kilitli) listelenir', () => {
     const ids = (venue) => shopRows(makeState({ venue }), 'tr').map((r) => r.id);
     // sokakta: sokak eşyaları + bahçe eşyaları (kilitli); kafe/çatı/otel görünmez
     expect(ids('sokak')).toEqual(['bowl', 'box', 'yarn', 'cushion', 'scratcher', 'cathouse']);
     const bahce = shopRows(makeState({ venue: 'bahce' }), 'tr');
+    expect(bahce.filter((r) => !r.locked).map((r) => r.id)).toEqual(['bowl_bahce', 'box_bahce', 'yarn_bahce', 'cushion', 'scratcher', 'cathouse']);
     expect(bahce.filter((r) => r.locked).map((r) => r.id)).toEqual(['cattree', 'counter', 'espresso']);
-    expect(bahce).toHaveLength(9);
-    // son mekânda hepsi açık ve görünür
+    expect(bahce.some((r) => r.id === 'bowl')).toBe(false);
+    // son mekânda 15 eşya, hepsi açık
     const otel = shopRows(makeState({ venue: 'otel' }), 'tr');
     expect(otel).toHaveLength(15);
     expect(otel.some((r) => r.locked)).toBe(false);
@@ -289,12 +290,12 @@ describe('geliştirmeler (oyun)', () => {
     expect(g.state.achievements).toContain('taps100');
   });
   it('başarım: yoldan geçen sayacı, yavru sayacı ve geliştirme sonrası denetim', () => {
-    const g = gameWith({ purrs: 1e12, totalEarned: 1e12, venue: 'kafe', items: { ...createState(T0).items, box: 10 } });
+    const g = gameWith({ purrs: 1e12, totalEarned: 1e12, venue: 'kafe', items: { ...createState(T0).items, box_kafe: 10 } });
     const won = [];
     g.on('achievement', (id) => won.push(id));
     g.passerby();
     expect(g.state.stats.passerby).toBe(1);
-    expect(g.buyUpgrade('box')).toBe(true);
+    expect(g.buyUpgrade('box_kafe')).toBe(true);
     expect(won).toContain('upgrade1');
   });
   it('başarım: yavru doğunca kittensBorn artar ve ilk yavru başarımı gelir', () => {

@@ -29,9 +29,9 @@ describe('geliştirmeler', () => {
   });
   it('ucuzdan pahalıya sıralanır; her eşyadan yalnızca sıradaki kademe', () => {
     const s = makeState({ venue: 'bahce' });
-    s.items.bowl = 30; s.items.box = 10; s.items.cushion = 10;
+    s.items.bowl_bahce = 30; s.items.box_bahce = 10; s.items.cushion = 10; s.items.bowl = 30; // bowl: geçmiş mekân, listelenmez
     const list = availableUpgrades(s);
-    expect(list.map((u) => u.itemId)).toEqual(['bowl', 'box', 'cushion']);
+    expect(list.map((u) => u.itemId)).toEqual(['bowl_bahce', 'box_bahce', 'cushion']);
     expect(list[0].tier).toBe(1);
     expect(list.map((u) => u.cost)).toEqual([...list.map((u) => u.cost)].sort((a, b) => a - b));
   });

@@ -58,7 +58,7 @@ export function isVenueOpen(state, venue) {
 
 export function canBuyItem(state, itemId) {
   const item = ITEM_BY_ID[itemId];
-  if (!item || !isVenueOpen(state, item.venue)) return false;
+  if (!item || item.venue !== state.venue) return false; // yalnızca güncel mekânın eşyaları satılır
   return state.purrs >= itemCost(item, state.items[itemId] || 0);
 }
 
