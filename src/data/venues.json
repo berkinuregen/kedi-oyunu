@@ -9,6 +9,10 @@
    "minY": 176,
    "maxY": 196
   },
+  "floor": {
+   "minY": 173,
+   "maxY": 246
+  },
   "focusY": 180.0,
   "lane": {
    "y": 266
@@ -37,6 +41,10 @@
    "maxX": 100,
    "minY": 178,
    "maxY": 196
+  },
+  "floor": {
+   "minY": 174,
+   "maxY": 230
   },
   "focusY": 181.0,
   "lane": {
@@ -79,6 +87,10 @@
    "minY": 176,
    "maxY": 196
   },
+  "floor": {
+   "minY": 172,
+   "maxY": 246
+  },
   "focusY": 180.0,
   "lane": {
    "y": 266
@@ -98,7 +110,7 @@
    },
    "cathouse_kafe": {
     "x": 52,
-    "y": 168
+    "y": 172
    },
    "scratcher_kafe": {
     "x": 80,
@@ -132,6 +144,10 @@
    "minY": 176,
    "maxY": 196
   },
+  "floor": {
+   "minY": 173,
+   "maxY": 232
+  },
   "focusY": 180.0,
   "lane": {
    "y": 266
@@ -139,51 +155,51 @@
   "itemSlots": {
    "counter_cati": {
     "x": 18,
-    "y": 166
+    "y": 173
    },
    "cathouse_cati": {
     "x": 48,
-    "y": 166
+    "y": 173
    },
    "scratcher_cati": {
     "x": 72,
-    "y": 166
+    "y": 173
    },
    "cattree_cati": {
     "x": 100,
-    "y": 166
+    "y": 173
    },
    "espresso_cati": {
     "x": 53,
-    "y": 182
+    "y": 189
    },
    "hammock": {
     "x": 25,
-    "y": 187
+    "y": 194
    },
    "telescope": {
     "x": 91,
-    "y": 191
+    "y": 198
    },
    "tunnel": {
     "x": 64,
-    "y": 196
+    "y": 203
    },
    "bowl_cati": {
     "x": 89,
-    "y": 201
+    "y": 208
    },
    "box_cati": {
     "x": 15,
-    "y": 202
+    "y": 209
    },
    "cushion_cati": {
     "x": 42,
-    "y": 202
+    "y": 209
    },
    "yarn_cati": {
     "x": 104,
-    "y": 202
+    "y": 209
    }
   }
  },
@@ -197,6 +213,10 @@
    "minY": 176,
    "maxY": 196
   },
+  "floor": {
+   "minY": 173,
+   "maxY": 246
+  },
   "focusY": 180.0,
   "lane": {
    "y": 266
@@ -204,63 +224,63 @@
   "itemSlots": {
    "cattree_otel": {
     "x": 13,
-    "y": 166
+    "y": 173
    },
    "counter_otel": {
     "x": 37,
-    "y": 166
+    "y": 173
    },
    "cathouse_otel": {
     "x": 63,
-    "y": 166
+    "y": 173
    },
    "scratcher_otel": {
     "x": 83,
-    "y": 166
+    "y": 173
    },
    "telescope_otel": {
     "x": 99,
-    "y": 167
+    "y": 173
    },
    "hammock_otel": {
     "x": 49,
-    "y": 183
+    "y": 190
    },
    "suite": {
     "x": 20,
-    "y": 185
+    "y": 192
    },
    "spa": {
     "x": 70,
-    "y": 190
+    "y": 197
    },
    "yarn_otel": {
     "x": 45,
-    "y": 190
+    "y": 197
    },
    "fountain": {
     "x": 90,
-    "y": 193
+    "y": 200
    },
    "bowl_otel": {
     "x": 62,
-    "y": 200
+    "y": 207
    },
    "tunnel_otel": {
     "x": 18,
-    "y": 202
+    "y": 209
    },
    "cushion_otel": {
     "x": 43,
-    "y": 202
+    "y": 209
    },
    "box_otel": {
     "x": 101,
-    "y": 202
+    "y": 209
    },
    "espresso_otel": {
     "x": 79,
-    "y": 202
+    "y": 209
    }
   }
  }

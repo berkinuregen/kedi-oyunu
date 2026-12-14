@@ -132,7 +132,8 @@ export function createScene(canvas, assets) {
     const side = spot.x > SCENE_W / 2 ? -1 : 1;
     cat.perch = spot;
     cat.phase = 'toPerch';
-    cat.target = { x: spot.x + side * 14, y: Math.min(zone.maxY, Math.max(zone.minY, spot.y + 34)) };
+    const floor = VENUE_LAYOUT[venue].floor; // eşya yürüme alanının altına konmuş olabilir
+    cat.target = { x: spot.x + side * 14, y: Math.min(Math.max(zone.maxY, floor.maxY), Math.max(zone.minY, spot.y + 34)) };
     setAnim(cat, 'walk', Infinity);
   }
 
@@ -167,7 +168,7 @@ export function createScene(canvas, assets) {
     cat.phase = 'toItem';
     cat.target = {
       x: Math.min(zone.maxX, Math.max(zone.minX, slot.x + side * half)),
-      y: Math.min(zone.maxY, Math.max(zone.minY, slot.y + 1)),
+      y: Math.min(Math.max(zone.maxY, VENUE_LAYOUT[venue].floor.maxY), Math.max(zone.minY, slot.y + 1)), // yolun kenarındaki eşyaya da gider
     };
     setAnim(cat, 'walk', Infinity);
     return true;

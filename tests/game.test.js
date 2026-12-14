@@ -386,8 +386,8 @@ describe('altın kedi ve coşku', () => {
 describe('eşya yerleşimi (oyun)', () => {
   it('moveItem bulunulan mekânda kaydeder ve zemine sıkıştırır; resetLayout sıfırlar', () => {
     const g = gameWith({ items: { ...createState(T0).items, bowl: 1 } });
-    expect(g.moveItem('bowl', { x: -40, y: 0 }, 12)).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.zone.minY - 10 });
-    expect(g.state.placements.sokak.bowl).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.zone.minY - 10 });
+    expect(g.moveItem('bowl', { x: -40, y: 0 }, 12)).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.floor.minY });
+    expect(g.state.placements.sokak.bowl).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.floor.minY });
     g.resetLayout();
     expect(g.state.placements.sokak).toBeUndefined();
   });

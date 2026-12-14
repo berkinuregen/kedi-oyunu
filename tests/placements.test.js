@@ -6,6 +6,7 @@ import { createState, serialize, deserialize } from '../src/core/state.js';
 import { makeState } from './helpers.js';
 
 const zone = VENUE_LAYOUT.sokak.zone;
+const floor = VENUE_LAYOUT.sokak.floor; // duvarın bittiği satır → yolun başladığı satır
 
 describe('eşya yerleşimi', () => {
   it('kayıt yoksa varsayılan yerleşim', () => {
@@ -18,8 +19,11 @@ describe('eşya yerleşimi', () => {
     expect(itemSlots(s, 'sokak').box).toEqual(VENUE_LAYOUT.sokak.itemSlots.box);
   });
   it('gökyüzü ve sahne dışı zemine sıkıştırılır, tam sayı olur', () => {
-    expect(floorClamp('sokak', 12, { x: -50, y: 0 })).toEqual({ x: 6, y: zone.minY - 10 });
-    expect(floorClamp('sokak', 34, { x: 500, y: 999 })).toEqual({ x: 112 - 17, y: zone.maxY + 6 });
+    expect(floor).toEqual({ minY: 173, maxY: 246 });
+    expect(floorClamp('sokak', 12, { x: -50, y: 0 })).toEqual({ x: 6, y: 173 }); // duvara konamaz
+    expect(floorClamp('sokak', 34, { x: 500, y: 999 })).toEqual({ x: 112 - 17, y: 246 }); // yola taşamaz
+    expect(floorClamp('sokak', 12, { x: 50, y: 240 })).toEqual({ x: 50, y: 240 }); // yol başlangıcına kadar serbest
+    expect(floorClamp('bahce', 12, { x: 50, y: 240 }).y).toBe(230); // bahçede çiçek tarhı sınır
     expect(floorClamp('sokak', 11, { x: 50.6, y: zone.minY + 2.4 })).toEqual({ x: 51, y: zone.minY + 2 });
   });
   it('mekânlar ayrı; sıfırlama yalnız o mekânı siler', () => {
@@ -58,7 +62,7 @@ describe('eşya yerleşimi', () => {
     } };
     const p = deserialize(JSON.stringify(raw), 0).state.placements;
     expect(Object.keys(p.sokak)).toEqual(['bowl']);
-    expect(p.sokak.bowl).toEqual({ x: 112, y: zone.minY - 10 });
+    expect(p.sokak.bowl).toEqual({ x: 112, y: 173 });
     const s = makeState();
     expect(placeItem(s, 'sokak', 'constructor', { x: 1, y: 1 }, 1)).toBeNull();
   });

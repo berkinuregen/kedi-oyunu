@@ -3,12 +3,12 @@ import VENUE_LAYOUT from '../data/venues.json';
 
 const SCENE_W = 112;
 
-/** Eşyanın tabanını mekânın zemin bandına sıkıştırır (w: eşya görselinin genişliği). */
+/** Eşyanın tabanını mekânın zemin bandına (duvar ile yol arası) sıkıştırır (w: eşya görselinin genişliği). */
 export function floorClamp(venue, w, pos) {
-  const { zone } = VENUE_LAYOUT[venue];
+  const { floor } = VENUE_LAYOUT[venue]; // duvarın bittiği satır → yolun başladığı satır
   const half = Math.ceil(w / 2);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
-  return { x: clamp(pos.x, half, SCENE_W - half), y: clamp(pos.y, zone.minY - 10, zone.maxY + 6) };
+  return { x: clamp(pos.x, half, SCENE_W - half), y: clamp(pos.y, floor.minY, floor.maxY) };
 }
 
 /** Mekânın etkin eşya konumları: varsayılan + kaydedilmiş. */

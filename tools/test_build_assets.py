@@ -123,9 +123,13 @@ def main():
         if not z or not (0 < z["minX"] < z["maxX"] < 112 and 140 < z["minY"] < z["maxY"] <= 200):
             errors.append(f"{v}: yürüme alanı (zone) yok ya da ekranın üst yarısında değil")
         if venues[v]["focusY"] <= venues[v]["zone"]["minY"] - 20: errors.append(f"{v}: focusY")
+        # zemin bandı: duvarın bittiği satırdan yolun başladığı satıra (eşya tabanı duvarda ya da yolda olmaz)
+        FLOOR = {"sokak": (173, 246), "bahce": (174, 230), "kafe": (172, 246), "cati": (173, 232), "otel": (173, 246)}
+        if venues[v].get("floor") != {"minY": FLOOR[v][0], "maxY": FLOOR[v][1]}:
+            errors.append(f"{v}: zemin bandı (floor) {venues[v].get('floor')} != {FLOOR[v]}")
         for k, p in venues[v]["itemSlots"].items():
-            if not (0 < p["x"] < 112 and venues[v]["zone"]["minY"] - 10 <= p["y"] <= venues[v]["zone"]["maxY"] + 6):
-                errors.append(f"{v}: {k} yuvası zone dışında")
+            if not (0 < p["x"] < 112 and FLOOR[v][0] <= p["y"] <= FLOOR[v][1]):
+                errors.append(f"{v}: {k} yuvası zemin bandı dışında (y {p['y']})")
         errors += slot_box_errors(v, venues[v]["itemSlots"])
         want = sorted(k for k, vv in iv.items() if vv == v)
         if sorted(venues[v]["itemSlots"]) != want: errors.append(f"{v}: itemSlots {sorted(venues[v]['itemSlots'])} != {want}")

@@ -875,3 +875,21 @@ test('mekân satırı: para yetmezken kapalı, ödenince bahçeye taşınır', a
   await expect(page.locator('.venue-row .row-name')).toHaveText(/Kedi Kafe|Cat Caf/);
   expect(page.errors).toEqual([]);
 });
+
+test('eşya duvara konamaz, yol başlangıcına kadar konur; kedi oradaki kaseye gider', async ({ page }) => {
+  const { slot } = await buyBowl(page);
+  await dragTo(page, await scenePoint(page, slot.x, slot.y - 3), await scenePoint(page, slot.x, 120)); // duvar
+  expect((await page.evaluate(() => window.__kedi.game.state.placements.sokak.bowl)).y).toBe(173);
+  const now = await page.evaluate(() => window.__kedi.slot('bowl'));
+  await dragTo(page, await scenePoint(page, now.x, now.y - 3), await scenePoint(page, 40, 300)); // yolun ortası
+  const placed = await page.evaluate(() => window.__kedi.game.state.placements.sokak.bowl);
+  expect(placed.y).toBe(246);
+  await page.locator('#handle').tap(); // panel kapalı: yol kenarı görünsün
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => window.__kedi.scene.forceInteract('bowl'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract()[0]), { timeout: 20000 })
+    .toMatchObject({ item: 'bowl', phase: 'atItem', anim: 'eat' });
+  const cat = await page.evaluate(() => window.__kedi.scene.debugInteract()[0]);
+  expect(Math.abs(cat.y - placed.y)).toBeLessThan(4);
+  expect(page.errors).toEqual([]);
+});

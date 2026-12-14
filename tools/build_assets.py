@@ -1758,42 +1758,48 @@ VENUE_ART = {"sokak": venue_sokak, "bahce": venue_bahce, "kafe": venue_kafe, "ca
 # Konumlar sahne pikselinde, alt-orta noktası (ayak / eşyanın tabanı). Çatı ve otelin kalabalık
 # yerleşimi örtüşmeyi en aza indiren bir aramayla bulundu (eşya sahneden taşmaz, en çok %35 örtüşme).
 # entry: yeni kedilerin yürüyerek geldiği duvar/çit üstünün yüksekliği.
+# floor: eşya tabanının konabileceği bant (duvarın bittiği satırdan yolun başladığı satıra).
 # zone: kedilerin dolaştığı alan; dükkân paneli açıkken de görünür kalacak şekilde ekranın üst yarısında.
 VENUE_LAYOUT = {
     "sokak": {
         "entry": {"y": 66},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "floor": {"minY": 93, "maxY": 166},
         "itemSlots": {"box": {"x": 20, "y": 104}, "bowl": {"x": 60, "y": 112}, "yarn": {"x": 80, "y": 116}},
     },
     "bahce": {
         "entry": {"y": 56},
         "zone": {"minX": 10, "maxX": 100, "minY": 98, "maxY": 116},
+        "floor": {"minY": 94, "maxY": 150},
         "itemSlots": {"cathouse": {"x": 20, "y": 106}, "cushion": {"x": 58, "y": 114}, "scratcher": {"x": 98, "y": 112},
                       "box_bahce": {"x": 74, "y": 94}, "bowl_bahce": {"x": 38, "y": 121}, "yarn_bahce": {"x": 80, "y": 121}},
     },
     "kafe": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
+        "floor": {"minY": 92, "maxY": 166},
         "itemSlots": {"counter": {"x": 22, "y": 100}, "espresso": {"x": 62, "y": 108}, "cattree": {"x": 98, "y": 116},
-                      "cathouse_kafe": {"x": 52, "y": 88}, "scratcher_kafe": {"x": 80, "y": 92}, "box_kafe": {"x": 13, "y": 120},
+                      "cathouse_kafe": {"x": 52, "y": 92}, "scratcher_kafe": {"x": 80, "y": 92}, "box_kafe": {"x": 13, "y": 120},
                       "cushion_kafe": {"x": 36, "y": 121}, "bowl_kafe": {"x": 58, "y": 122}, "yarn_kafe": {"x": 76, "y": 121}},
     },
     "cati": {
         "entry": {"y": 66},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"counter_cati": {"x": 18, "y": 86}, "cathouse_cati": {"x": 48, "y": 86}, "scratcher_cati": {"x": 72, "y": 86},
-                      "cattree_cati": {"x": 100, "y": 86}, "espresso_cati": {"x": 53, "y": 102}, "hammock": {"x": 25, "y": 107},
-                      "telescope": {"x": 91, "y": 111}, "tunnel": {"x": 64, "y": 116}, "bowl_cati": {"x": 89, "y": 121},
-                      "box_cati": {"x": 15, "y": 122}, "cushion_cati": {"x": 42, "y": 122}, "yarn_cati": {"x": 104, "y": 122}},
+        "floor": {"minY": 93, "maxY": 152},
+        "itemSlots": {"counter_cati": {"x": 18, "y": 93}, "cathouse_cati": {"x": 48, "y": 93}, "scratcher_cati": {"x": 72, "y": 93},
+                      "cattree_cati": {"x": 100, "y": 93}, "espresso_cati": {"x": 53, "y": 109}, "hammock": {"x": 25, "y": 114},
+                      "telescope": {"x": 91, "y": 118}, "tunnel": {"x": 64, "y": 123}, "bowl_cati": {"x": 89, "y": 128},
+                      "box_cati": {"x": 15, "y": 129}, "cushion_cati": {"x": 42, "y": 129}, "yarn_cati": {"x": 104, "y": 129}},
     },
     "otel": {
         "entry": {"y": 76},
         "zone": {"minX": 10, "maxX": 100, "minY": 96, "maxY": 116},
-        "itemSlots": {"cattree_otel": {"x": 13, "y": 86}, "counter_otel": {"x": 37, "y": 86}, "cathouse_otel": {"x": 63, "y": 86},
-                      "scratcher_otel": {"x": 83, "y": 86}, "telescope_otel": {"x": 99, "y": 87}, "hammock_otel": {"x": 49, "y": 103},
-                      "suite": {"x": 20, "y": 105}, "spa": {"x": 70, "y": 110}, "yarn_otel": {"x": 45, "y": 110},
-                      "fountain": {"x": 90, "y": 113}, "bowl_otel": {"x": 62, "y": 120}, "tunnel_otel": {"x": 18, "y": 122},
-                      "cushion_otel": {"x": 43, "y": 122}, "box_otel": {"x": 101, "y": 122}, "espresso_otel": {"x": 79, "y": 122}},
+        "floor": {"minY": 93, "maxY": 166},
+        "itemSlots": {"cattree_otel": {"x": 13, "y": 93}, "counter_otel": {"x": 37, "y": 93}, "cathouse_otel": {"x": 63, "y": 93},
+                      "scratcher_otel": {"x": 83, "y": 93}, "telescope_otel": {"x": 99, "y": 93}, "hammock_otel": {"x": 49, "y": 110},
+                      "suite": {"x": 20, "y": 112}, "spa": {"x": 70, "y": 117}, "yarn_otel": {"x": 45, "y": 117},
+                      "fountain": {"x": 90, "y": 120}, "bowl_otel": {"x": 62, "y": 127}, "tunnel_otel": {"x": 18, "y": 129},
+                      "cushion_otel": {"x": 43, "y": 129}, "box_otel": {"x": 101, "y": 129}, "espresso_otel": {"x": 79, "y": 129}},
     },
 }
 
@@ -1807,6 +1813,7 @@ def shift_layout(layout, dy):
         out[v] = {
             "entry": {"y": L["entry"]["y"] + dy},
             "zone": zone,
+            "floor": {"minY": L["floor"]["minY"] + dy, "maxY": L["floor"]["maxY"] + dy},
             "focusY": (zone["minY"] + zone["maxY"]) / 2 - 6,
             "lane": {"y": L["zone"]["maxY"] + 70 + dy},
             "itemSlots": {k: {"x": p["x"], "y": p["y"] + dy} for k, p in L["itemSlots"].items()},
