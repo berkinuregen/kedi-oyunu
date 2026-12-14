@@ -8,7 +8,7 @@ describe('oyun durumu ve kayıt', () => {
     const s = createState(NOW);
     expect(s).toMatchObject({ version: 2, purrs: 0, totalEarned: 0, tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: NOW, settings: { sound: true, lang: null } });
     expect(Object.values(s.items).every((n) => n === 0)).toBe(true);
-    expect(Object.keys(s.items)).toHaveLength(15);
+    expect(Object.keys(s.items)).toHaveLength(45);
     expect(s).toMatchObject({
       lifetimeEarned: 0, paws: 0, upgrades: {}, achievements: [],
       stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0 },

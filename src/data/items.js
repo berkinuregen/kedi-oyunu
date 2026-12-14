@@ -1,5 +1,5 @@
-/** Oyundaki eşyalar. baseCost: ilk fiyat, pps: adet başına saniyelik mırlama. */
-export const ITEMS = [
+/** Kök eşyalar: her mekânın kendi 3 eşyası. baseCost: ilk fiyat, pps: adet başına saniyelik mırlama. */
+const ROOT_ITEMS = [
   { id: 'bowl', baseCost: 15, pps: 0.1, venue: 'sokak' },
   { id: 'box', baseCost: 100, pps: 1, venue: 'sokak' },
   { id: 'yarn', baseCost: 1100, pps: 8, venue: 'sokak' },
@@ -19,7 +19,46 @@ export const ITEMS = [
 
 export const VENUES = ['sokak', 'bahce', 'kafe', 'cati', 'otel'];
 
+/**
+ * Yenilenmiş eşyaların üretim/fiyat oranı, mekânın en ucuz kendi eşyasının oranına göre bu çarpanla
+ * belirlenir (1 = aynı verim). Denge testleri ile ayarlanır.
+ */
+export const RENEW_EFF = 1;
+
+const round = (x, digits) => Number(x.toPrecision(digits));
+
+/**
+ * Mekân v'de, kökleri önceki mekânlarda olan her eşyanın o mekâna özgü sürümü (`<kök>_<mekân>`).
+ * Fiyatlar önceki mekânın en ucuz kendi eşyası ile bu mekânınki arasında geometrik olarak dizilir,
+ * köken sırası korunur; üretim, mekânın en ucuz kendi eşyasının verimiyle hesaplanır.
+ */
+function renewedItems() {
+  const out = [];
+  const cheapestOwn = (v) => ROOT_ITEMS.filter((i) => i.venue === v).reduce((a, b) => (b.baseCost < a.baseCost ? b : a));
+  for (let v = 1; v < VENUES.length; v++) {
+    const venue = VENUES[v];
+    const prev = cheapestOwn(VENUES[v - 1]).baseCost;
+    const first = cheapestOwn(venue);
+    const roots = ROOT_ITEMS.filter((i) => VENUES.indexOf(i.venue) < v);
+    const n = roots.length;
+    roots.forEach((root, k) => {
+      const baseCost = round(prev * (first.baseCost / prev) ** ((k + 1) / (n + 1)), 2);
+      const pps = round(baseCost * (first.pps / first.baseCost) * RENEW_EFF, 3);
+      out.push({ id: `${root.id}_${venue}`, baseCost, pps, venue, base: root.id });
+    });
+  }
+  return out;
+}
+
+/** Oyundaki bütün eşyalar: 15 kök + 30 yenilenmiş. `base`: eşyanın kökü (kök eşyada kendisi). */
+export const ITEMS = [...ROOT_ITEMS.map((i) => ({ ...i, base: i.id })), ...renewedItems()];
+
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+
+/** Mekânda satılan eşyalar, ucuzdan pahalıya. */
+export function itemsOfVenue(venue) {
+  return ITEMS.filter((i) => i.venue === venue).sort((a, b) => a.baseCost - b.baseCost);
+}
 
 /** Eşyanın kademe görselinin yolu (BASE_URL'siz; çağıran önekler). Kademe 0..4 aralığına sıkıştırılır. */
 export function itemArt(id, tier = 0) {
