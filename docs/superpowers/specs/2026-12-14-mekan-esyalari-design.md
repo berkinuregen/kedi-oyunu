@@ -62,7 +62,7 @@ Bugün sokakta alınan mama kabı, karton kutu ve yün yumağı bahçeye geçinc
 | Teleskop | — | — | — | Pirinç Dürbün |
 
   EN adları ve iki dildeki kısa açıklamaları uygulayıcı yazar.
-- **Güç/fiyat kuralı:** Mekân v'deki yenilenmiş eşyalar o mekânın kendi 3 eşyasından ucuzdur. Köken sırasını korurlar (kase < sandık < yumak < …). Bir eşyanın üretim/fiyat oranı, aynı mekândaki kendi eşyalarınınkinden yüksek olmaz. Kesin sayılar denge testiyle ayarlanır.
+- **Güç/fiyat kuralı:** Mekân v'deki yenilenmiş eşyalar o mekânın kendi 3 eşyasından ucuzdur. Köken sırasını korurlar (kase < sandık < yumak < …). ~~Üretim/fiyat oranı aynı mekândaki kendi eşyalarınınkinden yüksek olmaz.~~ Uygulamada değişti (2026-12-15): bu kural kafe ve çatıya taşınınca üretimi %10'a düşürüyordu (anti-hedef "kayıp hissi"). Verim artık kök eşya ile mekânın en ucuz kendi eşyası arasında geometrik karışım: `RENEW_BLEND = 0.55`, `RENEW_EFF = 0.95`.
 - **Geri ödeme:** Bu turda sıfırlanan eşyalara harcananın %100'ü (adet fiyatları toplamı `baseCost × 1.15^k` + alınmış geliştirme fiyatları).
 - **Mağaza:** Yalnızca güncel mekânın eşyaları (3(v+1) satır) ve sonraki mekânın kendi 3 eşyası kilitli önizleme olarak gösterilir. Geçmiş mekânların sıfırlanmış eşyaları listeden çıkar.
 - **Başarımlar:** "Her eşyadan bir tane" (`allItems`) artık imkânsız, çünkü eşyalar sıfırlanıyor. Bu başarım "Kedi Otelinde 15 eşyanın hepsinden en az bir tane" olarak yeniden tanımlanır; zaten kazananlarda kalır.

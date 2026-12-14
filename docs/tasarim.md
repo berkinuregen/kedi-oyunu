@@ -99,7 +99,7 @@ Görseller için: yapay zekâ ağırlıklı üretim, elle çizim, sade vektör v
 4. **Çatı katı** – bu turun kazancı 1e13 olunca açılır.
 5. **Kedi oteli** – bu turun kazancı 1e15 (1e15) olunca açılır.
 
-Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür). Eski mekânın eşyaları üretmeye devam eder; sahnede yalnızca güncel mekân gösterilir.
+Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür). Taşınınca önceki mekânların eşyaları yenilenir: adetleri ve geliştirmeleri sıfırlanır, harcanan mırlama geri verilir; yeni mekânda o eşyaların mekâna özgü sürümleri 0'dan alınır (bkz. Mekân eşyaları).
 
 ### Kediler ve albüm
 
@@ -150,6 +150,17 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-esya-gorunumleri-desig
 - **Ayak izi kuralı:** kademe görselinin alt kenarı ve yatay merkezi kademe 0 ile aynı hizada; en çok +4 px geniş/yüksek. Oturma yüzeyleri (tırmalama oyuncağı, kedi ağacı) aynı yükseklikte kalır.
 - **Kutlama:** geliştirme alınca eşyada altın parıltı, 3 px'lik tam piksel zıplama ve "{eşya} ★{n}" bildirimi (eşya görseliyle).
 - **Hata toleransı:** kademe görseli yüklenemezse sahne, mağaza, kart ve bildirim kademe 0 görseline düşer; konsolda tek uyarı, oyun açılır.
+
+## Mekân eşyaları (2026-12-14)
+
+Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-mekan-esyalari-design.md`; öğrenme notu: `ogrenme/11-mekan-esyalari.md`.
+
+- **Her mekânın kendi eşyaları:** mekân v'de, önceki mekânların her eşyasının ayrı adlı, ayrı çizimli bir sürümü var (`bowl_bahce` = Toprak Kase, `bowl_otel` = Gümüş Kase…). Mekân başına eşya: 3 / 6 / 9 / 12 / 15 (toplam 45).
+- **Taşınınca yenileme:** önceki mekânların eşyaları ve geliştirmeleri 0'lanır, harcananın %100'ü geri verilir (kazanç sayılmaz: eşikler ve altın pati etkilenmez). Taşınma penceresi geri gelen mırlamayı söyler.
+- **Yalnızca güncel mekânın eşyaları** alınır ve geliştirilir; mağaza güncel mekânı ve sonraki mekânın kendi 3 eşyasını (kilitli) gösterir.
+- **Fiyat ve verim:** yenilenmiş eşyalar, önceki mekânın en ucuz kendi eşyası ile bu mekânınki arasında geometrik fiyat dizisinde; verim kök eşya ile mekânın en ucuz eşyası arasında karışım (`RENEW_BLEND = 0.55`, `RENEW_EFF = 0.95`).
+- **Kayıt v3:** eski kayıtta (bahçe ve sonrası) eşyalar yüklemede bir kez yenilenir ve oyuncuya bir kez söylenir.
+- **"Her eşyadan bir tane" başarımı:** Kedi Otelinin 15 eşyasının hepsinden en az bir tane.
 
 ## Teknik
 
