@@ -26,6 +26,8 @@ export function sceneOffset({ scale, focusY, top, bottom, sceneH = SCENE_H, scre
   return Math.min(max, Math.max(0, wanted));
 }
 
+import { ITEM_BY_ID } from '../data/items.js';
+
 /** Kedilerin zıplayıp oturabileceği eşya tepeleri (eşyanın tabanına göre). */
 export const PERCHES = {
   scratcher: [{ dx: 0, dy: -33 }],
@@ -105,4 +107,45 @@ export function itemAt(boxes, x, y) {
     if (!best || b.y > best.y) best = b;
   }
   return best ? best.id : null;
+}
+
+/** Kedi–eşya etkileşimleri (eşyanın kökü): perch tırmanır, top üstüne zıplar, beside yanında durur. */
+const INTERACT = {
+  bowl: { kind: 'beside', anim: 'eat', time: [4, 7] },
+  box: { kind: 'top', anim: 'sit', time: [6, 12] },
+  cushion: { kind: 'top', anim: 'lay', time: [8, 15] },
+  hammock: { kind: 'top', anim: 'lay', time: [8, 15] },
+  yarn: { kind: 'beside', anim: 'stretch', then: 'meow', time: [3, 5], nudge: true },
+  cathouse: { kind: 'beside', anim: 'lick', time: [4, 8] },
+};
+const OTHER = { kind: 'beside', anim: 'sit', alt: 'meow', time: [3, 6] };
+
+/** Kedinin bu eşyayla ne yapacağı; bilinmeyen eşyada null. Tırmanma noktası olan eşyaya tırmanılır. */
+export function interactionFor(itemId) {
+  const item = ITEM_BY_ID[itemId];
+  if (!item) return null;
+  if (PERCHES[itemId]) return { kind: 'perch' };
+  return INTERACT[item.base ?? item.id] ?? OTHER;
+}
+
+/**
+ * Eşyanın üstünde oturulacak satır: orta yarıdaki sütunların ilk dolu pikselinin ortancası ile dolu genişliğin
+ * %60'a ulaştığı ilk satırdan aşağıdaki (kurdele, kulp, direk yüzeyi yukarı çekmez). opaque(x, y): o piksel dolu mu.
+ */
+export function seatRow(opaque, w, h) {
+  const tops = [];
+  for (let x = Math.floor(w / 4); x < Math.ceil((3 * w) / 4); x++) {
+    for (let y = 0; y < h; y++) if (opaque(x, y)) { tops.push(y); break; }
+  }
+  if (!tops.length) return 0;
+  tops.sort((a, b) => a - b);
+  const median = tops[Math.floor(tops.length / 2)];
+  // orta yarıyı kaplayan geniş kurdele için: dolu genişliğin %60'a ulaştığı ilk satır (kapak)
+  let wide = 0;
+  for (let y = 0; y < h; y++) {
+    let n = 0;
+    for (let x = 0; x < w; x++) if (opaque(x, y)) n++;
+    if (n >= 0.6 * w) { wide = y; break; }
+  }
+  return Math.max(median, wide);
 }

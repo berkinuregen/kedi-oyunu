@@ -736,3 +736,40 @@ test('ayarlardan eşya yerleri sıfırlanır', async ({ page }) => {
   expect(await page.evaluate(() => window.__kedi.game.state.placements.sokak)).toBeUndefined();
   expect(page.errors).toEqual([]);
 });
+
+test('kedi kaseye gidip yemek yer, kutunun üstüne çıkar', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(1e4); g.buy('bowl'); g.buy('box'); });
+  await page.waitForTimeout(3000); // kedi zemine insin
+  await page.evaluate(() => window.__kedi.scene.forceInteract('bowl'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract()[0]), { timeout: 15000 })
+    .toMatchObject({ item: 'bowl', phase: 'atItem', anim: 'eat' });
+  const [cat] = await page.evaluate(() => window.__kedi.scene.debugInteract());
+  const bowl = await page.evaluate(() => window.__kedi.slot('bowl'));
+  expect(Math.abs(cat.x - bowl.x)).toBeLessThan(16);
+  // kase taşınınca kedi bırakır
+  await page.evaluate(() => window.__kedi.game.moveItem('bowl', { x: 20, y: 190 }, 12));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract().length)).toBe(0);
+  await page.evaluate(() => window.__kedi.scene.forceInteract('box'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.scene.debugInteract()[0]), { timeout: 15000 })
+    .toMatchObject({ item: 'box', phase: 'perched', anim: 'sit' });
+  const top = await page.evaluate(() => window.__kedi.scene.debugInteract()[0].y);
+  const box = await page.evaluate(() => window.__kedi.slot('box'));
+  expect(top).toBeLessThan(box.y - 8); // kutunun üstünde, zeminde değil
+  expect(page.errors).toEqual([]);
+});
+
+test('kedi yumakla oynar, yumak yuvarlanıp yeni yerinde kalır', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(1e4); g.buy('yarn'); });
+  await page.waitForTimeout(3000);
+  const before = await page.evaluate(() => window.__kedi.slot('yarn'));
+  await page.evaluate(() => window.__kedi.scene.forceInteract('yarn'));
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.placements.sokak?.yarn), { timeout: 25000 }).toBeTruthy();
+  const after = await page.evaluate(() => window.__kedi.game.state.placements.sokak.yarn);
+  expect(Math.abs(after.x - before.x)).toBeGreaterThanOrEqual(5);
+  expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(11);
+  expect(page.errors).toEqual([]);
+});

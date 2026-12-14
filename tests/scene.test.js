@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import BREEDS from '../src/data/breeds.json';
-import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, SCENE_W, SCENE_H } from '../src/scene/layout.js';
+import { visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow, SCENE_W, SCENE_H } from '../src/scene/layout.js';
 import { makeState } from './helpers.js';
 
 describe('sahne yerleşimi', () => {
@@ -156,3 +156,29 @@ describe('yavru takibi', () => {
     expect(Math.min(...speeds)).toBeGreaterThan(10);
   });
 });
+
+describe('kedi–eşya etkileşimi', () => {
+  it('eşya türüne göre davranış', () => {
+    expect(interactionFor('bowl_otel')).toMatchObject({ kind: 'beside', anim: 'eat', time: [4, 7] });
+    expect(interactionFor('box_kafe')).toMatchObject({ kind: 'top', anim: 'sit', time: [6, 12] });
+    expect(interactionFor('cushion')).toMatchObject({ kind: 'top', anim: 'lay', time: [8, 15] });
+    expect(interactionFor('hammock_otel')).toMatchObject({ kind: 'top', anim: 'lay' });
+    expect(interactionFor('yarn_bahce')).toMatchObject({ kind: 'beside', anim: 'stretch', then: 'meow', nudge: true });
+    expect(interactionFor('scratcher')).toMatchObject({ kind: 'perch' });
+    expect(interactionFor('cattree_otel')).toMatchObject({ kind: 'perch' });
+    expect(interactionFor('cathouse')).toMatchObject({ kind: 'beside', anim: 'lick', time: [4, 8] });
+    expect(interactionFor('cathouse_kafe')).toMatchObject({ kind: 'perch' }); // çatısına tırmanılan ev
+    expect(interactionFor('telescope')).toMatchObject({ kind: 'beside', anim: 'sit', alt: 'meow', time: [3, 6] });
+    expect(interactionFor('yok')).toBeNull();
+  });
+  it('oturma yüzeyi: orta yarı sütunların üst sınırı ortancası ile %60 genişliğe ulaşılan ilk satırın aşağıdakisi', () => {
+    const img = (rows) => (x, y) => rows[y][x] === '#';
+    expect(seatRow(img(['....', '.##.', '####']), 4, 3)).toBe(2); // minder: kedi biraz gömülür
+    expect(seatRow(img(['..####..', '..####..', '########']), 8, 3)).toBe(2); // orta yarıyı kaplayan geniş kurdele
+    expect(seatRow(img(['..#..', '..#..', '#####', '#####']), 5, 4)).toBe(2); // hediye kutusu: ortada kurdele
+    expect(seatRow(img(['#...#', '#...#', '#.#.#', '##.##']), 5, 4)).toBe(3); // salıncak: sarkan bez
+    expect(seatRow(img(['##.##', '##.##', '##.##']), 5, 3)).toBe(0); // boş sütun sayılmaz
+    expect(seatRow(() => false, 4, 3)).toBe(0);
+  });
+});
+

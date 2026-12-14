@@ -2,7 +2,7 @@ import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
 import { breedScale } from '../core/basket.js';
-import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt } from './layout.js';
+import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow } from './layout.js';
 import { itemSlots, floorClamp } from '../core/placements.js';
 
 const FRAME = 50;
@@ -20,12 +20,16 @@ const DOG_SPEED = 26;
 const DOG_GAP = [35, 75]; // köpekler arası (sn)
 const PERCH_CHANCE = 0.2; // boştaki kedinin tırmalama oyuncağına zıplama olasılığı
 const PERCH_TIME = [6, 14];
+const INTERACT_GAP = [20, 40]; // kedi başına eşyayla etkileşim arası (sn)
+const NUDGE = [6, 10]; // yumak bu kadar yuvarlanır (sahne pikseli)
 const GOLDEN_GAP = [180, 360]; // altın kedi arası (sn): 3-6 dk
 const GOLDEN_STAY = 12; // sn dolaşır, sonra çıkar
 const GOLDEN_SPEED = 16;
 const GOLDEN_HIT = 16; // dokunma yarıçapı (sahne pikseli)
 const GOLDEN_RAMP = ['#4a2a00', '#8a5a00', '#d99a00', '#ffc933', '#ffe680', '#fffbe0']; // koyudan açığa
 const ONCE = { lay: 'sleep', stretch: 'idle', meow: 'idle' }; // bir kez oynayıp sonrakine geçenler
+/** Bir kezlik animasyondan sonra yerinde durulan poz: yatan uyur, diğerleri oturur. */
+const afterOnce = (anim) => (ONCE[anim] === 'idle' ? 'sit' : ONCE[anim]);
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -54,6 +58,25 @@ export function createScene(canvas, assets) {
   let perchKey = '';
   let forcePerch = false; // test için: sıradaki boş kedi hemen oyuncağa gitsin
   let held = null; // tutulan eşya: {id, x, y, t} (sürüklenirken konumu buradan)
+  let cur = null; // son update'in oyun durumu (davranış seçimi eşya konumlarını buradan okur)
+  let forceItem = null; // test için: sıradaki boş kedi bu eşyaya gitsin
+  let nudgeHandler = null; // yumak yuvarlanınca: (itemId, {x, y}) → kaydeden (main.js)
+  const seatCache = new Map(); // görsel → oturma satırı
+
+  /** Eşya görselinin üstünde oturulacak satır (orta sütundaki ilk dolu piksel). */
+  function seatOf(img) {
+    let r = seatCache.get(img);
+    if (r === undefined) {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      r = seatRow((x, y) => d[(y * c.width + x) * 4 + 3] > 0, c.width, c.height);
+      seatCache.set(img, r);
+    }
+    return r;
+  }
 
   /** Mekânın etkin eşya konumları: kayıt + varsayılan; tutulan eşya parmağın altında. */
   function slotsOf(state) {
@@ -77,15 +100,16 @@ export function createScene(canvas, assets) {
   /** Sıradaki davranış: ya rastgele bir yere yürü ya da bir poz al. Yavrular annesinin yanına gider. */
   function chooseNext(cat, zone) {
     const mother = cat.kitten ? cats.get(cat.breed) : null;
-    const free = cat.kitten ? [] : perches.filter((p) => ![...cats.values()].some((c) => c.perch === p));
+    if (!cat.kitten && cur && (forceItem || cat.nextInteract <= 0)) {
+      const id = forceItem ?? pickItem();
+      forceItem = null;
+      cat.nextInteract = rand(...INTERACT_GAP);
+      if (id && startInteract(cat, id, zone)) return;
+    }
+    const free = cat.kitten ? [] : perches.filter((p) => !p.seat && !spotTaken(p));
     if (free.length && (forcePerch || Math.random() < PERCH_CHANCE)) {
       forcePerch = false;
-      const spot = free[Math.floor(Math.random() * free.length)];
-      const side = spot.x > SCENE_W / 2 ? -1 : 1;
-      cat.perch = spot;
-      cat.phase = 'toPerch';
-      cat.target = { x: spot.x + side * 14, y: Math.min(zone.maxY, Math.max(zone.minY, spot.y + 34)) };
-      setAnim(cat, 'walk', Infinity);
+      goPerch(cat, free[Math.floor(Math.random() * free.length)], zone);
     } else if (mother && !mother.phase && Math.random() < 0.75) {
       cat.target = { x: Math.min(zone.maxX, Math.max(zone.minX, mother.x + rand(-9, 9))), y: Math.min(zone.maxY, mother.y + rand(1, 4)) };
       setAnim(cat, 'walk', Infinity);
@@ -96,6 +120,91 @@ export function createScene(canvas, assets) {
       cat.target = null;
       setAnim(cat, POSES[Math.floor(Math.random() * POSES.length)]);
     }
+  }
+
+  const spotTaken = (p) => [...cats.values()].some((c) => c.perch === p);
+  const itemBusy = (id) => [...cats.values()].some((c) => c.useItem === id);
+
+  /** Tüneğe (oyuncak tepesi ya da eşya üstü) git: önce yanına yürür, sonra zıplar. */
+  function goPerch(cat, spot, zone) {
+    const side = spot.x > SCENE_W / 2 ? -1 : 1;
+    cat.perch = spot;
+    cat.phase = 'toPerch';
+    cat.target = { x: spot.x + side * 14, y: Math.min(zone.maxY, Math.max(zone.minY, spot.y + 34)) };
+    setAnim(cat, 'walk', Infinity);
+  }
+
+  /** Etkileşilebilecek rastgele bir eşya: sahip olunan, tutulmayan, boşta (tüneği boş) olan. */
+  function pickItem() {
+    const ids = Object.keys(slotsOf(cur)).filter((id) => {
+      if ((cur.items[id] || 0) < 1 || held?.id === id) return false;
+      const how = interactionFor(id);
+      if (!how) return false;
+      if (how.kind === 'beside') return !itemBusy(id);
+      return perches.some((p) => p.item === id && !spotTaken(p));
+    });
+    return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+  }
+
+  /** Kediyi eşyaya gönderir; gidemiyorsa false. */
+  function startInteract(cat, id, zone) {
+    const how = interactionFor(id);
+    if (!how || (cur.items[id] || 0) < 1 || held?.id === id) return false;
+    if (how.kind !== 'beside') {
+      const free = perches.filter((p) => p.item === id && !spotTaken(p));
+      if (!free.length) return false;
+      goPerch(cat, free[Math.floor(Math.random() * free.length)], zone);
+      return true;
+    }
+    if (itemBusy(id)) return false;
+    const slot = slotsOf(cur)[id];
+    const half = itemImg(cur, id).width / 2 + 5;
+    let side = cat.x < slot.x ? -1 : 1; // kedinin geldiği taraf
+    if (slot.x + side * half < zone.minX || slot.x + side * half > zone.maxX) side = -side;
+    cat.useItem = id; cat.useHow = how; cat.useAt = { x: slot.x, y: slot.y };
+    cat.phase = 'toItem';
+    cat.target = {
+      x: Math.min(zone.maxX, Math.max(zone.minX, slot.x + side * half)),
+      y: Math.min(zone.maxY, Math.max(zone.minY, slot.y + 1)),
+    };
+    setAnim(cat, 'walk', Infinity);
+    return true;
+  }
+
+  function endInteract(cat) {
+    cat.phase = null; cat.useItem = null; cat.useHow = null; cat.useAt = null;
+  }
+
+  /** Eşyanın yanına gidiş ve yanında yapılan şey. true: kedi bu karede işlendi. */
+  function updateInteract(cat, dt, zone, n, f) {
+    if (cat.phase !== 'toItem' && cat.phase !== 'atItem') return false;
+    const slot = slotsOf(cur)[cat.useItem];
+    // eşya taşındı, tutuldu ya da yok: kedi bırakır, dolaşmaya döner
+    if (!slot || (cur.items[cat.useItem] || 0) < 1 || held?.id === cat.useItem || slot.x !== cat.useAt.x || slot.y !== cat.useAt.y) {
+      endInteract(cat); chooseNext(cat, zone); return true;
+    }
+    if (cat.phase === 'toItem') {
+      cat.frame = f % n;
+      if (stepToward(cat, cat.target, WALK_SPEED, dt)) {
+        cat.phase = 'atItem';
+        cat.dir = slot.x >= cat.x ? 1 : -1;
+        const how = cat.useHow;
+        setAnim(cat, how.alt && Math.random() < 0.5 ? how.alt : how.anim, rand(...how.time));
+      }
+      return true;
+    }
+    if (ONCE[cat.anim] && f >= n) {
+      const then = cat.useHow.then;
+      setAnim(cat, then && cat.anim !== then ? then : afterOnce(cat.anim), cat.until);
+      return true;
+    }
+    cat.frame = n > 1 ? f % n : 0;
+    cat.until -= dt;
+    if (cat.until <= 0) {
+      if (cat.useHow.nudge) nudgeHandler?.(cat.useItem, { x: slot.x + cat.dir * rand(...NUDGE), y: slot.y });
+      endInteract(cat); chooseNext(cat, zone);
+    }
+    return true;
   }
 
   /** Yeni kedi: ekranın kenarından duvarın üstünde yürüyerek gelir, sonra zemine atlar. */
@@ -274,7 +383,7 @@ export function createScene(canvas, assets) {
         if (cat.phase === 'perchUp') {
           cat.phase = 'perched';
           cat.dir = cat.perch.x > SCENE_W / 2 ? -1 : 1;
-          setAnim(cat, 'sit', rand(...PERCH_TIME));
+          setAnim(cat, cat.perch.anim ?? 'sit', rand(...(cat.perch.time ?? PERCH_TIME)));
         } else {
           cat.phase = null; cat.perch = null;
           dust(cat.x, cat.y);
@@ -285,7 +394,7 @@ export function createScene(canvas, assets) {
     }
     if (cat.phase === 'perched') {
       const gone = !perches.includes(cat.perch);
-      if (ONCE[cat.anim] && f >= n) setAnim(cat, 'sit', cat.until);
+      if (ONCE[cat.anim] && f >= n) setAnim(cat, afterOnce(cat.anim), cat.until);
       else cat.frame = n > 1 ? f % n : 0;
       cat.until -= dt;
       if (cat.until <= 0 || gone) {
@@ -383,6 +492,18 @@ export function createScene(canvas, assets) {
       const m = cats.get(kit.breed);
       return { kx: kit.x, ky: kit.y, kanim: kit.anim, frame: kit.frame, play: kit.play, mx: m?.x, manim: m?.anim, mphase: m?.phase ?? null };
     },
+    /** Yumak yuvarlanınca çağrılacak işlev: (itemId, {x, y}). */
+    setNudgeHandler(fn) { nudgeHandler = fn; },
+    /** Test için: boştaki bir kedi hemen bu eşyaya gitsin. */
+    forceInteract(itemId) {
+      forceItem = itemId;
+      const cat = [...cats.values()].find((c) => !c.phase && !c.kitten);
+      if (cat) chooseNext(cat, VENUE_LAYOUT[venue].zone);
+    },
+    /** Test için: eşyayla meşgul kediler. */
+    debugInteract() {
+      return [...cats.values()].filter((c) => c.useItem || c.perch).map((c) => ({ item: c.useItem ?? c.perch.item, phase: c.phase, anim: c.anim, x: c.x, y: c.y }));
+    },
     debugPerches() { return { perches: perches.length, perched: [...cats.values()].filter((c) => c.phase === 'perched').length }; },
     /** Test için: ilk poşetli kişinin gövde ortası (sahne koordinatı). */
     debugPerson() {
@@ -410,6 +531,7 @@ export function createScene(canvas, assets) {
     },
 
     update(dt, state) {
+      cur = state;
       syncCats(state);
       syncKittens(state);
       updateKittens(dt, VENUE_LAYOUT[state.venue].zone);
@@ -420,7 +542,16 @@ export function createScene(canvas, assets) {
       // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
       // tutulan eşyanın tünekleri kalkar: üstündeki kedi aşağı atlar
       const owned = held ? { ...state.items, [held.id]: 0 } : state.items;
-      const fresh = perchPoints({ ...VENUE_LAYOUT[state.venue], itemSlots: slotsOf(state) }, owned);
+      const slotNow = slotsOf(state);
+      const fresh = perchPoints({ ...VENUE_LAYOUT[state.venue], itemSlots: slotNow }, owned);
+      // kutu, minder, salıncak: üstüne zıplanan yüzeyler (yalnızca etkileşimle seçilir)
+      for (const [id, p] of Object.entries(slotNow)) {
+        if ((owned[id] || 0) < 1) continue;
+        const how = interactionFor(id);
+        if (how?.kind !== 'top') continue;
+        const img = itemImg(state, id);
+        fresh.push({ item: id, x: p.x, y: p.y - img.height + seatOf(img) + 1, anim: how.anim, time: how.time, seat: true });
+      }
       const key = fresh.map((p) => `${p.item}:${p.x}:${p.y}`).join('|');
       if (key !== perchKey) { perchKey = key; perches = fresh; }
       for (const [id, cat] of cats) {
@@ -446,7 +577,9 @@ export function createScene(canvas, assets) {
           }
           continue;
         }
+        cat.nextInteract = (cat.nextInteract ?? rand(...INTERACT_GAP)) - dt;
         if (updatePerch(cat, dt, zone, n, f)) continue;
+        if (updateInteract(cat, dt, zone, n, f)) continue;
         if (cat.phase === 'jump') {
           cat.jumpT += dt / JUMP_TIME;
           Object.assign(cat, jumpPoint(cat.from, cat.to, cat.jumpT, cat.s ?? 1));
@@ -655,7 +788,7 @@ export function createScene(canvas, assets) {
       let best = null;
       let bestD = Infinity;
       for (const [id, cat] of cats) {
-        if (cat.phase && cat.phase !== 'perched') continue; // yoldaki ya da zıplayan kediler tepki vermez
+        if (cat.phase && cat.phase !== 'perched' && cat.phase !== 'atItem') continue; // yoldaki ya da zıplayan kediler tepki vermez
         const d = Math.hypot(cat.x - x, cat.y - 8 * (cat.s ?? 1) - y);
         if (d < bestD) { bestD = d; best = id; }
       }

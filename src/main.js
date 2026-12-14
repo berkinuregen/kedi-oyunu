@@ -181,6 +181,9 @@ async function start() {
   game.on('achievement', (id) => later(() => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); }));
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
+  // yumak yuvarlanınca yeni yeri kaydedilir
+  scene.setNudgeHandler((id, pos) => game.moveItem(id, pos, scene.itemWidth(id)));
+
   // dokunma: kısa dokunuş mırlama verir; eşyanın üstüne basılı tutunca eşya kalkar ve sürüklenir
   let taps = 0;
   const HOLD_MS = 500; // bu kadar basılı tutunca eşya kalkar
