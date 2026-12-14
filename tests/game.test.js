@@ -1,3 +1,4 @@
+import VENUE_LAYOUT from '../src/data/venues.json';
 import { describe, it, expect } from 'vitest';
 import { createGame, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
@@ -373,3 +374,19 @@ describe('altın kedi ve coşku', () => {
     expect(upgradeRows(s, 'tr')[0]).toMatchObject({ id: 'bowl', tier: 2 });
   });
 });
+
+describe('eşya yerleşimi (oyun)', () => {
+  it('moveItem bulunulan mekânda kaydeder ve zemine sıkıştırır; resetLayout sıfırlar', () => {
+    const g = gameWith({ items: { ...createState(T0).items, bowl: 1 } });
+    expect(g.moveItem('bowl', { x: -40, y: 0 }, 12)).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.zone.minY - 10 });
+    expect(g.state.placements.sokak.bowl).toEqual({ x: 6, y: VENUE_LAYOUT.sokak.zone.minY - 10 });
+    g.resetLayout();
+    expect(g.state.placements.sokak).toBeUndefined();
+  });
+  it('başka mekânın eşyası taşınamaz', () => {
+    const g = gameWith({ venue: 'bahce' });
+    expect(g.moveItem('bowl', { x: 40, y: 180 }, 12)).toBeNull();
+    expect(g.state.placements.bahce).toBeUndefined();
+  });
+});
+

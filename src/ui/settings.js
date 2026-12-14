@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 import { t } from '../core/i18n.js';
 
-export function createSettings(root, { onSound, onLang, onReset, onCheat }) {
+export function createSettings(root, { onSound, onLang, onReset, onResetLayout, onCheat }) {
   let key = '';
   return {
     update(state, lang) {
@@ -19,6 +19,7 @@ export function createSettings(root, { onSound, onLang, onReset, onCheat }) {
            [el('div.setting.cheat', {}, el('span', {}, 'Test'),
           el('div.seg', {}, ...[['+1K', 1e3], ['+1M', 1e6], ['+1B', 1e9], ['×10', 'x10'], ['+1 pati', 'paw'], ['günü ilerlet', 'day'], ['altın kedi çağır', 'golden'], ['+5 bedava sepet', 'basket']].map(([label, v]) =>
             el('button', { onClick: () => onCheat(v) }, label))))] : []),
+        el('button.layout-reset', { onClick: () => onResetLayout?.() }, t(lang, 'settings.resetLayout')),
         el('button.danger', { onClick: () => { if (confirm(t(lang, 'settings.resetConfirm'))) onReset(); } }, t(lang, 'settings.reset')),
       );
     },

@@ -682,3 +682,57 @@ test('geliştirme kartı: uzun adlar taşmaz, kademe ikonları okunur boyda; ★
   await page.screenshot({ path: `${FINAL}/${info.project.name}-basarim-bildirimi.png` });
   expect(page.errors).toEqual([]);
 });
+
+/** Sahne pikselini (venues.json koordinatı) ekran koordinatına çevirir. */
+async function scenePoint(page, sx, sy) {
+  await sceneSettled(page);
+  const box = await page.locator('#scene').boundingBox();
+  return { x: box.x + sx * (box.width / 112), y: box.y + sy * (box.height / 320) };
+}
+async function buyBowl(page) {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(15); g.buy('bowl'); });
+  const slot = await page.evaluate(() => window.__kedi.slot('bowl'));
+  return { slot, start: await page.evaluate(() => window.__kedi.game.state.purrs) };
+}
+
+test('eşyaya basılı tutup sürükleyince yeni yerinde kalır, mırlama vermez', async ({ page }) => {
+  const { slot, start } = await buyBowl(page);
+  const from = await scenePoint(page, slot.x, slot.y - 3);
+  const to = await scenePoint(page, slot.x + 30, slot.y - 6);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 4 });
+  await page.mouse.up();
+  const placed = await page.evaluate(() => window.__kedi.game.state.placements.sokak?.bowl);
+  expect(placed.x).toBeGreaterThan(slot.x + 20);
+  // kap saniyede ~0,1 üretir; dokunuş mırlaması (1) gelmediyse fark 1'in altında kalır
+  expect(await page.evaluate(() => window.__kedi.game.state.purrs) - start).toBeLessThan(0.9);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await page.reload();
+  await sceneSettled(page);
+  expect(await page.evaluate(() => window.__kedi.slot('bowl'))).toEqual(placed);
+  expect(page.errors).toEqual([]);
+});
+
+test('eşyaya hızlı dokunuşlar eşyayı kaldırmaz, her biri mırlama verir', async ({ page }) => {
+  const { slot, start } = await buyBowl(page);
+  const p = await scenePoint(page, slot.x, slot.y - 3);
+  for (let i = 0; i < 5; i++) await page.touchscreen.tap(p.x, p.y);
+  // her dokunuş 1 mırlama; kapın pasif üretimi (~0,1/sn) birin altında kalır
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.purrs).then((v) => Math.floor(v - start))).toBe(5);
+  expect(await page.evaluate(() => window.__kedi.game.state.placements)).toEqual({});
+  expect(page.errors).toEqual([]);
+});
+
+test('ayarlardan eşya yerleri sıfırlanır', async ({ page }) => {
+  await buyBowl(page);
+  await page.evaluate(() => window.__kedi.game.moveItem('bowl', { x: 30, y: 190 }, 12));
+  await page.locator('#tabs button[data-tab="settings"]').tap();
+  await page.locator('.layout-reset').tap();
+  expect(await page.evaluate(() => window.__kedi.game.state.placements.sokak)).toBeUndefined();
+  expect(page.errors).toEqual([]);
+});

@@ -10,6 +10,7 @@ import { createScene } from './scene/scene.js';
 import { createHud } from './ui/hud.js';
 import { createShop } from './ui/shop.js';
 import { createAlbum } from './ui/album.js';
+import { itemSlots } from './core/placements.js';
 import { createSettings } from './ui/settings.js';
 import { createBasketCard, showOdds, showOpening, preloadBasketFx, albumBadge } from './ui/basket.js';
 import { showModal } from './ui/modal.js';
@@ -81,6 +82,7 @@ async function start() {
       refreshUi();
     } : undefined,
     onReset: () => { game.reset(Date.now()); },
+    onResetLayout: () => { game.resetLayout(); },
   });
 
   // alt panel: tutamağa dokun ya da aşağı/yukarı kaydır
@@ -179,29 +181,70 @@ async function start() {
   game.on('achievement', (id) => later(() => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); }));
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
-  // dokunma
+  // dokunma: kısa dokunuş mırlama verir; eşyanın üstüne basılı tutunca eşya kalkar ve sürüklenir
   let taps = 0;
+  const HOLD_MS = 500; // bu kadar basılı tutunca eşya kalkar
+  const HOLD_SLOP = 4; // CSS px: bundan fazla kayarsa basış iptal (ne dokunuş ne tutma)
+  let press = null; // eşya üstündeki basış: {id, x, y, lifted, timer}
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function tapAt(e, x, y) {
+    const cat = scene.hitTest(x, y);
+    const amount = game.tap();
+    if (cat) scene.react(cat);
+    audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
+    floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
+  }
   canvas.addEventListener('pointerdown', (e) => {
     audio.unlock();
-    const rect = canvas.getBoundingClientRect();
-    if (scene.hitPerson(e.clientX - rect.left, e.clientY - rect.top)) {
+    const [x, y] = local(e);
+    if (scene.hitPerson(x, y)) {
       const bonus = game.passerby();
       audio.play('buy');
       floatText(e.clientX, e.clientY, `+${formatNumber(bonus)}`);
       showToast(t(lang(), 'passerby'), 'fish');
       return;
     }
-    if (scene.hitGolden(e.clientX - rect.left, e.clientY - rect.top)) {
+    if (scene.hitGolden(x, y)) {
       game.golden(game.state.lastSeen);
       audio.play('unlock');
       floatText(e.clientX, e.clientY, `×${FRENZY_MULT}`);
       return;
     }
-    const cat = scene.hitTest(e.clientX - rect.left, e.clientY - rect.top);
-    const amount = game.tap();
-    if (cat) scene.react(cat);
-    audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
-    floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
+    const itemId = press ? null : scene.hitItem(x, y);
+    if (!itemId) { tapAt(e, x, y); return; }
+    // eşyanın üstü: dokunuş mu tutma mı, parmak kalkınca ya da süre dolunca belli olur
+    canvas.setPointerCapture?.(e.pointerId);
+    press = { id: itemId, x: e.clientX, y: e.clientY, lifted: false };
+    press.timer = setTimeout(() => {
+      if (!press) return;
+      press.lifted = true;
+      scene.liftItem(press.id);
+      audio.play('buy');
+      navigator.vibrate?.(15);
+    }, HOLD_MS);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!press) return;
+    if (press.lifted) { scene.dragItem(...local(e)); return; }
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > HOLD_SLOP) { clearTimeout(press.timer); press = null; }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    const p = press;
+    press = null;
+    if (p.lifted) {
+      const r = scene.dropItem();
+      if (r) { game.moveItem(r.id, r, scene.itemWidth(r.id)); audio.play('tap'); }
+    } else {
+      tapAt(e, ...local(e));
+    }
+  });
+  canvas.addEventListener('pointercancel', () => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    if (press.lifted) scene.cancelLift();
+    press = null;
   });
 
   // mekân açılışı (cinsler artık yalnızca Kedi Sepeti'nden gelir; onların ekranı açılış katmanıdır)
@@ -225,6 +268,7 @@ async function start() {
   if (import.meta.env.DEV) {
     window.__kedi = {
       game, scene, showToast, // showToast: yalnızca ekran görüntüsü/test için
+      slot: (id) => itemSlots(game.state, game.state.venue)[id], // etkin eşya konumu
       // yalnızca ekran görüntüsü için: verilen sonucu durumu değiştirmeden gösterir
       showOpening: (roll) => showOpening({ roll, lang: lang(), cats: assets.cats, catManifest: assets.manifest }),
     };

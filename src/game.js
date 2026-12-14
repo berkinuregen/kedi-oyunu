@@ -1,3 +1,5 @@
+import VENUE_LAYOUT from './data/venues.json';
+import { placeItem, resetPlacements } from './core/placements.js';
 import { ITEMS, VENUES, itemsOfVenue } from './data/items.js';
 import { createState, serialize, deserialize } from './core/state.js';
 import {
@@ -51,6 +53,18 @@ export function createGame({ storage, now, rng = Math.random }) {
       // başarımlar tek yerden denetlenir: sayaçlar artınca ilgili işlem unlocks() çağırır
       for (const id of checkAchievements(game.state)) emit('achievement', id);
       return r;
+    },
+
+    /** Eşyayı bulunulan mekânda yeni yerine koyar (w: görsel genişliği); kaydedilen konum ya da null. */
+    moveItem(itemId, pos, w) {
+      const venue = game.state.venue;
+      if (!(itemId in VENUE_LAYOUT[venue].itemSlots)) return null;
+      return placeItem(game.state, venue, itemId, pos, w);
+    },
+
+    /** Bulunulan mekânın eşya düzenini varsayılana döndürür. */
+    resetLayout() {
+      resetPlacements(game.state, game.state.venue);
     },
 
     /** Test için mırlama ekler (yalnızca geliştirme sürümünde düğmesi görünür). */

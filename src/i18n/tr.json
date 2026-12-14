@@ -132,6 +132,7 @@
   "album.count": "{n} / {total} kedi",
   "settings.sound": "Ses",
   "settings.lang": "Dil",
+  "settings.resetLayout": "Eşya yerlerini sıfırla",
   "settings.reset": "İlerlemeyi sıfırla",
   "settings.resetConfirm": "Tüm ilerleme silinsin mi? Geri alınamaz.",
   "on": "Açık",

@@ -132,6 +132,7 @@
   "album.count": "{n} / {total} cats",
   "settings.sound": "Sound",
   "settings.lang": "Language",
+  "settings.resetLayout": "Reset item layout",
   "settings.reset": "Reset progress",
   "settings.resetConfirm": "Delete all progress? This cannot be undone.",
   "on": "On",
