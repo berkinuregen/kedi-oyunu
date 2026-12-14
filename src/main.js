@@ -22,6 +22,9 @@ import PEOPLE from './data/people.json';
 const SAVE_EVERY_MS = 10_000;
 const OFFLINE_MODAL_MIN_SEC = 60;
 
+/** Ayarlardaki test paneli (hızlı para, pati, sepet…): geliştirmede ve VITE_TEST_TOOLS=1 ile derlenen test sitesinde. */
+const TEST_TOOLS = import.meta.env.DEV || import.meta.env.VITE_TEST_TOOLS === '1';
+
 const game = createGame({ storage, now: Date.now() });
 if (import.meta.env.DEV) applyDebugParams(game);
 audio.setEnabled(game.state.settings.sound);
@@ -68,8 +71,8 @@ async function start() {
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
-    // test parası: yalnızca geliştirme sürümünde (npm run dev); mağaza sürümüne girmez
-    onCheat: import.meta.env.DEV ? (v) => {
+    // test paneli: geliştirmede ve arkadaş testi sitesinde (VITE_TEST_TOOLS=1, GitHub Pages); mağaza sürümüne girmez
+    onCheat: TEST_TOOLS ? (v) => {
       if (v === 'paw') game.addPaw();
       else if (v === 'golden') scene.spawnGolden();
       else if (v === 'day') { game.advanceDay(); showDaily(); }
