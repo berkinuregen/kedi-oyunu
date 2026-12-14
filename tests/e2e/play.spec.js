@@ -545,7 +545,7 @@ test('bedava sepet hediyesi bildirimle duyurulur, rozet canlı güncellenir', as
 });
 
 // ---- eşya görünümleri: kademe ikonları, kutlama ----
-const SHOTS2 = '.superpowers/sdd/2026-12-14-esya-gorunumleri/task-2-screens';
+const SHOTS2 = 'docs/ekranlar';
 const rowIcon = (page, id = 'bowl') => page.locator('#tab-items .row-icon').first();
 
 test('geliştirme: bildirim ve ikon kademe 1e geçer, karttaki şimdiki → sonraki ikonlar görünür', async ({ page }, info) => {
@@ -556,12 +556,12 @@ test('geliştirme: bildirim ve ikon kademe 1e geçer, karttaki şimdiki → sonr
   const card = page.locator('.upgrade-row');
   await expect(card.locator('.upgrade-art img')).toHaveCount(2);
   await expect(card.locator('.upgrade-art img').nth(1)).toHaveAttribute('src', /bowl-t1\.png$/);
-  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-gelistirme-karti.png` });
+  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-esya-gelistirme-karti.png` });
   await card.locator('.row-buy').tap();
   await expect(page.locator('.toast .toast-item')).toHaveAttribute('src', /bowl-t1\.png$/);
   await expect(page.locator('.toast', { has: page.locator('.toast-item') })).toContainText(/(Mama Kabı|Food Bowl)/);
   await page.waitForTimeout(120); // zıplamanın tepesi
-  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-kutlama.png` });
+  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-esya-kutlama.png` });
   await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl-t1\.png$/);
   expect(page.errors).toEqual([]);
 });
@@ -577,7 +577,7 @@ test('kademe 4 kayıt: ikon t4, geliştirme kartı yok, t5 isteği yok', async (
   await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl-t4\.png$/);
   await expect(page.locator('.upgrade-row')).toHaveCount(0);
   await page.waitForTimeout(3500); // bildirimler kaybolsun
-  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-kademe4-sokak.png` });
+  await page.screenshot({ path: `${SHOTS2}/${info.project.name}-esya-kademe4.png` });
   expect(reqs.filter((u) => /-t5\.png/.test(u))).toEqual([]);
   expect(page.errors).toEqual([]);
 });
@@ -588,5 +588,27 @@ test('sahiplendirince eşya ikonu kademe 0a döner', async ({ page }) => {
   await page.evaluate(() => { const g = window.__kedi.game; g.state.items.bowl = 100; g.state.upgrades.bowl = 4; g.state.lifetimeEarned = 1e12; g.addPurrs(1); });
   await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl-t4\.png$/);
   await page.evaluate(() => window.__kedi.game.adopt(Date.now()));
+  await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl\.png$/);
+});
+
+test('kademe görseli 404 verirse mağaza, kart ve bildirim ikonu kademe 0a düşer', async ({ page }) => {
+  await page.route('**/items/bowl-t1.png', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.evaluate(() => { const g = window.__kedi.game; g.state.items.bowl = 10; g.addPurrs(1000); });
+  const ok = (loc) => loc.evaluate((i) => i.complete && i.naturalWidth > 0);
+  const card = page.locator('.upgrade-row');
+  const next = card.locator('.upgrade-art img').nth(1);
+  await expect(next).toHaveAttribute('src', /items\/bowl\.png$/); // t1 yok: karttaki "sonraki" tier 0 görseline düştü
+  await expect.poll(() => ok(next)).toBe(true);
+  await card.locator('.row-buy').tap();
+  const toastIcon = page.locator('.toast .toast-item');
+  await expect(toastIcon).toHaveAttribute('src', /items\/bowl\.png$/);
+  await expect.poll(() => ok(toastIcon)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.upgrades.bowl)).toBe(1);
+  // mağaza satırı t1 ister, 404 alır, tier 0a düşer ve her güncellemede yeniden istemez
+  await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl\.png$/);
+  await expect.poll(() => ok(rowIcon(page))).toBe(true);
+  await page.waitForTimeout(1500);
   await expect(rowIcon(page)).toHaveAttribute('src', /items\/bowl\.png$/);
 });

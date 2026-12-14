@@ -47,3 +47,11 @@ export function pixelFit(img, box, refSrc) {
   }
   return img;
 }
+
+/** Görsele kaynak verir; kademe görseli yüklenemezse BİR kez kademe 0 görseline düşer (döngü yok). data-want istenen yolu tutar. */
+export function setArtSrc(img, src, fallbackSrc) {
+  img.dataset.want = src;
+  img.onerror = () => { img.onerror = null; if (fallbackSrc && fallbackSrc !== src) img.setAttribute('src', fallbackSrc); };
+  img.setAttribute('src', src);
+  return img;
+}

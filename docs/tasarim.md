@@ -141,6 +141,16 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-uzun-oyun-design.md`; 
 - **Denge (simülasyon):** ilk sahiplendirme ~17.4 saat, Çatı ~97.6 saat, Otel ~199.6 saat.
 - **Piksel arayüz:** Jersey 15 yazı tipi, çerçeveli paneller, piksel ikonlar.
 
+## Eşya görünümleri (2026-12-14)
+
+Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-esya-gorunumleri-design.md`; öğrenme notu: `ogrenme/10-esya-gorunumleri.md`.
+
+- **Her eşya 5 görünümlü:** kademe 0 (mevcut çizim, değişmez) + `-t1` … `-t4` (15 eşya × 4 = 60 yeni PNG, `tools/build_assets.py` ile üretilir). Tema: 1 dolgunluk/detay, 2 renk ve kenar zenginliği, 3 altın/özel süs, 4 parıltı/taç.
+- **Görünüm durumdan türer:** sahne, mağaza satırı ve geliştirme kartı `state.upgrades` değerinden `itemArt(id, kademe)` ile doğru görseli seçer; ekonomi, fiyat, eşik ve kayıt şeması değişmedi.
+- **Ayak izi kuralı:** kademe görselinin alt kenarı ve yatay merkezi kademe 0 ile aynı hizada; en çok +4 px geniş/yüksek. Oturma yüzeyleri (tırmalama oyuncağı, kedi ağacı) aynı yükseklikte kalır.
+- **Kutlama:** geliştirme alınca eşyada altın parıltı, 3 px'lik tam piksel zıplama ve "{eşya} ★{n}" bildirimi (eşya görseliyle).
+- **Hata toleransı:** kademe görseli yüklenemezse sahne, mağaza, kart ve bildirim kademe 0 görseline düşer; konsolda tek uyarı, oyun açılır.
+
 ## Teknik
 
 - Vite + düz JavaScript (ES modülleri) + HTML canvas (sahne) + HTML/CSS (arayüz).

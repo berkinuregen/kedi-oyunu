@@ -1,4 +1,4 @@
-import { el, assetUrl, icon, pixelFit } from './dom.js';
+import { el, assetUrl, icon, pixelFit, setArtSrc } from './dom.js';
 import { formatNumber } from '../core/format.js';
 import { tapUpgradeCost } from '../core/economy.js';
 import { shopRows, upgradeRows, tapRow as tapInfo } from '../game.js';
@@ -22,7 +22,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
     const owned = el('div.row-owned');
     const cost = el('span.row-cost');
     const btn = el('button.row-buy', { onClick }, icon('heart'), icon('lock'), cost);
-    const img = art || pixelFit(el('img.row-icon', { src, alt: '' }), 44, refSrc);
+    const img = art || pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), src, refSrc), 44, refSrc);
     const node = el('div.row', {}, el('div.row-icon-wrap', {}, img), el('div.row-text', {}, name, desc, detail), owned, btn);
     return { node, name, desc, detail, owned, cost, btn, img };
   }
@@ -59,8 +59,9 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
           const cost = el('span.row-cost');
           const btn = el('button.row-buy', { onClick: (e) => onBuyUpgrade(u.id, e) }, icon('heart'), cost);
           // şimdiki kademe → ok → alınacak kademe (28 px kutuda tam piksel)
-          const cur = pixelFit(el('img.row-icon', { src: assetUrl(itemArt(u.id, u.tier - 1)), alt: '' }), 28, assetUrl(itemArt(u.id, 0)));
-          const next = pixelFit(el('img.row-icon', { src: assetUrl(itemArt(u.id, u.tier)), alt: '' }), 28, assetUrl(itemArt(u.id, 0)));
+          const ref = assetUrl(itemArt(u.id, 0));
+          const cur = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier - 1)), ref), 28, ref);
+          const next = pixelFit(setArtSrc(el('img.row-icon', { alt: '' }), assetUrl(itemArt(u.id, u.tier)), ref), 28, ref);
           tiles.append(el('div.upgrade-row', { 'data-item': u.id },
             el('div.upgrade-head', {},
               el('div.upgrade-art', {}, el('div.row-icon-wrap', {}, cur), el('span.upgrade-arrow', {}, '→'), el('div.row-icon-wrap', {}, next)),
@@ -100,7 +101,8 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt }) {
         v.node.classList.toggle('locked', r.locked);
         // geliştirme alınınca ikon yeni kademe görseline geçer
         const want = assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0));
-        if (v.img.getAttribute('src') !== want) { v.img.setAttribute('src', want); pixelFit(v.img, 44, assetUrl(itemArt(r.id, 0))); }
+        // data-want: düşmüş (404) ikon her güncellemede yeniden istenmesin
+        if (v.img.dataset.want !== want) { const ref = assetUrl(itemArt(r.id, 0)); setArtSrc(v.img, want, ref); pixelFit(v.img, 44, ref); }
       }
     },
   };
