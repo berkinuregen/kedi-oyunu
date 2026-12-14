@@ -183,6 +183,14 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-mekan-esyalari-design.
 
 Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsız, reklam 1.1'de; ücretsiz CC0 paket + tamamlama; Pet Cats Pack; pixel art tarzı; mekân denemesi onaylandı; yukarıdaki oyun tasarımı onaylandı.
 
+## Eşya taşıma (2026-12-15)
+- **Taşıma:** Sahnede bir eşyanın üstüne 0,5 sn basılı tutunca eşya 3 piksel kalkar, titrer, altına gölge düşer; parmakla sürüklenir. Kısa dokunuş eskisi gibi mırlama verir (eşya üstünde parmak kalkınca). Parmak 4 CSS pikselden fazla kayarsa basış iptal olur.
+- **Zemin:** Eşyanın tabanı `zone.minY − 10 … zone.maxY + 6` bandına ve sahnenin içine sıkıştırılır (`src/core/placements.js`).
+- **Kayıt:** `state.placements[mekân][eşya] = {x, y}`. Kayıt sürümü değişmedi; bozuk girişler yüklemede atılır. Sahiplendirme düzeni silmez. Ayarlarda "Eşya yerlerini sıfırla" bulunulan mekânı varsayılana döndürür.
+- **Etkileşimler:** Her yetişkin kedi 20–40 sn'de bir sahip olunan rastgele bir eşyaya gider (`interactionFor`, `src/scene/layout.js`): kase → yanında yemek; kutu/sandık/çuval/hediye → üstüne çıkıp oturur; minder, puf, salıncak → üstünde uyur; yumak → gerinip miyavlar, yumak 6–10 px yuvarlanır ve yeni yeri kaydedilir; tırmalama, kedi ağacı, kafedeki kedi evi → tırmanır; kedi evi → önünde yalanır; diğerleri → yanında oturur ya da miyavlar.
+- **Oturma yüzeyi:** Görselden hesaplanır: orta yarı sütunların üst sınırı ortancası ile dolu genişliğin %60'a ulaştığı ilk satırdan aşağıdaki (`seatRow`).
+- Taşınan ya da tutulan eşyayı kullanan kedi bırakıp dolaşmaya döner; üstündeki kedi aşağı atlar.
+
 ## Claude'un kararları (değiştirilebilir)
 
 - Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.
