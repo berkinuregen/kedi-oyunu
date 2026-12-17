@@ -1,7 +1,7 @@
 import BREEDS from './data/breeds.json';
 import { ITEMS, VENUES, itemArt } from './data/items.js';
-import { createGame, adoptRow, FRENZY_MS } from './game.js';
-import { FRENZY_MULT } from './core/economy.js';
+import { createGame, adoptRow } from './game.js';
+import { frenzyMs, frenzyMult } from './core/perks.js';
 import { storage } from './platform/storage.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
@@ -180,7 +180,7 @@ async function start() {
     const n = game.adopt(Date.now());
     if (n > 0) { audio.play('unlock'); requestAnimationFrame(fit); refreshUi(); }
   }
-  game.on('golden', () => showToast(t(lang(), 'golden.toast', { s: FRENZY_MS / 1000, m: FRENZY_MULT }), 'paw'));
+  game.on('golden', () => showToast(t(lang(), 'golden.toast', { s: frenzyMs(game.state) / 1000, m: frenzyMult(game.state) }), 'paw'));
   game.on('achievement', (id) => later(() => { audio.play('unlock'); showToast(t(lang(), 'achievement.won', { name: t(lang(), `ach.${id}.name`) }), 'trophy'); }));
   game.on('adopt', (n) => showToast(t(lang(), 'adopt.done', { n: formatNumber(n) }), 'paw'));
 
@@ -214,7 +214,7 @@ async function start() {
     if (scene.hitGolden(x, y)) {
       game.golden(game.state.lastSeen);
       audio.play('unlock');
-      floatText(e.clientX, e.clientY, `×${FRENZY_MULT}`);
+      floatText(e.clientX, e.clientY, `×${frenzyMult(game.state)}`);
       return;
     }
     const itemId = press ? null : scene.hitItem(x, y);
@@ -430,7 +430,7 @@ function applyDebugParams(g) {
 function debugMoveTo(g, venue) {
   while (g.state.venue !== venue && nextVenue(g.state)) {
     const next = nextVenue(g.state);
-    g.state.purrs += venueCost(next);
+    g.state.purrs += venueCost(next, g.state);
     if (next === venue) g.moveVenue();
     else moveVenue(g.state);
   }

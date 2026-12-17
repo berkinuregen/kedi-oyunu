@@ -1,4 +1,5 @@
 import { ITEMS, ITEM_BY_ID, VENUES } from '../data/items.js';
+import { breedProdMult, pawRate, frenzyMult, tapMult } from './perks.js';
 
 export const COST_GROWTH = 1.15;
 export const MILESTONES = [25, 50, 100];
@@ -16,7 +17,7 @@ export function colonyMultiplier(state) {
   return 1 + 0.02 * (state.grownCats || 0) + 0.01 * (state.kittens?.length || 0);
 }
 
-/** Altın kedi coşkusunun üretim çarpanı. */
+/** Altın kedi coşkusunun varsayılan üretim çarpanı (Bulut ile ×7: perks.frenzyMult). */
 export const FRENZY_MULT = 5;
 
 /** Coşku sürüyor mu? (oyun saati lastSeen ile ölçülür) */
@@ -26,12 +27,11 @@ export function isFrenzy(state) {
 
 /** Eşyadan bağımsız çarpanlar: altın pati, başarım, cins, koloni, coşku. */
 export function globalMultiplier(state, { frenzy = true } = {}) {
-  return (1 + 0.10 * (state.paws || 0))
+  return (1 + pawRate(state) * (state.paws || 0))
     * (1 + 0.02 * (state.achievements?.length || 0))
     * colonyMultiplier(state)
-    * (1 + 0.01 * (state.breeds?.length || 0))
-    * (1 + 0.005 * Object.values(state.stars || {}).reduce((a, b) => a + b, 0)) // sepet yıldızları
-    * (frenzy && isFrenzy(state) ? FRENZY_MULT : 1);
+    * breedProdMult(state) // cins bonusları (nadirlik × yıldız), bkz. perks.js
+    * (frenzy && isFrenzy(state) ? frenzyMult(state) : 1);
 }
 
 export function productionPerSec(state, { frenzy = true } = {}) {
@@ -43,9 +43,10 @@ export function productionPerSec(state, { frenzy = true } = {}) {
   return total * globalMultiplier(state, { frenzy });
 }
 
-/** Dokunuş: 2^seviye × altın pati çarpanı + üretimin %5'i (coşku dokunuşa girmez). */
+/** Dokunuş: (2^seviye × altın pati çarpanı + üretimin %5'i) × Siyam (coşku dokunuşa girmez). */
 export function tapValue(state) {
-  return 2 ** state.tapLevel * (1 + 0.10 * (state.paws || 0)) + 0.05 * productionPerSec(state, { frenzy: false });
+  return (2 ** state.tapLevel * (1 + pawRate(state) * (state.paws || 0)) + 0.05 * productionPerSec(state, { frenzy: false }))
+    * tapMult(state);
 }
 
 export function tapUpgradeCost(level) {

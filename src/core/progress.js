@@ -1,5 +1,6 @@
 import { VENUES } from '../data/items.js';
 import { renewTo } from './renew.js';
+import { venueDiscount } from './perks.js';
 
 /**
  * Mekân fiyatları (mırlama). Eskiden kazanç eşiği (5e4, 2e8, 1e13, 1e15) kendiliğinden taşırdı; artık oyuncu
@@ -12,8 +13,9 @@ export function nextVenue(state) {
   return VENUES[VENUES.indexOf(state.venue) + 1] ?? null;
 }
 
-export function venueCost(venue) {
-  return VENUE_PRICES[venue];
+/** Mekân fiyatı; state verilirse İnci indirimi uygulanır. */
+export function venueCost(venue, state) {
+  return VENUE_PRICES[venue] * (1 - (state ? venueDiscount(state) : 0));
 }
 
 /**
@@ -22,8 +24,9 @@ export function venueCost(venue) {
  */
 export function moveVenue(state) {
   const venue = nextVenue(state);
-  if (!venue || state.purrs < venueCost(venue)) return null;
-  state.purrs -= venueCost(venue);
+  const cost = venueCost(venue, state);
+  if (!venue || state.purrs < cost) return null;
+  state.purrs -= cost;
   state.venue = venue;
   return { venue, breeds: [], refund: renewTo(state, venue) };
 }

@@ -13,11 +13,12 @@ import { availableUpgrades, buyUpgrade } from './core/upgrades.js';
 import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
-import { openBasket, grantFreeBaskets, GOLDEN_PER_FREE } from './core/basket.js';
+import { openBasket, grantFreeBaskets } from './core/basket.js';
+import { frenzyMs, goldenPerFree } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 /** Altın kedi coşkusunun süresi (ms). */
-export const FRENZY_MS = 30_000;
+export const FRENZY_MS = 30_000; // varsayılan; Duman ile uzar (perks.frenzyMs)
 const MAX_STEP = 1; // sn — sekme arka plandan dönünce dev bir adım atılmasın
 
 export function createGame({ storage, now, rng = Math.random }) {
@@ -25,7 +26,7 @@ export function createGame({ storage, now, rng = Math.random }) {
   const loaded = deserialize(text, now);
   if (loaded.corrupt) storage.backupCorrupt(text);
   // kayıtta ileri bir coşku bitişi (saat oynaması) varsa en çok bir coşku süresi kalır
-  loaded.state.frenzyUntil = Math.min(loaded.state.frenzyUntil, now + FRENZY_MS);
+  loaded.state.frenzyUntil = Math.min(loaded.state.frenzyUntil, now + frenzyMs(loaded.state));
   const listeners = {};
   const emit = (event, payload) => (listeners[event] || []).forEach((fn) => fn(payload));
 
@@ -100,9 +101,9 @@ export function createGame({ storage, now, rng = Math.random }) {
 
     /** Altın kediye dokunuldu: 30 sn üretim ×5 (oyun saati lastSeen ile ölçülür). */
     golden(nowMs) {
-      game.state.frenzyUntil = nowMs + FRENZY_MS;
+      game.state.frenzyUntil = nowMs + frenzyMs(game.state);
       game.state.stats.golden += 1;
-      if (game.state.stats.golden % GOLDEN_PER_FREE === 0) {
+      if (game.state.stats.golden % goldenPerFree(game.state) === 0) {
         grantFreeBaskets(game.state, 1);
         emit('freeBasket', { n: 1, reason: 'golden' });
       }
@@ -202,7 +203,7 @@ export function createGame({ storage, now, rng = Math.random }) {
       earn(game.state, r.amount);
       game.state.lastSeen = nowMs;
       // saat geri alınırsa coşku uzamasın
-      game.state.frenzyUntil = Math.min(game.state.frenzyUntil, nowMs + FRENZY_MS);
+      game.state.frenzyUntil = Math.min(game.state.frenzyUntil, nowMs + frenzyMs(game.state));
       skipNextTick = true;
       game.unlocks();
       if (r.seconds > 0) emit('offline', r);
@@ -238,7 +239,7 @@ export function upgradeRows(state, lang) {
 export function venueRow(state, lang) {
   const venue = nextVenue(state);
   if (!venue) return null;
-  const cost = venueCost(venue);
+  const cost = venueCost(venue, state);
   return {
     venue,
     name: t(lang, 'venueBuy.name', { venue: t(lang, `venue.${venue}`) }),

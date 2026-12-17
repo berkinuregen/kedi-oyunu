@@ -5,7 +5,8 @@ import { el, assetUrl, icon, withIcons } from './dom.js';
 import { showModal } from './modal.js';
 import { t } from '../core/i18n.js';
 import { formatNumber } from '../core/format.js';
-import { RARITIES, PITY_AT, MAX_STARS, basketOdds, basketPool, basketPrice } from '../core/basket.js';
+import { pityAt } from '../core/perks.js';
+import { RARITIES, MAX_STARS, basketOdds, basketPool, basketPrice } from '../core/basket.js';
 
 const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
 
@@ -15,7 +16,7 @@ const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
 export function pityLabel(state, lang) {
   const unowned = basketPool(state).filter((id) => !state.breeds.includes(id));
   if (unowned.length === 0) return t(lang, 'basket.pityDone');
-  const n = Math.max(1, PITY_AT + 1 - (state.basket?.pity || 0));
+  const n = Math.max(1, pityAt(state) + 1 - (state.basket?.pity || 0));
   return n === 1 ? t(lang, 'basket.pityNext') : t(lang, 'basket.pity', { n });
 }
 

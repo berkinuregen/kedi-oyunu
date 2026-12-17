@@ -2,6 +2,7 @@
 import BREEDS from '../data/breeds.json';
 import { VENUES } from '../data/items.js';
 import { productionPerSec } from './economy.js';
+import { basketDiscount, pityAt } from './perks.js';
 
 export const RARITIES = ['yaygin', 'nadir', 'epik', 'efsane'];
 export const RARITY_WEIGHTS = { yaygin: 60, nadir: 28, epik: 10, efsane: 2 };
@@ -9,7 +10,7 @@ export const RARITY_WEIGHTS = { yaygin: 60, nadir: 28, epik: 10, efsane: 2 };
 export const MAX_STARS = 5;
 export const PITY_AT = 9; // bu sayaçta açılan sepet yeni cins garanti eder
 export const FREE_WELCOME = 3; // eski kayıtlara bir kerelik hediye
-export const GOLDEN_PER_FREE = 5; // her 5. altın kedi dokunuşu bir bedava sepet
+export const GOLDEN_PER_FREE = 5; // her 5. altın kedi dokunuşu bir bedava sepet (Lila ile 3: perks.goldenPerFree)
 
 // Fiyat sabitleri: denge simülasyonuyla ayarlandı (başlangıç önerisi 120 sn / 1.35 idi; ilk turda
 // havuzun ≥ 7/10'unu toplamak için 20 sn / 1.15 gerekti, bkz. tests/balance.test.js)
@@ -51,7 +52,7 @@ export function breedScale(state, breed) {
 /** Şu anki sepet fiyatı: üretime bağlı (coşkusuz) × büyüme^(bu turdaki ücretli açılış). */
 export function basketPrice(state) {
   const base = Math.max(PRICE_FLOOR, PRICE_SECONDS * productionPerSec(state, { frenzy: false }));
-  return base * PRICE_GROWTH ** (state.basket?.paid || 0);
+  return base * PRICE_GROWTH ** (state.basket?.paid || 0) * (1 - basketDiscount(state));
 }
 
 /**
@@ -62,7 +63,7 @@ export function rollBasket(state, rng) {
   const pool = basketPool(state);
   const unowned = pool.filter((id) => !state.breeds.includes(id));
   // garanti: sayaç doluysa ve yeni cins varsa yalnızca sahip olunmayanlar aday
-  const candidates = (state.basket?.pity || 0) >= PITY_AT && unowned.length > 0 ? unowned : pool;
+  const candidates = (state.basket?.pity || 0) >= pityAt(state) && unowned.length > 0 ? unowned : pool;
   const weights = normalizedWeights(candidates);
   const present = RARITIES.filter((r) => weights[r] > 0);
   let pick = rng();

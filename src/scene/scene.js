@@ -2,6 +2,7 @@ import VENUE_LAYOUT from '../data/venues.json';
 import PEOPLE from '../data/people.json';
 import { kittenProgress } from '../core/kittens.js';
 import { breedScale } from '../core/basket.js';
+import { goldenGapMult } from '../core/perks.js';
 import { SCENE_W, SCENE_H, visibleCats, coverScale, randomPoint, stepToward, jumpPoint, sceneOffset, perchPoints, followSpeed, itemAt, interactionFor, seatRow, walkZone } from './layout.js';
 import { itemSlots, floorClamp } from '../core/placements.js';
 
@@ -458,8 +459,8 @@ export function createScene(canvas, assets) {
     };
   }
 
-  function updateGolden(dt, zone) {
-    nextGolden -= dt;
+  function updateGolden(dt, zone, state) {
+    nextGolden -= dt * (state ? 1 / goldenGapMult(state) : 1); // Altın: aralık yarıya iner
     if (nextGolden <= 0) { nextGolden = rand(...GOLDEN_GAP); spawnGolden(); }
     if (!golden) return;
     const gc = golden;
@@ -559,7 +560,7 @@ export function createScene(canvas, assets) {
       updatePeople(dt);
       updateDogs(dt);
       const zone = walkZone(VENUE_LAYOUT[state.venue]);
-      updateGolden(dt, zone);
+      updateGolden(dt, zone, state);
       // tünek listesi yalnızca eşyalar ya da mekân değişince yenilenir (kediler nesneye bağlı tutar)
       // tutulan eşyanın tünekleri kalkar: üstündeki kedi aşağı atlar
       const owned = held ? { ...state.items, [held.id]: 0 } : state.items;

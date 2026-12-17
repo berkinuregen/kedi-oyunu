@@ -1,4 +1,5 @@
 import VENUE_LAYOUT from '../src/data/venues.json';
+import { breedProdMult } from '../src/core/perks.js';
 import { describe, it, expect } from 'vitest';
 import { createGame, venueRow, shopRows, tapRow, upgradeRows, adoptRow } from '../src/game.js';
 import { createState, serialize } from '../src/core/state.js';
@@ -19,12 +20,12 @@ describe('oyun', () => {
   it('tick adımı 1 saniyeyle sınırlı', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
     g.tick(5);
-    expect(g.state.purrs).toBeCloseTo(10 * 1.01); // tek cins +%1
+    expect(g.state.purrs).toBeCloseTo(10 * 1.03); // tek cins (yaygın) +%3
   });
   it('resume aradaki süreyi bir kez sayar', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
     const r = g.resume(T0 + 2 * 3600 * 1000);
-    expect(r.amount).toBeCloseTo(72_000 * 1.01);
+    expect(r.amount).toBeCloseTo(72_000 * 1.03);
     expect(g.state.lastSeen).toBe(T0 + 2 * 3600 * 1000);
     expect(g.resume(T0 + 2 * 3600 * 1000).amount).toBe(0);
   });
@@ -165,7 +166,7 @@ describe('son gözden geçirme düzeltmeleri', () => {
     expect(g.state.purrs).toBe(after);
     expect(g.state.lastSeen).toBe(T0 + 3600 * 1000);
     g.tick(1);
-    expect(g.state.purrs).toBeCloseTo(after + 10 * (1 + 0.01 * g.state.breeds.length));
+    expect(g.state.purrs).toBeCloseTo(after + 10 * breedProdMult(g.state));
   });
 });
 
@@ -362,7 +363,7 @@ describe('altın kedi ve coşku', () => {
     const g = gameWith(boxes());
     g.golden(T0);
     const r = g.resume(T0 + 20_000);
-    expect(r.amount).toBeCloseTo(200, -1); // 20 sn × 10/sn; ×5 olsaydı 1000
+    expect(r.amount).toBeCloseTo(200 * 1.03, 0); // 20 sn × 10/sn × tek cins; ×5 olsaydı 1000
   });
 });
 

@@ -1,4 +1,5 @@
 import { productionPerSec, colonyMultiplier } from './economy.js';
+import { passerbyMult } from './perks.js';
 
 export { colonyMultiplier };
 export const KITTEN_EVERY = 10; // bir eşyanın her 10. alımında bir yavru
@@ -34,5 +35,5 @@ export function growKittens(state, now) {
 
 /** Poşetli yoldan geçene dokununca: 60 saniyelik üretim, en az 25. */
 export function passerbyBonus(state) {
-  return Math.max(PASSERBY_MIN, productionPerSec(state) * PASSERBY_SECONDS);
+  return Math.max(PASSERBY_MIN, productionPerSec(state) * PASSERBY_SECONDS) * passerbyMult(state);
 }

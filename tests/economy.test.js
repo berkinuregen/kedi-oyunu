@@ -22,13 +22,13 @@ describe('ekonomi', () => {
   });
   it('saniyelik üretim kilometre taşlarını içerir', () => {
     const s = makeState({ items: { ...makeState().items, box: 3, bowl: 25 } });
-    expect(productionPerSec(s)).toBeCloseTo((3 * 1 + 25 * 0.1 * 2) * 1.01); // tek cins +%1
+    expect(productionPerSec(s)).toBeCloseTo((3 * 1 + 25 * 0.1 * 2) * 1.03); // tek cins (yaygın) +%3
   });
   it('dokunma değeri = 2^seviye + üretimin %5i', () => {
     expect(tapValue(makeState())).toBe(1);
     const s = makeState({ tapLevel: 2, items: { ...makeState().items, box: 100 } });
-    // 100 kutu → 100 × 1 × 8 = 800/sn × 1.01 (tek cins) = 808 → 4 + 40.4
-    expect(tapValue(s)).toBeCloseTo(4 + 0.05 * 808);
+    // 100 kutu → 100 × 1 × 8 = 800/sn × 1.03 (tek cins) = 824 → 4 + 41.2
+    expect(tapValue(s)).toBeCloseTo(4 + 0.05 * 824);
   });
   it('sevgi eli fiyatı 100 × 5^seviye', () => {
     expect(tapUpgradeCost(0)).toBe(100);
@@ -75,17 +75,17 @@ describe('ekonomi', () => {
     expect(productionPerSec(s)).toBeCloseTo(40);
   });
   it('pati, başarım ve cins çarpanları elle hesaplanmış örnekle uygulanır', () => {
-    // 10 kutu = 10/sn; 3 pati ×1.3; 5 başarım ×1.1; 4 cins ×1.04; 2 büyümüş kedi ×1.04
+    // 10 kutu = 10/sn; 3 pati ×1.3; 5 başarım ×1.1; 4 yaygın cins ×1.12; 2 büyümüş kedi ×1.04
     const s = makeState({
       items: { ...makeState().items, box: 10 }, paws: 3, grownCats: 2,
       achievements: ['a', 'b', 'c', 'd', 'e'], breeds: ['sarman', 'siyah', 'tekir', 'kizil'],
     });
-    expect(productionPerSec(s)).toBeCloseTo(10 * 1.3 * 1.1 * 1.04 * 1.04);
-    expect(globalMultiplier(s)).toBeCloseTo(1.3 * 1.1 * 1.04 * 1.04);
+    expect(productionPerSec(s)).toBeCloseTo(10 * 1.3 * 1.1 * 1.12 * 1.04);
+    expect(globalMultiplier(s)).toBeCloseTo(1.3 * 1.1 * 1.12 * 1.04);
   });
-  it('yıldızlar üretimi toplam yıldız başına %0,5 artırır', () => {
-    const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: [], stars: { a: 3, b: 2 } });
-    expect(productionPerSec(s)).toBeCloseTo(10 * (1 + 0.005 * 5));
+  it('yıldız cinsin bonusunu ★ başına %20 büyütür', () => {
+    const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: ['sarman'], stars: { sarman: 5 } });
+    expect(productionPerSec(s)).toBeCloseTo(10 * (1 + 0.03 * 2));
   });
   it('coşku üretimi ×5 yapar, frenzy:false yok sayar', () => {
     const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: [], lastSeen: 1000, frenzyUntil: 5000 });

@@ -39,10 +39,10 @@ describe('yavrular', () => {
   it('koloni üretimi artırır: yetişkin başına %2, yavru başına %1', () => {
     const s = makeState({ kittens: [{ breed: 'a', born: 0 }], grownCats: 5, items: { ...makeState().items, box: 10 } });
     expect(colonyMultiplier(s)).toBeCloseTo(1.11);
-    expect(productionPerSec(s)).toBeCloseTo(10 * 1.11 * 1.01); // + tek cins %1
+    expect(productionPerSec(s)).toBeCloseTo(10 * 1.11 * 1.03); // + tek cins %3
   });
   it('poşetli yoldan geçen 60 saniyelik üretim kadar (en az 25) mırlama getirir', () => {
     expect(passerbyBonus(makeState())).toBe(25);
-    expect(passerbyBonus(makeState({ items: { ...makeState().items, box: 10 } }))).toBeCloseTo(600 * 1.01);
+    expect(passerbyBonus(makeState({ items: { ...makeState().items, box: 10 } }))).toBeCloseTo(600 * 1.03);
   });
 });

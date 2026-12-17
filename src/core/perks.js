@@ -1,0 +1,56 @@
+/** Kedi ödülleri: her cinsin nadirliğe göre üretim bonusu ve (nadir ve üstü) bir özelliği. Sayılar yalnızca burada. */
+import BREEDS from '../data/breeds.json';
+
+/** Cins başına üretim bonusu (0★); her ★ bonusu STAR_STEP kadar büyütür (5★ = ×2). */
+export const RARITY_BONUS = { yaygin: 0.03, nadir: 0.06, epik: 0.15, efsane: 0.35 };
+export const STAR_STEP = 0.2;
+
+/** Özellikler: cins → { tür, değer }. Değer metinlerde de kullanılır. */
+export const PERKS = {
+  siyam: { kind: 'tapMult', value: 2 },
+  sfenks: { kind: 'passerbyMult', value: 3 },
+  cikolata: { kind: 'basketDiscount', value: 0.15 },
+  rusmavisi: { kind: 'pity', value: 7 }, // yeni cins garantisi bu sepette
+  duman: { kind: 'frenzySec', value: 15 },
+  lila: { kind: 'goldenPerFree', value: 3 },
+  gece: { kind: 'offlineHours', value: 4 },
+  bulut: { kind: 'frenzyMult', value: 7 },
+  inci: { kind: 'venueDiscount', value: 0.20 },
+  altin: { kind: 'goldenFreq', value: 2 },
+  kraliyet: { kind: 'pawRate', value: 0.15 },
+};
+
+const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
+
+/** Bir cinsin şu anki üretim bonusu (kesir); sahip değilse 0. `owned: false` ile kilitli kart için 0★ değeri. */
+export function breedBonus(state, id, { owned = true } = {}) {
+  const b = BREED_BY_ID[id];
+  if (!b) return 0;
+  if (owned && !state.breeds?.includes(id)) return 0;
+  const stars = owned ? Math.min(5, state.stars?.[id] || 0) : 0;
+  return RARITY_BONUS[b.rarity] * (1 + STAR_STEP * stars);
+}
+
+/** Bütün cinslerin üretim çarpanı: 1 + Σ bonus. */
+export function breedProdMult(state) {
+  return 1 + (state.breeds || []).reduce((sum, id) => sum + breedBonus(state, id), 0);
+}
+
+/** Bu cinse sahip olunduğunda özelliğin değeri; yoksa undefined. */
+function perk(state, id) {
+  return state.breeds?.includes(id) ? PERKS[id].value : undefined;
+}
+
+export const tapMult = (s) => perk(s, 'siyam') ?? 1;
+export const passerbyMult = (s) => perk(s, 'sfenks') ?? 1;
+export const basketDiscount = (s) => perk(s, 'cikolata') ?? 0;
+/** rollBasket'in karşılaştırdığı garanti sayacı (sepet sırası − 1). */
+export const pityAt = (s) => (perk(s, 'rusmavisi') ?? 10) - 1;
+export const frenzyMs = (s) => (30 + (perk(s, 'duman') ?? 0)) * 1000;
+export const goldenPerFree = (s) => perk(s, 'lila') ?? 5;
+export const offlineCapSec = (s) => (8 + (perk(s, 'gece') ?? 0)) * 3600;
+export const frenzyMult = (s) => perk(s, 'bulut') ?? 5;
+export const venueDiscount = (s) => perk(s, 'inci') ?? 0;
+/** Altın kedi arası bununla çarpılır. */
+export const goldenGapMult = (s) => 1 / (perk(s, 'altin') ?? 1);
+export const pawRate = (s) => perk(s, 'kraliyet') ?? 0.10;
