@@ -376,6 +376,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 41px; color: var(--heart); background: var(--bg); z-index: 40; }
 /* iPhone açılış ekranıyla aynı resim, aynı boy ve yer: açılış kesintisiz görünür */
 #loading.hide { opacity: 0; pointer-events: none; transition: opacity .45s steps(5); }
+#loading .studio { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 40px); text-align: center; font-size: 22px; color: #9a8cc4; }
 #loading img { width: 128px; height: auto; image-rendering: pixelated; }
 
 /* oranlar penceresi dar ekranda sığsın; sığmazsa Tamam düğmesi altta sabit kalır */
@@ -406,3 +407,4 @@ body.frenzy #scene-wrap::after { opacity: 1; animation: frenzy-glow 0.8s steps(2
 .setting.lang-setting { flex-direction: column; align-items: stretch; }
 .lang-seg { display: grid; grid-template-columns: repeat(3, 1fr); }
 .lang-seg button { min-width: 0; }
+.credits.studio { text-align: center; margin-top: 6px; }

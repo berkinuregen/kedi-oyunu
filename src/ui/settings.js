@@ -21,6 +21,7 @@ export function createSettings(root, { onSound, onLang, onReset, onResetLayout, 
         el('button.secondary.layout-reset', { onClick: () => onResetLayout?.() }, t(lang, 'settings.resetLayout')),
         el('button.danger', { onClick: () => { if (confirm(t(lang, 'settings.resetConfirm'))) onReset(); } }, t(lang, 'settings.reset')),
         el('p.credits', {}, t(lang, 'settings.credits')), // kedi paketi lisansı atıf istiyor
+        el('p.credits.studio', {}, `Meowtown v${__APP_VERSION__} · © 2026 Çokobik Games`),
       );
     },
   };
