@@ -28,6 +28,7 @@ jobs:
           mkdir -p public/assets/dogs
           cp -R _lisansli/dogs/. public/assets/dogs/
           cp _lisansli/favicon.png public/favicon.png
+          cp _lisansli/apple-touch-icon.png public/apple-touch-icon.png
           rm -rf _lisansli
       - uses: actions/setup-node@v4
         with:

@@ -274,3 +274,4 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 - Paket kimliği `help.berkin.kedioyunu`, adı "Kedi Oyunu"; yalnızca iPhone, yalnızca dikey; açık renk durum çubuğu; şifreleme beyanı yok (`ITSAppUsesNonExemptEncryption = false`).
 - **Kayıt:** uygulamada asıl kayıt Capacitor Preferences'te (iOS'un silebildiği WebView depolamasında değil). Açılışta `storage.init()` oradan okur; her kayıt ikisine yazılır. Uygulama arka plana geçince de kaydedilir.
 - **Titreşim:** kediyi sevmek hafif, satın alma orta, altın kedi ve yeni mekân "başarı" titreşimi (yalnızca uygulamada).
+- **Uygulama simgesi:** şeftali zemin, arkada büyük pembe kalp, önde bize bakan sarman (47×47 piksel, tam sayı büyütme). `npm run assets` üretir: iOS `AppIcon` (1024), web `apple-touch-icon.png` (180) ve `favicon.png` (94). Lisanslı kediden türediği için git'e girmez; web için gizli repoya gider.
