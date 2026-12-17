@@ -209,6 +209,14 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - **Görünürlük:** açılışta "+%6 üretim" ve "★ yetenek" satırı; albüm kartlarında bonus ve yetenek, kilitli kartta bonus ve "? özel yetenek".
 - **Denge:** Otel ~117 → ~60 saat, ilk sahiplendirme ~10,5 saat; test aralıkları genişletildi.
 
+## Yeni kedi çizimleri (2026-12-17)
+Öğrenme notu: `ogrenme/14-yeni-kedi-cizimleri.md`.
+- **Paket:** girlypixels "2D Pixel Cat Sprites" (satın alındı). 32×32 kareler, 16 kedi, 19 animasyon. Lisans yeniden dağıtımı yasakladığı için kaynak `assets-src/girlypixels-cats/` git dışında; ayrıntı `assets/LISANSLAR.md`.
+- **Eşleme:** oyundaki 9 animasyon → paket klasörü: idle→Idle, sit→Sitting, lick→Groom_paw, lay→Laying_down, sleep→Sleeping, stretch→Getting_up, meow→Sitting_head_turn, walk→Walking, eat→Crouch (`tools/build_assets.py` `ANIM_FILES`).
+- **Cinsler:** sarman, siyah (smokin), tekir, kızıl (renk), siyam, krem, beyaz, sfenks (renk), çikolata (Mekong), rus mavisi, duman (renk), lila (renk), altın (renk), gece (büyücü), bulut (melek), kraliyet (kelebek), inci (renk). Kullanılmayanlar: kahverengi tekir, turuncu benekli, iskelet — ileride yeni cins olabilir.
+- **Boyut:** paket karesi oyunun 50×50 karesine (x=10, ayak y=32) yerleşir; sahne, albüm ve sepet kodu değişmedi. Yetişkin kedi eskisinin ~1,5 katı. Kare sayısı cinse göre değişebildiği için sahne kare sayısını şerit genişliğinden okur.
+- **Atıf:** Ayarlar'ın altında "Emeği geçenler" satırı.
+
 ## Claude'un kararları (değiştirilebilir)
 
 - Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.

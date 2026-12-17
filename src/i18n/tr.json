@@ -139,6 +139,7 @@
   "settings.resetLayout": "Eşya yerlerini sıfırla",
   "settings.reset": "İlerlemeyi sıfırla",
   "settings.resetConfirm": "Tüm ilerleme silinsin mi? Geri alınamaz.",
+  "settings.credits": "Kedi çizimleri: girlypixels (girlypixels.itch.io). Efektler: cs5475 (CC0). Yazı tipi: Jersey 15 (OFL).",
   "on": "Açık",
   "off": "Kapalı",
   "effect.each": "Her biri +{n} mırlama/sn",

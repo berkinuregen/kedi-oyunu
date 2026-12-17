@@ -1,31 +1,39 @@
-"""Oyunun bütün görsellerini CC0 kedi paketinden ve kodla çizilen pixel art'tan üretir.
+"""Oyunun bütün görsellerini satın alınan kedi paketinden ve kodla çizilen pixel art'tan üretir.
 
 Çalıştır: npm run assets   (python3 -I tools/build_assets.py)
-Girdi:  assets-src/pet-cats-pack/, src/data/breeds.json
+Girdi:  assets-src/girlypixels-cats/ (git dışında, bkz. assets/LISANSLAR.md), src/data/breeds.json
 Çıktı:  public/assets/{cats,venues,items}/, src/data/venues.json
 """
-import colorsys, json, random, shutil
+import colorsys, json, random, re, shutil
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK = ROOT / "assets-src" / "pet-cats-pack"
+PACK = ROOT / "assets-src" / "girlypixels-cats"
 PUB = ROOT / "public" / "assets"
-F = 50  # paket kare boyutu
+F = 50  # oyundaki kedi karesi; paketin 32×32 kareleri bunun içine yerleşir
+PX, PY = 10, 0  # paket karesinin 50'lik karedeki yeri: ayak hizası y=32, gövde ortası x≈26
 W, H = 112, 240  # mekân çizim alanı
 TOP = 80  # üstüne eklenen gökyüzü/duvar; sahne 112×(TOP+H) olur, aşağı kayınca boşluk kalmaz
 
-# oyundaki animasyon adı → paketteki dosya adı
+# oyundaki animasyon adı → paketteki klasör adı
 ANIM_FILES = {
-    "idle": "Idle", "sit": "Sitting", "lick": "Licking 1", "lay": "Laying",
-    "sleep": "Sleeping1", "stretch": "Stretching", "meow": "Meow", "walk": "Walk",
+    "idle": "Idle", "sit": "Sitting", "lick": "Groom_paw", "lay": "Laying_down",
+    "sleep": "Sleeping", "stretch": "Getting_up", "meow": "Sitting_head_turn", "walk": "Walking",
+    "eat": "Crouch",  # mama kabında: başı yere eğik çömelme
 }
 
 
 # ---------------------------------------------------------------- kediler
 def load_frames(sheet, anim):
-    im = Image.open(PACK / f"Cat-{sheet}" / f"Cat-{sheet}-{ANIM_FILES[anim]}.png").convert("RGBA")
-    return [im.crop((i * F, 0, i * F + F, F)) for i in range(im.width // F)]
+    folder = PACK / sheet / ANIM_FILES[anim]
+    files = sorted(folder.glob("*.png"), key=lambda p: int(re.findall(r"(\d+)\.png$", p.name)[0]))
+    frames = []
+    for p in files:
+        g = Image.new("RGBA", (F, F))
+        g.alpha_composite(Image.open(p).convert("RGBA"), (PX, PY))
+        frames.append(g)
+    return frames
 
 
 def recolor_pixel(rgb, rc):
@@ -34,6 +42,8 @@ def recolor_pixel(rgb, rc):
     if any(tuple(rgb) == tuple(k) for k in rc.get("keep", [])):
         return tuple(rgb)
     h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+    if "keepSat" in rc and s >= rc["keepSat"]:
+        return tuple(rgb)  # göz, tasma gibi doygun ayrıntılar olduğu gibi kalır
     if rc.get("hue") is not None:
         h = rc["hue"]
     if "satAbs" in rc:
@@ -63,26 +73,6 @@ def recolor(frames, rc):
     return out
 
 
-def eat_frames(idle0):
-    """Bekleme karesinden yeme animasyonu: kafa bölgesi (x>=30, y<27) aşağı iner."""
-    seq = []
-    for d in [0, 2, 4, 5, 4, 5, 4, 2]:
-        g = Image.new("RGBA", (F, F)); body = idle0.copy(); px = body.load()
-        head = idle0.crop((30, 0, F, 27))
-        for y in range(27):
-            for x in range(30, F):
-                px[x, y] = (0, 0, 0, 0)
-        g.alpha_composite(body); g.alpha_composite(head, (30, d))
-        gp = g.load()
-        # kafa inince boyunda açılan boşluğu gövde rengiyle doldur
-        for y in range(14, 27 + d):
-            for x in (30, 31):
-                if gp[x, y][3] == 0 and gp[x - 1, y][3] > 0 and gp[x, min(y + 1, F - 1)][3] > 0:
-                    gp[x, y] = gp[x - 1, y]
-        seq.append(g)
-    return seq
-
-
 def strip(frames):
     im = Image.new("RGBA", (F * len(frames), F))
     for i, f in enumerate(frames):
@@ -96,7 +86,6 @@ def build_cats():
     for b in breeds:
         out = PUB / "cats" / b["id"]; out.mkdir(parents=True, exist_ok=True)
         anims = {a: recolor(load_frames(b["sheet"], a), b["recolor"]) for a in ANIM_FILES}
-        anims["eat"] = eat_frames(anims["idle"][0])
         for a, frames in anims.items():
             strip(frames).save(out / f"{a}.png")
             boxes = [f.getbbox() for f in frames if f.getbbox()]
@@ -2176,8 +2165,9 @@ def main():
     sit = Image.open(PUB / "cats" / "sarman" / "sit.png").crop((0, 0, F, F))
     sit = sit.crop(sit.getbbox())
     icon = Image.new("RGBA", (64, 64), (43, 35, 64, 255))
-    big = sit.resize((sit.width * 3, sit.height * 3), Image.NEAREST)
-    icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 4))
+    k = max(1, min(60 // sit.width, 60 // sit.height))  # 64'lük ikona sığan en büyük tam kat
+    big = sit.resize((sit.width * k, sit.height * k), Image.NEAREST)
+    icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 2))
     icon.save(ROOT / "public" / "favicon.png")
     (ROOT / "src/data/venues.json").write_text(json.dumps(shift_layout(VENUE_LAYOUT, TOP), indent=1))
     print(f"üretildi: {len(breeds)} kedi, {ui} arayüz parçası, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")

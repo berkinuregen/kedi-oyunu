@@ -93,7 +93,9 @@ export function createScene(canvas, assets) {
   const motes = Array.from({ length: 16 }, () => ({ x: Math.random() * SCENE_W, y: rand(70, 200), p: Math.random() * 6.28 }));
 
   function frameCount(breed, anim) {
-    return assets.manifest[anim]?.frames ?? Math.round(assets.cats[breed][anim].width / FRAME);
+    // kare sayısı cinse göre değişebilir (paketin bazı kedilerinde oturma 5, bazılarında 10 kare)
+    const img = assets.cats[breed]?.[anim];
+    return img?.width ? Math.round(img.width / FRAME) : (assets.manifest[anim]?.frames ?? 1);
   }
 
   function setAnim(cat, anim, hold = rand(3, 7)) {
