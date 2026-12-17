@@ -17,7 +17,7 @@ const KITTEN_SPEED = 15;
 const PERSON_SPEED = 22; // yayaların adımıyla uyumlu: people.json fps 5 × ~4,5 px/kare (¾ boy)
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
-const DOG_SPEED = 26;
+const DOG_SPEED = 22; // köpeklerin adımıyla uyumlu: people.json dog.frame fps 12 × ~1,9 px/kare (¾ boy)
 const DOG_GAP = [35, 75]; // köpekler arası (sn)
 const PERCH_CHANCE = 0.2; // boştaki kedinin tırmalama oyuncağına zıplama olasılığı
 const PERCH_TIME = [6, 14];
@@ -376,13 +376,13 @@ export function createScene(canvas, assets) {
     nextDog -= dt;
     if (nextDog <= 0) { spawnDog(); nextDog = rand(...DOG_GAP); }
     for (const d of dogs) { d.t += dt; d.x += d.dir * DOG_SPEED * dt; }
-    for (let i = dogs.length - 1; i >= 0; i--) if (dogs[i].x < -25 || dogs[i].x > SCENE_W + 25) dogs.splice(i, 1);
+    for (let i = dogs.length - 1; i >= 0; i--) if (dogs[i].x < -40 || dogs[i].x > SCENE_W + 40) dogs.splice(i, 1);
   }
 
   function spawnDog() {
     const ids = PEOPLE.dog.dogs;
     const dir = Math.random() < 0.5 ? 1 : -1;
-    dogs.push({ id: ids[Math.floor(Math.random() * ids.length)], x: dir > 0 ? -16 : SCENE_W + 16, dir, t: 0 });
+    dogs.push({ id: ids[Math.floor(Math.random() * ids.length)], x: dir > 0 ? -30 : SCENE_W + 30, dir, t: 0 });
   }
 
   /** Tırmalama oyuncağına gidiş, zıplayış, oturuş ve iniş. true: kedi bu karede işlendi. */
@@ -746,8 +746,8 @@ export function createScene(canvas, assets) {
       const df = PEOPLE.dog.frame;
       for (const d of dogs) {
         const img = assets.dogs[d.id];
-        const frame = Math.floor(d.t * 10) % df.count;
-        drawables.push({ y: lane + 3, draw: () => drawSprite(img, frame, d.x, lane + 3, df.w, df.h, df.h - 1, d.dir) });
+        const frame = Math.floor(d.t * (df.fps ?? 10)) % df.count;
+        drawables.push({ y: lane + 3, draw: () => drawSprite(img, frame, d.x, lane + 3, df.w, df.h, df.h - 1, d.dir, df.scale ?? 1) });
       }
       const pf = PEOPLE.frame;
       for (const p of people) {
