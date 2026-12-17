@@ -10,6 +10,7 @@
     "build": "vite build",
     "test": "vitest run",
     "assets": "python3 -I tools/build_assets.py && python3 -I tools/test_build_assets.py",
+    "assets:push": "sh tools/push_cat_assets.sh",
     "test:e2e": "playwright test"
   },
   "keywords": [],

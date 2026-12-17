@@ -34,7 +34,7 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMov
     stripKey = '';
     root.append(strip);
     // sevgi eli: miyavlayan sarmanın ilk karesi, 2× büyütülmüş (CSS .row-icon-cat)
-    const cat = el('div.row-icon-cat', { style: { backgroundImage: `url(${assetUrl('cats/sarman/meow.png')})` } });
+    const cat = el('div.row-icon-cat', { style: { backgroundImage: `url(${assetUrl('cats/sarman/idle.png')})` } });
     tapRow = rowNode({ art: cat, onClick: (e) => onBuyTap(e) });
     root.append(tapRow.node);
     // sıradaki mekân: küçük resmi mekânın zemininden bir kesit
