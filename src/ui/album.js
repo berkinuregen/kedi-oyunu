@@ -17,7 +17,7 @@ export function createAlbum(root, breeds, manifest) {
       const frames = manifest.idle.frames;
       root.replaceChildren(
         el('div.album-count', {}, t(lang, 'album.count', { n: state.breeds.length, total: breeds.length })),
-        el('div.album-colony', {}, t(lang, 'colony', {
+        el('div.album-colony', {}, t(lang, state.grownCats + state.kittens.length === 1 ? 'colony1' : 'colony', {
           n: state.grownCats + state.kittens.length,
           p: Math.round((colonyMultiplier(state) - 1) * 100),
         })),

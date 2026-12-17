@@ -17,7 +17,8 @@ const KITTEN_SPEED = 15;
 const PERSON_SPEED = 22; // yayaların adımıyla uyumlu: people.json fps 5 × ~4,5 px/kare (¾ boy)
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
-const DOG_SPEED = 22; // köpeklerin adımıyla uyumlu: people.json dog.frame fps 12 × ~1,9 px/kare (¾ boy)
+const GOLDEN_SCALE = 0.85; // altın tonu zaten öne çıkarıyor; tam boy diğer kedilerin yanında dev kalıyordu
+const DOG_SPEED = 18; // köpeklerin adımıyla uyumlu: people.json dog.frame fps 12 × ~1,5 px/kare (0,6 boy)
 const DOG_GAP = [35, 75]; // köpekler arası (sn)
 const PERCH_CHANCE = 0.2; // boştaki kedinin tırmalama oyuncağına zıplama olasılığı
 const PERCH_TIME = [6, 14];
@@ -740,7 +741,7 @@ export function createScene(canvas, assets) {
         const gc = golden;
         const img = goldSprite(gc.breed, 'walk');
         const footY = assets.manifest.walk?.footY ?? 32;
-        drawables.push({ y: gc.y + 0.5, draw: () => drawSprite(img, gc.frame, gc.x, gc.y, FRAME, FRAME, footY, gc.dir) });
+        drawables.push({ y: gc.y + 0.5, draw: () => drawSprite(img, gc.frame, gc.x, gc.y, FRAME, FRAME, footY, gc.dir, GOLDEN_SCALE) });
       }
       const lane = VENUE_LAYOUT[state.venue].lane.y;
       const df = PEOPLE.dog.frame;

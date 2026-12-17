@@ -38,10 +38,10 @@ export function pityLabel(state, lang) {
   return n === 1 ? t(lang, 'basket.pityNext') : t(lang, 'basket.pity', { n });
 }
 
-/** Sekme düğmesindeki rozet: bekleyen bedava sepet sayısı ('' = rozet yok). */
+/** Sekme düğmesindeki rozet: bekleyen bedava sepet sayısı, yoksa sepete para yetiyorsa '!' ('' = rozet yok). */
 export function albumBadge(state) {
   const n = state.basket?.free || 0;
-  if (n <= 0) return '';
+  if (n <= 0) return state.purrs >= basketPrice(state) ? '!' : '';
   return n > 99 ? '99+' : String(n);
 }
 

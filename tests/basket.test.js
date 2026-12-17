@@ -257,16 +257,16 @@ describe('yıldız ve ölçek', () => {
     expect(totalStars(makeState({ stars: { a: 2, b: 3 } }))).toBe(5);
     expect(totalStars(makeState())).toBe(0);
   });
-  it('breedScale = 0.5 + 0.1 × yıldız; 5★ tam boy', () => {
+  it('breedScale = 0.7 + 0.06 × yıldız; 5★ tam boy', () => {
     const s = makeState({ stars: { siyah: 3, tekir: 5 } });
-    expect(breedScale(s, 'sarman')).toBeCloseTo(0.5);
-    expect(breedScale(s, 'siyah')).toBeCloseTo(0.8);
+    expect(breedScale(s, 'sarman')).toBeCloseTo(0.7);
+    expect(breedScale(s, 'siyah')).toBeCloseTo(0.88);
     expect(breedScale(s, 'tekir')).toBeCloseTo(1);
   });
   it('legacyAdult cinsleri 0★ iken de tam boy', () => {
     const s = makeState({ legacyAdult: ['siyah'], stars: {} });
     expect(breedScale(s, 'siyah')).toBe(1);
-    expect(breedScale(s, 'sarman')).toBeCloseTo(0.5);
+    expect(breedScale(s, 'sarman')).toBeCloseTo(0.7);
   });
 });
 

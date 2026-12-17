@@ -1526,7 +1526,7 @@ def build_dogs():
     for old in out.glob("*.png"):
         if int(old.stem) >= len(DOGS):
             old.unlink()
-    return {"frame": {"w": DW, "h": DH, "count": DFRAMES, "fps": DOG_FPS, "scale": 0.75}, "dogs": list(range(len(DOGS)))}
+    return {"frame": {"w": DW, "h": DH, "count": DFRAMES, "fps": DOG_FPS, "scale": 0.6}, "dogs": list(range(len(DOGS)))}
 
 
 def build_people():

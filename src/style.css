@@ -380,3 +380,10 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 .modal:has(.odds-extra) .modal-buttons { position: sticky; bottom: -12px; padding: 6px 0 2px; background: #3a2f55; }
 .modal-overlay:has(.odds-extra) { padding: 6px 16px; }
 .modal:has(.odds-extra) { max-height: 100%; }
+
+/* ilk açılış: hiç dokunmamış oyuncuya ipucu (ilk dokunuşta kalkar) */
+#hud-spacer { position: relative; }
+.tap-hint { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; background: rgba(20, 14, 36, 0.82); border: 2px solid #f6c35b; color: #fff3d6; font-size: 20px; white-space: nowrap;
+  pointer-events: none; animation: tap-hint 1.2s steps(2, end) infinite; z-index: 5; }
+@keyframes tap-hint { 50% { transform: translate(-50%, calc(-50% - 4px)); } }

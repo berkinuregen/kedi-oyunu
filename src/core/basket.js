@@ -43,10 +43,10 @@ export function totalStars(state) {
   return Object.values(state.stars || {}).reduce((a, b) => a + b, 0);
 }
 
-/** Sahnedeki boyut: 0★ yavru (%50), her yıldız +%10, 5★ tam boy; eski kayıttan gelen yetişkinler hep tam boy. */
+/** Sahnedeki boyut: 0★ %70, her yıldız +%6, 5★ tam boy; eski kayıttan gelen yetişkinler hep tam boy. */
 export function breedScale(state, breed) {
   if ((state.legacyAdult || []).includes(breed)) return 1;
-  return 0.5 + 0.1 * Math.min(MAX_STARS, state.stars?.[breed] || 0);
+  return 0.7 + 0.06 * Math.min(MAX_STARS, state.stars?.[breed] || 0);
 }
 
 /** Şu anki sepet fiyatı: üretime bağlı (coşkusuz) × büyüme^(bu turdaki ücretli açılış). */

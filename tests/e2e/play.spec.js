@@ -250,8 +250,12 @@ test('100 dokunuş başarım bildirimi verir, albümde başarım renkli görün�
   expect(page.errors).toEqual([]);
 });
 
-test('günlük ödül: ilk açılışta pencere, al mırlamayı artırır, yenileyince yok, günü ilerletince yine çıkar', async ({ page }, info) => {
+test('günlük ödül: ilk açılışta önce dokunma ipucu, 10 dokunuştan sonra pencere; al mırlamayı artırır, yenileyince yok, günü ilerletince yine çıkar', async ({ page }, info) => {
   await page.goto('/?debug=1');
+  await expect(page.locator('.tap-hint')).toBeVisible();
+  await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  for (let i = 0; i < 10; i++) await tapFloor(page);
+  await expect(page.locator('.tap-hint')).toHaveCount(0);
   await expect(page.locator('.modal h2')).toHaveText(/Günlük ödül|Daily reward/);
   await expect(page.locator('.daily-box')).toHaveCount(7);
   await expect(page.locator('.daily-box.today')).toHaveCount(1);
