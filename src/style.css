@@ -129,6 +129,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
   border-left: 2px solid var(--out); border-right: 2px solid var(--out); box-shadow: inset 2px 0 0 #4a3d6b, inset -2px 0 0 #221b34;
   padding: 2px 8px 10px; -webkit-overflow-scrolling: touch; transition: height .25s ease, padding .25s ease; }
 #app.collapsed #panel { height: 0 !important; padding-top: 0; padding-bottom: 0; }
+#app.dragging #panel { transition: none; }
 .tab-page { display: none; }
 .tab-page.active { display: block; }
 

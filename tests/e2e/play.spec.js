@@ -928,3 +928,46 @@ test('kediler yolun başladığı yere kadar dolaşır, yola çıkmaz', async ({
   expect(maxY).toBeGreaterThan(215); // eski alan 196'da bitiyordu
   expect(page.errors).toEqual([]);
 });
+
+test('kediyi yalnızca doğrudan üstüne dokununca sevilir; boş yere dokunuş kediyi oynatmaz', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const cat = () => page.evaluate(() => window.__kedi.scene.debugCats()[0]);
+  await page.locator('#handle').tap(); // panel kapalı: kedinin tamamı görünsün
+  await sceneSettled(page);
+  await expect.poll(async () => { const c = await cat(); return c.phase === null && c.x > 30 && c.x < 82; }).toBe(true); // kedi yerleşsin
+  const c0 = await cat();
+  const empty = await scenePoint(page, c0.x > 56 ? c0.x - 36 : c0.x + 36, c0.y - 6); // sahne ekrandan geniş: kenara değil kedinin yanına
+  for (let i = 0; i < 5; i++) await page.touchscreen.tap(empty.x, empty.y);
+  expect((await cat()).anim).not.toBe('meow');
+  expect(await page.evaluate(() => window.__kedi.game.state.stats.taps)).toBe(5); // boş yer de mırlama verir
+  const c1 = await cat();
+  const on = await scenePoint(page, c1.x, c1.y - 8);
+  await page.touchscreen.tap(on.x, on.y);
+  await expect.poll(async () => (await cat()).anim).toBe('meow');
+});
+
+test('panel: açık sekmeye yeniden dokununca kapanır, tutamaktan sürükleyince açılıp kapanır', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const app = page.locator('#app');
+  await page.locator('#tabs button[data-tab="items"]').click();
+  await expect(app).toHaveClass(/collapsed/);
+  await page.locator('#tabs button[data-tab="items"]').click();
+  await expect(app).not.toHaveClass(/collapsed/);
+  await page.locator('#tabs button[data-tab="album"]').click(); // başka sekme: açık kalır
+  await expect(app).not.toHaveClass(/collapsed/);
+  const h = await page.locator('#handle').boundingBox();
+  const drag = async (dy) => {
+    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i++) await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2 + (dy * i) / 5);
+    await page.mouse.up();
+  };
+  await drag(150);
+  await expect(app).toHaveClass(/collapsed/);
+  const h2 = await page.locator('#handle').boundingBox();
+  Object.assign(h, h2);
+  await drag(-150);
+  await expect(app).not.toHaveClass(/collapsed/);
+});

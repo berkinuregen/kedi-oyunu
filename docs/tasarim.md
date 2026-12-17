@@ -262,3 +262,8 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 - **Kişisel adla yayın.** Google Play kişisel hesabı: kimlik doğrulama + yayından önce en az 12 test kullanıcısıyla 14 günlük kapalı test zorunlu. Test kullanıcılarının Android telefonu olmalı; liste aşama 4'ten önce hazırlanmaya başlanmalı. Apple: bireysel geliştirici hesabı, mağazada kullanıcının adı görünür.
 - **Test cihazı: yalnızca iPhone 17 Pro Max.** iOS gerçek cihazda test edilir. Android için fiziksel cihaz yok: Android Studio emülatörü kullanılır; gerçek cihaz testi kapalı test kullanıcılarının geri bildirimiyle sağlanır. Bu yüzden aşama 2 ve 3'ün sırası değişir: önce **iOS (iPhone)**, sonra Android (emülatör).
 - Arayüz, iPhone 17 Pro Max ekranına (Dynamic Island, güvenli alanlar) ve küçük Android ekranlarına göre uyarlanmalı.
+
+### Dokunuş ve panel
+
+- **Kediyi sevmek:** kedi yalnızca doğrudan üstüne dokununca (çizim kutusu ±17×26 px) sevilme animasyonu ve kalp verir; boş yere dokunuş yalnızca mırlama verir, kediler kendi akışında devam eder.
+- **Panel:** tutamaktan tutup sürükleyince panel parmağı izler, bırakınca 30 px'den fazla aşağı ise kapanır, yukarı ise açılır; dokunuş aç/kapa yapar. Açık sekmeye yeniden dokununca panel kapanır.
