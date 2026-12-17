@@ -3,13 +3,15 @@ import { itemArt } from '../data/items.js';
 export const CAT_ANIMS = ['idle', 'sit', 'lick', 'lay', 'sleep', 'stretch', 'meow', 'walk', 'eat'];
 
 const base = () => `${import.meta.env.BASE_URL}assets/`;
+// derleme sürümü (vite.config.js): görseller değişince eski kopya önbellekten gelmesin
+const VER = typeof __ASSET_VER__ === 'string' ? __ASSET_VER__ : '';
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`görsel yüklenemedi: ${src}`));
-    img.src = src;
+    img.src = VER ? `${src}?v=${VER}` : src;
   });
 }
 
