@@ -1,0 +1,10 @@
+{
+  "appId": "help.berkin.kedioyunu",
+  "appName": "Kedi Oyunu",
+  "webDir": "dist",
+  "backgroundColor": "#2b2340",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2b2340"
+  }
+}

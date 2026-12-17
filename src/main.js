@@ -3,6 +3,7 @@ import { ITEMS, VENUES, itemArt } from './data/items.js';
 import { createGame, adoptRow } from './game.js';
 import { frenzyMs, frenzyMult } from './core/perks.js';
 import { storage } from './platform/storage.js';
+import { haptic, onAppState } from './platform/native.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
 import { isFrenzy } from './core/economy.js';
@@ -28,6 +29,7 @@ const OFFLINE_MODAL_MIN_SEC = 60;
 /** Ayarlardaki test paneli (hızlı para, pati, sepet…): geliştirmede ve VITE_TEST_TOOLS=1 ile derlenen test sitesinde. */
 const TEST_TOOLS = import.meta.env.DEV || import.meta.env.VITE_TEST_TOOLS === '1';
 
+await storage.init(); // uygulamada kalıcı kayıt önce belleğe alınır
 const game = createGame({ storage, now: Date.now() });
 const debugVenue = import.meta.env.DEV ? applyDebugParams(game) : null;
 audio.setEnabled(game.state.settings.sound);
@@ -137,6 +139,7 @@ async function start() {
 
   function celebrate(ev) {
     audio.play('buy');
+    haptic('medium');
     const btn = ev?.currentTarget;
     if (btn) {
       const r = btn.getBoundingClientRect();
@@ -230,7 +233,7 @@ async function start() {
     if (tapHint) { tapHint.remove(); tapHint = null; }
     if (dailyDeferred && game.state.stats.taps >= FIRST_STEP_TAPS) { dailyDeferred = false; showDaily(); }
     tapRate.add(amount, performance.now());
-    if (cat) scene.react(cat);
+    if (cat) { scene.react(cat); haptic('light'); }
     audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
     floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
   }
@@ -247,6 +250,7 @@ async function start() {
     if (scene.hitGolden(x, y)) {
       game.golden(game.state.lastSeen);
       audio.play('unlock');
+      haptic('success');
       floatText(e.clientX, e.clientY, `×${frenzyMult(game.state)}`);
       return;
     }
@@ -301,6 +305,7 @@ async function start() {
   game.on('unlock', ({ venue, refund }) => {
     if (!venue) return;
     audio.play('unlock');
+    haptic('success');
     requestAnimationFrame(fit);
     const moved = t(lang(), 'moved', { venue: t(lang(), `venue.${venue}`) });
     showModal({
@@ -410,6 +415,7 @@ async function start() {
     else { last = performance.now(); welcome(game.resume(Date.now())); } // döngü süreyi ikinci kez saymasın
   });
   addEventListener('pagehide', () => game.save(Date.now()));
+  onAppState((active) => { if (!active) game.save(Date.now()); }); // uygulama arka plana geçti
 
   // döngü
   let uiTimer = 0;

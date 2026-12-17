@@ -267,3 +267,10 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 
 - **Kediyi sevmek:** kedi yalnızca doğrudan üstüne dokununca (çizim kutusu ±17×26 px) sevilme animasyonu ve kalp verir; boş yere dokunuş yalnızca mırlama verir, kediler kendi akışında devam eder.
 - **Panel:** tutamaktan tutup sürükleyince panel parmağı izler, bırakınca 30 px'den fazla aşağı ise kapanır, yukarı ise açılır; dokunuş aç/kapa yapar. Açık sekmeye yeniden dokununca panel kapanır.
+
+### iPhone uygulaması (Capacitor 9)
+
+- `npm run ios`: web'i derler (test paneli olmadan), `ios/` projesine kopyalar ve Xcode'u açar. Lisanslı görseller derlemeye girer ama `ios/App/App/public` git'e girmez.
+- Paket kimliği `help.berkin.kedioyunu`, adı "Kedi Oyunu"; yalnızca iPhone, yalnızca dikey; açık renk durum çubuğu; şifreleme beyanı yok (`ITSAppUsesNonExemptEncryption = false`).
+- **Kayıt:** uygulamada asıl kayıt Capacitor Preferences'te (iOS'un silebildiği WebView depolamasında değil). Açılışta `storage.init()` oradan okur; her kayıt ikisine yazılır. Uygulama arka plana geçince de kaydedilir.
+- **Titreşim:** kediyi sevmek hafif, satın alma orta, altın kedi ve yeni mekân "başarı" titreşimi (yalnızca uygulamada).

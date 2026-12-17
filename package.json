@@ -11,16 +11,25 @@
     "test": "vitest run",
     "assets": "python3 -I tools/build_assets.py && python3 -I tools/test_build_assets.py",
     "assets:push": "sh tools/push_cat_assets.sh",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ios": "vite build && cap sync ios && cap open ios"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@playwright/test": "^1.66.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/preferences": "^9.0.2"
+  }
 }
