@@ -46,3 +46,11 @@ describe('yavrular', () => {
     expect(passerbyBonus(makeState({ items: { ...makeState().items, box: 10 } }))).toBeCloseTo(600 * 1.03);
   });
 });
+
+describe('yoldan geçen ödülü', () => {
+  it('coşkudan etkilenmez', () => {
+    const s = makeState({ items: { ...makeState().items, box: 10 } });
+    const normal = passerbyBonus(s);
+    expect(passerbyBonus({ ...s, frenzyUntil: s.lastSeen + 30_000 })).toBeCloseTo(normal);
+  });
+});

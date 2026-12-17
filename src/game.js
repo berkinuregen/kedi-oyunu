@@ -211,7 +211,9 @@ export function createGame({ storage, now, rng = Math.random }) {
     },
 
     save(nowMs) {
-      game.state.lastSeen = nowMs;
+      // lastSeen'i oyun döngüsü (tick) ve resume ilerletir; kayıt onu şimdiye çekmez.
+      // Çekseydi arka plandaki sekmenin aralıklı kaydı "sen yokken" süresini silerdi.
+      game.state.lastSeen = Math.min(game.state.lastSeen, nowMs);
       storage.save(serialize(game.state));
     },
 

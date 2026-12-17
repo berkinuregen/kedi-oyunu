@@ -115,7 +115,7 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 - **Havuz:** turdaki mekâna kadar (dahil) mekânların cinsleri; sahiplendirmede sokağa döner.
 - **Oranlar:** nadirlik ağırlıkları yaygın 60, nadir 28, epik 10, efsane 2; havuzda cinsi olmayan nadirlik çıkarılıp kalanlar yeniden normalize edilir. Albümdeki "Oranlar" penceresi çekilişle aynı fonksiyondan (`basketOdds`) okur.
 - **Garanti:** 9 sepet üst üste yeni cins çıkmazsa 10. sepet sahip olunmayan bir cins verir.
-- **Yıldız:** tekrar çıkan cins +1★ (en çok 5★), üretime `1 + 0.005 × toplam yıldız`; 5★ tekrar çıkarsa sepet parası iade. Sahnede cins kedisi `0.5 + 0.1 × yıldız` ölçeğinde büyür (eski kayıttaki cinsler tam boy).
+- **Yıldız:** tekrar çıkan cins +1★ (en çok 5★), üretime etkisi "Kedi ödülleri (2026-12-17)" bölümünde (cins bonusunu her ★ %20 büyütür); 5★ tekrar çıkarsa sepet parası iade. Sahnede cins kedisi `0.5 + 0.1 × yıldız` ölçeğinde büyür (eski kayıttaki cinsler tam boy).
 - **Fiyat:** `max(100, 20 × üretim/sn) × 1.15^n` mırlama (n = turdaki ücretli açılış).
 - **Bedava sepet:** turda yeni mekâna ilk ulaşınca, günlük 7. gün, her 5. altın kedi dokunuşu, eski kayıt için bir kerelik 3.
 - **Denge (ölçülen):** ilk sahiplendirme 16,2 saat, Çatı 76,0 saat, Otel 142,3 saat.
@@ -136,7 +136,7 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-uzun-oyun-design.md`; 
 
 - **Prestij "Kedileri Sahiplendir":** altın pati = `floor(∛(ömür boyu kazanç / 1e9))`, her pati +%10 üretim ve dokunuş. Albüm, başarımlar, günlük seri, ayarlar kalır.
 - **İçerik:** 2 yeni mekân (Çatı Katı 1e13, Kedi Oteli 1e15; Kafe eşiği 2e8), 7 eşya, 4 yeni cins (Kedi Sepeti'nden), eşya başına 4 kademe ×2 geliştirme.
-- **24 başarım:** her biri +%2 üretim. **Albüm bonusu:** cins başına +%1.
+- **24 başarım:** her biri +%2 üretim. **Albüm bonusu:** nadirliğe göre cins bonusu (bkz. "Kedi ödülleri").
 - **Günlük ödül:** 7 günlük seri, 7. gün altın pati; gün atlanırsa seri 1'e döner, aynı gün/geri alınmış saat ödül vermez.
 - **Altın kedi + Kedi Coşkusu:** dokununca 30 sn üretim ×5; çevrimdışı kazanca sayılmaz.
 - **Kayıt v2:** v1 kayıtlar kayıpsız taşınır.
@@ -227,6 +227,11 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - Benvictus "Pixel Dogs" (ücretsiz, ticari kullanım serbest, atıflı): 8 renk köpek, 64×48 kare, 8 karelik yürüyüş. Kodla çizilen 3 köpeğin yerini aldı.
 - Sahnede ¾ boy; adım 12 kare/sn, yürüyüş 22 px/sn (yayalarla aynı hızda, ayak kaymaz).
 - Yeniden dağıtım izni açık olmadığından kediler gibi gizli repoda (`npm run assets:push`).
+
+## İnceleme düzeltmeleri (2026-12-18)
+- **Arka plan:** kayıt `lastSeen`'i şimdiye çekmez; onu oyun döngüsü ve `resume` ilerletir. Gizli sekmedeki aralıklı kayıt artık "sen yokken" süresini silmez. Ekran açıkken döngü 5 sn'den uzun durursa (cihaz uykusu) kaçan süre "sen yokken" sayılır.
+- **Sayılar:** T'den sonra Qa, Qi, Sx, Sp, Oc, No, Dc; 1e36 ve üstü bilimsel.
+- Yoldan geçen ödülü coşkudan etkilenmez (dokunuş, günlük ödül ve çevrimdışı gibi). Kayıttaki tanınmayan cinsler yüklemede atılır.
 
 ## Claude'un kararları (değiştirilebilir)
 

@@ -410,3 +410,32 @@ describe('mekân satırı', () => {
   });
 });
 
+
+describe('inceleme düzeltmeleri (2026-12-18)', () => {
+  it('arka plandaki aralıklı kayıt "sen yokken" süresini silmez', () => {
+    const storage = memStorage();
+    const g = createGame({ storage, now: T0 });
+    g.state.items.box = 10;
+    g.save(T0); // sekme gizlendi
+    for (let k = 1; k <= 360; k++) g.save(T0 + k * 10_000); // gizliyken 10 sn'de bir kayıt, 1 saat
+    expect(g.state.lastSeen).toBe(T0);
+    const r = g.resume(T0 + 3600 * 1000);
+    expect(r.seconds).toBe(3600);
+    expect(r.amount).toBeGreaterThan(0);
+    // yeniden yükleme de aynı süreyi görür
+    expect(JSON.parse(storage.s.text).lastSeen).toBe(T0);
+  });
+  it("kayıt lastSeen'i ileri taşımaz, saat geri alınınca şimdiye çeker", () => {
+    const g = gameWith({});
+    g.save(T0 - 5000);
+    expect(g.state.lastSeen).toBe(T0 - 5000);
+  });
+  it('tanınmayan cins kayıttan atılır', () => {
+    const raw = { ...createState(T0), breeds: ['sarman', 'yokcins'], stars: { yokcins: 2, siyah: 1 }, legacyAdult: ['yokcins'], kittens: [{ breed: 'yokcins', born: T0 }] };
+    const g = createGame({ storage: memStorage(JSON.stringify(raw)), now: T0 });
+    expect(g.state.breeds).toEqual(['sarman']);
+    expect(g.state.stars).toEqual({ siyah: 1 });
+    expect(g.state.legacyAdult).toEqual([]);
+    expect(g.state.kittens).toEqual([]);
+  });
+});
