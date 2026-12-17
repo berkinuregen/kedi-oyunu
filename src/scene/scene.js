@@ -17,6 +17,7 @@ const KITTEN_SPEED = 15;
 const PERSON_SPEED = 22; // yayaların adımıyla uyumlu: people.json fps 5 × ~4,5 px/kare (¾ boy)
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
+const MAX_HEARTS = 6; // dokunuş kalpleri üst üste kırmızı leke olmasın
 const GHOST_ALPHA = 0.45; // eşyanın arkasındaki kedinin silüeti
 const GHOST_COVER = 0.25; // kedi kutusunun bu kadarı örtülünce silüet çizilir
 /** Kedinin sahnedeki kaba kutusu: 50'lik karede gövde ~32×24, ayak y=32. */
@@ -493,6 +494,12 @@ export function createScene(canvas, assets) {
     if (Math.random() < dt * 14) sparkles.push({ x: gc.x + rand(-9, 9), y: gc.y - rand(2, 26), t: 0, c: Math.random() < 0.5 ? '#fff6b0' : '#ffd35c' });
   }
 
+  /** Dokunuş kalbi: hızlı dokunuşta en çok 6 kalp; yenisi en eskisini siler, yana dağılır. */
+  function pushTapHeart(cat) {
+    if (hearts.length >= MAX_HEARTS) hearts.shift();
+    hearts.push({ x: cat.x + rand(-10, 10), y: cat.y - 30 * (cat.s ?? 1) + rand(-3, 2), t: 0 }); // kafanın üstünden
+  }
+
   function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
     // boyut cihaz pikseline yuvarlanır (küçük kedi her pikselini korur), konum sahne pikseline
     const w = Math.max(1, Math.round(frameW * s * Q)) / Q;
@@ -652,6 +659,11 @@ export function createScene(canvas, assets) {
       for (const [id, bt] of bounces) { if (bt + dt >= 0.3) bounces.delete(id); else bounces.set(id, bt + dt); }
       for (const p of puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
       while (puffs.length && puffs[0].t > 0.6) puffs.shift();
+      // coşku: sahnenin her yerinde altın ışıltılar
+      if (state.lastSeen < state.frenzyUntil && Math.random() < dt * 18) {
+        const z = VENUE_LAYOUT[state.venue].floor;
+        sparkles.push({ x: rand(4, SCENE_W - 4), y: rand(z.minY - 40, z.maxY), t: 0, c: Math.random() < 0.5 ? '#fff6b0' : '#ffd35c' });
+      }
       for (const sp of sparkles) sp.t += dt;
       while (sparkles.length && sparkles[0].t > 0.7) sparkles.shift();
       for (const h of hearts) h.t += dt;
@@ -811,9 +823,11 @@ export function createScene(canvas, assets) {
         if (sp.t < 0.35) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } // artı biçimli parıltı
       }
       ctx.globalAlpha = 1;
+      // kalpler: kademeli saydamlık (tam → yarım) ve tam piksel adımlarla yükselir; üst üste leke olmasın diye sınırlı
       for (const h of hearts) {
-        ctx.globalAlpha = 1 - h.t / 0.9;
-        drawHeart(ctx, Math.round(h.x), Math.round(h.y - h.t * 14));
+        if (h.t < 0) continue;
+        ctx.globalAlpha = h.t < 0.6 ? 1 : 0.5;
+        drawHeart(ctx, Math.round(h.x), Math.round(h.y) - Math.floor(h.t * 22));
         ctx.globalAlpha = 1;
       }
     },
@@ -906,16 +920,21 @@ export function createScene(canvas, assets) {
     react(breedId) {
       const cat = cats.get(breedId);
       if (!cat || (cat.phase && cat.phase !== 'perched' && cat.phase !== 'atItem')) return;
-      if (cat.phase === 'atItem') { hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20 * (cat.s ?? 1), t: 0 }); return; } // yemeğini bırakmaz
+      if (cat.phase === 'atItem') { pushTapHeart(cat); return; } // yemeğini bırakmaz
       if (!cat.phase) cat.target = null;
       if (cat.anim !== 'meow') setAnim(cat, 'meow');
-      hearts.push({ x: cat.x + rand(-4, 4), y: cat.y - 20 * (cat.s ?? 1), t: 0 });
+      pushTapHeart(cat);
     },
   };
 }
 
 const HEART = ['.HH.HH.', 'HHHHHHH', 'HHHHHHH', '.HHHHH.', '..HHH..', '...H...'];
+/** Piksel kalp: koyu dış çizgili, böylece üst üste gelince de tek tek seçilir. */
 function drawHeart(ctx, x, y) {
+  ctx.fillStyle = '#5a1a2e';
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    HEART.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'H') ctx.fillRect(x - 3 + i + dx, y + j + dy, 1, 1); }));
+  }
   ctx.fillStyle = '#eb465a';
   HEART.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'H') ctx.fillRect(x - 3 + i, y + j, 1, 1); }));
 }

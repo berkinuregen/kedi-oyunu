@@ -5,6 +5,7 @@ import { frenzyMs, frenzyMult } from './core/perks.js';
 import { storage } from './platform/storage.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
+import { isFrenzy } from './core/economy.js';
 import { loadAssets } from './scene/assets.js';
 import { createScene } from './scene/scene.js';
 import { createHud } from './ui/hud.js';
@@ -265,6 +266,13 @@ async function start() {
     press = null;
   });
 
+  /** Mekân penceresindeki resim: mekânı tanıtan duvar ve zeminin başı (sahne y 80–192), tam piksel 2×. */
+  function venueShot(venue) {
+    const c = el('canvas.modal-venue', { width: 112, height: 112 });
+    c.getContext('2d').drawImage(assets.venues[venue], 0, 80, 112, 112, 0, 0, 112, 112);
+    return c;
+  }
+
   // mekân açılışı (cinsler artık yalnızca Kedi Sepeti'nden gelir; onların ekranı açılış katmanıdır)
   game.on('unlock', ({ venue, refund }) => {
     if (!venue) return;
@@ -276,7 +284,12 @@ async function start() {
       // önceki mekânın eşyaları yenilendiyse geri gelen mırlama da söylenir
       body: refund > 0 ? `${moved} ${t(lang(), 'moved.refund', { n: formatNumber(refund) })}` : moved,
       button: 'OK',
-      image: el('img.modal-venue', { src: assets.venues[venue].src, alt: '' }),
+      image: venueShot(venue),
+    });
+    // kutlama: resmin ortasından kalpler fışkırır
+    requestAnimationFrame(() => {
+      const r = document.querySelector('.modal-venue')?.getBoundingClientRect();
+      if (r) { burstAt(r.left + r.width / 2, r.top + r.height / 2, 16); setTimeout(() => burstAt(r.left + r.width / 2, r.top + r.height / 3, 12), 250); }
     });
   });
 
@@ -378,6 +391,7 @@ async function start() {
   let uiTimer = 0;
   const refreshUi = () => {
     const l = lang();
+    document.body.classList.toggle('frenzy', isFrenzy(game.state)); // coşku: sahnenin kenarında altın parıltı
     hud.update(game.state, l, { tapPerSec: tapRate.perSec(performance.now()) });
     shop.update(game.state, l);
     album.update(game.state, l);

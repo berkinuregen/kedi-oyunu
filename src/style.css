@@ -345,7 +345,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 .modal h2 { font-size: 30px; font-weight: 700; margin-bottom: 6px; color: var(--gold); text-shadow: 0 2px 0 var(--out); }
 .modal p { color: var(--text); font-size: 19px; line-height: 1.3; margin-bottom: 14px; }
 .modal-image { display: flex; justify-content: center; }
-.modal-venue { width: 224px; height: 180px; object-fit: cover; object-position: 50% 62%; margin-bottom: 10px;
+.modal-venue { width: 224px; height: 224px; image-rendering: pixelated; margin-bottom: 10px;
   box-shadow: 0 0 0 2px var(--out), 0 0 0 4px #6a5893; }
 .modal-buttons { display: flex; gap: 8px; justify-content: center; }
 .primary, .secondary { padding: 0 18px; font-size: 22px; min-width: 110px; }
@@ -391,3 +391,9 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 /* toplu alım kipi: eşya satırlarının üstünde, sağa yaslı */
 .buy-mode { margin: 2px 0 6px; }
 .buy-mode button { min-width: 58px; height: 34px; font-size: 18px; }
+
+/* coşku: sahnenin kenarında nabız gibi atan altın parıltı (kademeli, piksel oyuna uygun) */
+#scene-wrap::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 4px #ffd35c, inset 0 0 36px 10px rgba(255, 211, 92, 0.55); transition: opacity 0.3s steps(3); }
+body.frenzy #scene-wrap::after { opacity: 1; animation: frenzy-glow 0.8s steps(2, end) infinite; }
+@keyframes frenzy-glow { 50% { opacity: 0.55; } }

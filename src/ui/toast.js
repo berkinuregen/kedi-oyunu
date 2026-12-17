@@ -1,5 +1,6 @@
 import { el, icon, withIcons } from './dom.js';
 
+const MAX_FLOATS = 6;
 const MAX_TOASTS = 2; // küçük ekranda üç bildirim sahneyi kapatıyordu
 
 /** Kısa bildirim. HUD'un hemen altındaki #toasts kutusunda çıkar; HUD büyüyünce (pati, coşku rozeti) o da aşağı kayar, rozetleri örtmez. */
@@ -18,8 +19,12 @@ export function showToast(text, iconName) {
 
 /** Dokunulan yerde yukarı süzülen "+N" yazısı. */
 export function floatText(x, y, text) {
-  const node = el('div.float-text', { style: { left: `${x}px`, top: `${y}px` } }, text);
+  // hızlı dokunuşta yazılar aynı noktada yığılmasın: biraz yana kayar, en çok 6 tane kalır
+  const dx = Math.round((Math.random() - 0.5) * 28);
+  const node = el('div.float-text', { style: { left: `${x + dx}px`, top: `${y}px` } }, text);
   document.body.append(node);
+  const all = document.querySelectorAll('.float-text');
+  for (let i = 0; i < all.length - MAX_FLOATS; i++) all[i].remove();
   setTimeout(() => node.remove(), 900);
 }
 
