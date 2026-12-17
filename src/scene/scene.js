@@ -36,9 +36,17 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 export function createScene(canvas, assets) {
   const ctx = canvas.getContext('2d');
-  canvas.width = SCENE_W;
-  canvas.height = SCENE_H;
-  ctx.imageSmoothingEnabled = false;
+  // Tuval ekran çözünürlüğünde tutulur (Q = sahne pikseli başına cihaz pikseli); çizim kodu sahne
+  // pikseliyle çalışır. Böylece yavrular gibi küçültülen sprite'lar piksel kaybetmeden çizilir.
+  let Q = 0;
+  function setQuality(q) {
+    if (q === Q) return;
+    Q = q;
+    canvas.width = SCENE_W * Q;
+    canvas.height = SCENE_H * Q;
+    ctx.imageSmoothingEnabled = false;
+  }
+  setQuality(1);
 
   let scale = 1;
   let venue = null;
@@ -481,10 +489,11 @@ export function createScene(canvas, assets) {
   }
 
   function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
-    const w = Math.max(1, Math.round(frameW * s));
-    const h = Math.max(1, Math.round(frameH * s));
-    const x = Math.round(cx - w / 2);
-    const y = Math.round(footY - footRow * s);
+    // boyut cihaz pikseline yuvarlanır (küçük kedi her pikselini korur), konum sahne pikseline
+    const w = Math.max(1, Math.round(frameW * s * Q)) / Q;
+    const h = Math.max(1, Math.round(frameH * s * Q)) / Q;
+    const x = s === 1 ? Math.round(cx - w / 2) : Math.round((cx - w / 2) * Q) / Q;
+    const y = s === 1 ? Math.round(footY - footRow * s) : Math.round((footY - footRow * s) * Q) / Q;
     ctx.save();
     if (dir < 0) { ctx.translate(Math.round(cx) * 2, 0); ctx.scale(-1, 1); }
     ctx.drawImage(img, frame * frameW, 0, frameW, frameH, x, y, w, h);
@@ -539,6 +548,7 @@ export function createScene(canvas, assets) {
      */
     resize(cssWidth, cssHeight, visibleTop = 0, visibleBottom = cssHeight) {
       scale = coverScale(cssWidth, cssHeight);
+      setQuality(Math.min(12, Math.max(1, Math.round(scale * (globalThis.devicePixelRatio || 1)))));
       const L = VENUE_LAYOUT[venue ?? 'sokak'];
       // yoldan geçenlerin yolu görünsün, ama kedilerin alanının üstü kesilmesin
       const offset = sceneOffset({
@@ -688,6 +698,7 @@ export function createScene(canvas, assets) {
     draw() {
       const state = this.state;
       if (!state) return;
+      ctx.setTransform(Q, 0, 0, Q, 0, 0);
       ctx.clearRect(0, 0, SCENE_W, SCENE_H);
       ctx.drawImage(assets.venues[state.venue], 0, 0);
       const slots = slotsOf(state);

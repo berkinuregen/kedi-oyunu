@@ -216,6 +216,7 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - **Cinsler:** sarman, siyah (smokin), tekir, kızıl (renk), siyam, krem, beyaz, sfenks (renk), çikolata (Mekong), rus mavisi, duman (renk), lila (renk), altın (renk), gece (büyücü), bulut (melek), kraliyet (kelebek), inci (renk). Kullanılmayanlar: kahverengi tekir, turuncu benekli, iskelet — ileride yeni cins olabilir.
 - **Boyut:** paket karesi oyunun 50×50 karesine (x=10, ayak y=32) yerleşir; sahne, albüm ve sepet kodu değişmedi. Yetişkin kedi eskisinin ~1,5 katı. Kare sayısı cinse göre değişebildiği için sahne kare sayısını şerit genişliğinden okur.
 - **Atıf:** Ayarlar'ın altında "Emeği geçenler" satırı.
+- **Keskinlik:** sahne tuvali ekran çözünürlüğünde çizilir (sahne pikseli başına `round(ölçek × devicePixelRatio)` cihaz pikseli, en çok 12); yavrular gibi küçültülen kediler piksel kaybetmez. Sepet açılışında kedi 1× çizilir (48'lik sahneye sığar).
 
 ## Claude'un kararları (değiştirilebilir)
 

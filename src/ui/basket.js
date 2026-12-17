@@ -281,15 +281,14 @@ export async function showOpening({ roll, lang, legacy = false, cats, catManifes
       }
       if (t < TIMING.cat && assets.basket) ctx.drawImage(assets.basket, 4 * 32, 0, 32, 32, 8, 8, 32, 32);
       if (t >= TIMING.cat && catImg) {
-        // kedi ödülün kahramanı: sahnenin 2 katı piksel boyunda çizilir (tam sayı kat, bulanıklık yok).
-        // Sepetten zıplar: yukarı, biraz aşağı, yerine otur.
+        // kedi ödülün kahramanı; sepetten zıplar: yukarı, biraz aşağı, yerine otur.
         const ct = t - TIMING.cat;
         const hop = ct < 80 ? 6 : ct < 160 ? -3 : ct < 220 ? -1 : 0;
         ctx.fillStyle = 'rgba(10,6,20,.5)';
         ctx.fillRect(12, 38, 26, 2);
         const f = Math.floor(ct / 125) % catFrames;
-        // kare 50×50, kedi 16..35 × 18..32: 2× ile ortası x=24'e, ayaklar y=38'e
-        ctx.drawImage(catImg, f * 50, 0, 50, 50, -27, -26 + hop, 100, 100);
+        // kare 50×50, kedi (32×32) x≈10..42 × 0..32: 1× ile ortası x=24'e, ayaklar y=38'e; 48'lik sahneye tam sığar
+        ctx.drawImage(catImg, f * 50, 0, 50, 50, -2, 6 + hop, 50, 50);
       }
       if (burst && assets.images[r]) {
         const f = Math.floor((rt / 1000) * burst.fps);
