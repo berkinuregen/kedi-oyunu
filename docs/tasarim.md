@@ -241,7 +241,8 @@ Oyuncu gözüyle test (iPhone 17 Pro Max ve 360×640 Android boyu) sonrası:
 - **Albüm rozeti:** bedava sepet yokken ücretli sepete para yetiyorsa "!".
 - **Bildirim:** aynı anda en çok 2.
 - **Etiketler:** "Sv." → "Seviye"; İngilizce koloni tekil ("1 cat").
-- Sonraya kalan: geç oyunda eşya kalabalığı kedileri kapatıyor, toplu alım (×10), dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
+- **Dolu mekân:** önündeki eşyanın kutusu kedinin kutusunun %25'inden fazlasını örtüyorsa kedi, eşyaların üstüne %45 saydam silüet olarak yeniden çizilir (yavrular dahil). Panel açıkken sahnenin yalnızca zemin çizgisi–y≈200 arası görünür; eşyalar bu yüzden bu şeritte kalır, kalabalık kaçınılmaz. Otelde çeşme ile spa ayrıldı.
+- Sonraya kalan: toplu alım (×10), dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
 
 ## Claude'un kararları (değiştirilebilir)
 

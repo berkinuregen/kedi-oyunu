@@ -1733,9 +1733,9 @@ VENUE_LAYOUT = {
         "floor": {"minY": 93, "maxY": 166},
         "itemSlots": {"cattree_otel": {"x": 13, "y": 93}, "counter_otel": {"x": 37, "y": 93}, "cathouse_otel": {"x": 63, "y": 93},
                       "scratcher_otel": {"x": 83, "y": 93}, "telescope_otel": {"x": 99, "y": 93}, "hammock_otel": {"x": 49, "y": 110},
-                      "suite": {"x": 20, "y": 112}, "spa": {"x": 70, "y": 117}, "yarn_otel": {"x": 45, "y": 117},
+                      "suite": {"x": 20, "y": 112}, "spa": {"x": 68, "y": 117}, "yarn_otel": {"x": 45, "y": 117},
                       "fountain": {"x": 90, "y": 120}, "bowl_otel": {"x": 62, "y": 127}, "tunnel_otel": {"x": 18, "y": 129},
-                      "cushion_otel": {"x": 43, "y": 129}, "box_otel": {"x": 101, "y": 129}, "espresso_otel": {"x": 79, "y": 129}},
+                      "cushion_otel": {"x": 43, "y": 129}, "box_otel": {"x": 101, "y": 129}, "espresso_otel": {"x": 78, "y": 129}},
     },
 }
 

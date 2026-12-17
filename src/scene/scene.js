@@ -17,6 +17,10 @@ const KITTEN_SPEED = 15;
 const PERSON_SPEED = 22; // yayaların adımıyla uyumlu: people.json fps 5 × ~4,5 px/kare (¾ boy)
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
+const GHOST_ALPHA = 0.45; // eşyanın arkasındaki kedinin silüeti
+const GHOST_COVER = 0.25; // kedi kutusunun bu kadarı örtülünce silüet çizilir
+/** Kedinin sahnedeki kaba kutusu: 50'lik karede gövde ~32×24, ayak y=32. */
+const catBox = (x, y, s) => [x - 15 * s, y - 22 * s, x + 15 * s, y];
 const GOLDEN_SCALE = 0.85; // altın tonu zaten öne çıkarıyor; tam boy diğer kedilerin yanında dev kalıyordu
 const DOG_SPEED = 18; // köpeklerin adımıyla uyumlu: people.json dog.frame fps 12 × ~1,5 px/kare (0,6 boy)
 const DOG_GAP = [35, 75]; // köpekler arası (sn)
@@ -716,7 +720,11 @@ export function createScene(canvas, assets) {
           const sh = { y: pos.y + 0.1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(pos.x - img.width / 2) + 1, pos.y - 2, img.width - 2, 2); } };
           drawables.push(sh);
         }
-        drawables.push({ y: held?.id === itemId ? pos.y + 0.2 : pos.y, draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2) + jitter, pos.y - img.height - lift) });
+        drawables.push({
+          y: held?.id === itemId ? pos.y + 0.2 : pos.y,
+          box: [pos.x - img.width / 2, pos.y - img.height, pos.x + img.width / 2, pos.y], // saydam kedi için örtme kutusu
+          draw: () => ctx.drawImage(img, Math.round(pos.x - img.width / 2) + jitter, pos.y - img.height - lift),
+        });
       }
       for (const [id, cat] of cats) {
         if (cat.phase === 'wait') continue;
@@ -729,13 +737,14 @@ export function createScene(canvas, assets) {
           draw: () => {
             drawSprite(img, cat.frame, cat.x, cat.y, FRAME, FRAME, footY, cat.dir, cat.s ?? 1);
           },
+          ghost: catBox(cat.x, cat.y, cat.s ?? 1),
         });
       }
       for (const kit of kittens.values()) {
         const img = assets.cats[kit.breed][kit.anim];
         const footY = assets.manifest[kit.anim]?.footY ?? 32;
         const sc = 0.5 + 0.5 * (kit.grow ?? 0);
-        drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc) });
+        drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc), ghost: catBox(kit.x, kit.y, sc) });
       }
       if (golden) {
         const gc = golden;
@@ -765,6 +774,23 @@ export function createScene(canvas, assets) {
         } });
       }
       drawables.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+      // Önündeki eşyanın arkasında kalan kedi saydam silüetle yeniden çizilir (dolu mekânda kediler kaybolmasın).
+      // Görünen kedinin üstüne saydam çizmek görüntüyü değiştirmez; bu yüzden kaba kutu kesişimi yeter.
+      drawables.forEach((d, i) => {
+        if (!d.ghost) return;
+        const [ax0, ay0, ax1, ay1] = d.ghost;
+        const area = (ax1 - ax0) * (ay1 - ay0);
+        const hidden = drawables.slice(i + 1).some((o) => {
+          if (!o.box) return false;
+          const w = Math.min(ax1, o.box[2]) - Math.max(ax0, o.box[0]);
+          const h = Math.min(ay1, o.box[3]) - Math.max(ay0, o.box[1]);
+          return w > 0 && h > 0 && w * h > area * GHOST_COVER;
+        });
+        if (!hidden) return;
+        ctx.globalAlpha = GHOST_ALPHA;
+        d.draw();
+        ctx.globalAlpha = 1;
+      });
       const moteColor = { sokak: '#ffe38a', bahce: '#ffffff', kafe: '#fff0cc' }[state.venue];
       for (const m of motes) {
         ctx.globalAlpha = 0.35 + 0.35 * Math.sin(m.p * 3);
