@@ -15,3 +15,5 @@ assets-src/pixel-dogs/
 public/assets/dogs/
 public/apple-touch-icon.png
 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+public/splash.png
+ios/App/App/Assets.xcassets/LaunchCat.imageset/*.png

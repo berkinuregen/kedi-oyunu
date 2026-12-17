@@ -29,6 +29,7 @@ jobs:
           cp -R _lisansli/dogs/. public/assets/dogs/
           cp _lisansli/favicon.png public/favicon.png
           cp _lisansli/apple-touch-icon.png public/apple-touch-icon.png
+          cp _lisansli/splash.png public/splash.png
           rm -rf _lisansli
       - uses: actions/setup-node@v4
         with:
