@@ -2094,6 +2094,54 @@ def build_ui():
     return len(UI_FRAMES) + 2 * len(UI_BUTTONS) + len(UI_ICONS)
 
 
+# ---------------------------------------------------------------- uygulama simgesi
+# Şeftali zemin, arkada büyük pembe kalp, önde bize bakan sarman (miyav animasyonunun 5. karesi).
+# 47×47 mantıksal piksel, tam sayı büyütmeyle: iOS simgesi 1024 (×22, ortası), web 180 ve 94.
+# Lisanslı kediden türediği için çıktılar git'e girmez (favicon gibi gizli repoya gider).
+APP_ICON = ROOT / "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+ICON_BIG_HEART = ["..HHH...HHH..", ".HHHHH.HHHHH.", "HHHHHHHHHHHHH", "HHHHHHHHHHHHH", "HHHHHHHHHHHHH", ".HHHHHHHHHHH.",
+                  "..HHHHHHHHH..", "...HHHHHHH...", "....HHHHH....", ".....HHH.....", "......H......"]
+
+
+def app_icon_canvas():
+    L = 47
+    c = Image.new("RGBA", (L, L))
+    d = ImageDraw.Draw(c)
+    bands = [(255, 214, 170), (255, 196, 150), (252, 178, 134), (246, 160, 120)]
+    for y in range(L):
+        d.line([(0, y), (L, y)], fill=bands[min(3, y * 4 // L)])
+    for col, (ox, oy) in [((214, 72, 96), (-1, 0)), ((214, 72, 96), (1, 0)), ((214, 72, 96), (0, -1)), ((214, 72, 96), (0, 1)), ((255, 120, 130), (0, 0))]:
+        for j, row in enumerate(ICON_BIG_HEART):
+            for i, ch in enumerate(row):
+                if ch == "H":
+                    c.putpixel((17 + i + ox, 6 + j + oy), col)
+    d.line([(7, 40), (40, 40)], fill=(214, 120, 96))
+    meow = Image.open(PUB / "cats" / "sarman" / "meow.png").convert("RGBA")
+    cat = meow.crop((4 * F, 0, 5 * F, F))
+    cat = cat.crop(cat.getbbox())
+    w, h = cat.size
+    o = Image.new("RGBA", (w + 2, h + 2))
+    for dx, dy in [(0, 1), (2, 1), (1, 0), (1, 2)]:
+        o.paste(Image.new("RGBA", (w, h), (42, 26, 40, 255)), (dx, dy), cat.split()[3])
+    o.alpha_composite(cat, (1, 1))
+    c.alpha_composite(o, ((L - o.width) // 2 - 2, 40 - o.height))
+    return c
+
+
+def scaled_center(c, k, size):
+    big = c.resize((c.width * k, c.height * k), Image.NEAREST)
+    off = (big.width - size) // 2
+    return big.crop((off, off, off + size, off + size)).convert("RGB")
+
+
+def build_app_icon():
+    c = app_icon_canvas()
+    if APP_ICON.parent.exists():
+        scaled_center(c, 22, 1024).save(APP_ICON)  # iOS: saydamlık yok, köşeleri sistem yuvarlar
+    scaled_center(c, 4, 180).save(ROOT / "public" / "apple-touch-icon.png")
+    scaled_center(c, 2, 94).save(ROOT / "public" / "favicon.png")
+
+
 def main():
     breeds = build_cats()
     ui = build_ui()
@@ -2109,13 +2157,7 @@ def main():
     for name, fn in VENUE_ART.items():
         art = fn(); FOREGROUND[name](art, ImageDraw.Draw(art))
         extend_top(art, name).save(PUB / "venues" / f"{name}.png")
-    sit = Image.open(PUB / "cats" / "sarman" / "sit.png").crop((0, 0, F, F))
-    sit = sit.crop(sit.getbbox())
-    icon = Image.new("RGBA", (64, 64), (43, 35, 64, 255))
-    k = max(1, min(60 // sit.width, 60 // sit.height))  # 64'lük ikona sığan en büyük tam kat
-    big = sit.resize((sit.width * k, sit.height * k), Image.NEAREST)
-    icon.alpha_composite(big, ((64 - big.width) // 2, 64 - big.height - 2))
-    icon.save(ROOT / "public" / "favicon.png")
+    build_app_icon()
     (ROOT / "src/data/venues.json").write_text(json.dumps(shift_layout(VENUE_LAYOUT, TOP), indent=1))
     print(f"üretildi: {len(breeds)} kedi, {ui} arayüz parçası, {len(ITEM_ART)} eşya, {len(VENUE_ART)} mekân")
 
