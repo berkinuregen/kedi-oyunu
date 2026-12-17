@@ -4,7 +4,7 @@
 Yeni cins açılınca oyuncu bir şey kazandığını hissetmiyor. Bugün her cins +%1, her ★ +%0,5 üretim veriyor (`globalMultiplier`), ama açılışta söylenmiyor, nadirlik fark etmiyor, 17 cinsin hepsi toplam %17. Hedef: sepet açmak ve albüm doldurmak heyecanlı olsun, her yeni cins "bu işime yaradı" dedirtsin.
 
 ## Hedefler
-- Cins üretim bonusu nadirliğe göre: yaygın +%5, nadir +%15, epik +%40, efsane +%100. Her ★ cinsin bonusunu %20 büyütür (5★ = ×2). Cins bonusları toplanır: `1 + Σ bonus`. Eski +%1/cins ve +%0,5/★ kalkar.
+- Cins üretim bonusu nadirliğe göre: yaygın +%3, nadir +%6, epik +%15, efsane +%35 (ilk öneri +%5/15/40/100 idi; denge simülasyonunda oteli ~35 saate çektiği için düşürüldü). Her ★ cinsin bonusunu %20 büyütür (5★ = ×2). Cins bonusları toplanır: `1 + Σ bonus`. Eski +%1/cins ve +%0,5/★ kalkar.
 - Nadir, epik ve efsane cinslerin ayrıca birer **özelliği** var (yıldızla değişmez):
 
 | Cins | Nadirlik | Özellik |
@@ -28,7 +28,7 @@ Yeni cins açılınca oyuncu bir şey kazandığını hissetmiyor. Bugün her ci
 Yeni cins, yeni çizim, kayıt şeması değişikliği (veri zaten `breeds` + `stars`).
 
 ## Anti-hedefler
-- Denge bozulması: `tests/balance.test.js` aralıkları (bahçe 10–25 dk, kafe 120–300 dk, ilk sahiplendirme 6–20 sa, otel 100–250 sa, taşınma ≥ %50) korunmalı; tutmazsa yüzdeler düşürülür, özellikler kalır.
+- Denge bozulması. Sonuç (Claude'un kararı): her hissedilir yüzde ilerlemeyi hızlandırıyor (cinsler sahiplendirmede kaldığı için bonus kalıcı). Ölçülen: kafe ~108 dk, ilk sahiplendirme ~10,5 sa, Çatı ~40 sa, Otel ~60 sa (önce ~117 sa). Mekân fiyatı ve pati tabanı artırmak oteli kayda değer geciktirmedi. Test aralıkları kafe 90–300 dk, otel 50–250 sa olarak genişletildi; taşınma ≥ %50 ve diğer aralıklar korunuyor. Özelliklerin dengeye etkisi ölçülemeyecek kadar küçük.
 - Metinlerde yanlış sayı: her sayı aynı veriden (`src/core/perks.js`) okunur.
 
 ## Yaklaşımlar

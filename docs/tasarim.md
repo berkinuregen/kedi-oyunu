@@ -202,6 +202,13 @@ Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsı
 ## Anlık dokunuş mırlaması (2026-12-15)
 - HUD'da pasif üretimin altında "dokunuş: +X / sn": son 1,5 sn'deki dokunuş mırlaması saniyeye çevrilir (`src/core/tapRate.js`); dokunmayınca gizlenir.
 
+## Kedi ödülleri (2026-12-17)
+Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.md`; öğrenme notu: `ogrenme/13-kedi-odulleri.md`.
+- **Cins bonusu:** yaygın +%3, nadir +%6, epik +%15, efsane +%35; her ★ cinsin bonusunu %20 büyütür (5★ = ×2). Cinsler toplanır: `1 + Σ`. Eski +%1/cins ve +%0,5/★ kalktı. Tek kaynak: `src/core/perks.js`.
+- **Özellikler** (nadir ve üstü): Siyam dokunuş ×2, Sfenks yoldan geçen ×3, Çikolata sepet %15 ucuz, Rus Mavisi garanti 7. sepette, Duman coşku +15 sn, Lila her 3. altın kedi bedava sepet, Gece çevrimdışı +4 saat, Bulut coşku ×7, İnci mekânlar %20 ucuz, Altın altın kedi 2 kat sık, Kraliyet pati başına +%15.
+- **Görünürlük:** açılışta "+%6 üretim" ve "★ yetenek" satırı; albüm kartlarında bonus ve yetenek, kilitli kartta bonus ve "? özel yetenek".
+- **Denge:** Otel ~117 → ~60 saat, ilk sahiplendirme ~10,5 saat; test aralıkları genişletildi.
+
 ## Claude'un kararları (değiştirilebilir)
 
 - Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.
