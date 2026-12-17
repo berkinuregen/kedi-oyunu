@@ -243,7 +243,9 @@ Oyuncu gözüyle test (iPhone 17 Pro Max ve 360×640 Android boyu) sonrası:
 - **Etiketler:** "Sv." → "Seviye"; İngilizce koloni tekil ("1 cat").
 - **Dolu mekân:** önündeki eşyanın kutusu kedinin kutusunun %25'inden fazlasını örtüyorsa kedi, eşyaların üstüne %45 saydam silüet olarak yeniden çizilir (yavrular dahil). Panel açıkken sahnenin yalnızca zemin çizgisi–y≈200 arası görünür; eşyalar bu yüzden bu şeritte kalır, kalabalık kaçınılmaz. Otelde çeşme ile spa ayrıldı.
 - **Toplu alım:** eşya satırlarının üstünde ×1 / ×10 / En çok kipi (yalnızca arayüzde, kayda yazılmaz). Toplam fiyat geometrik dizi toplamı (`bulkCost`); ya hepsi ya hiçbiri; her 10. alımdaki yavru yine doğar. Düğmede "×N fiyat".
-- Sonraya kalan: dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
+- **Dokunuş kalpleri:** en çok 6, koyu dış çizgili, kademeli saydamlık (tam → yarım), kafanın üstünden 22 px/sn tam piksel adımla yükselir. "+N" yazıları ±14 px yana kayar, en çok 6.
+- **Mekân penceresi:** resim mekânın duvarını gösteren kesit (sahne y 80–192, 2× tam piksel); açılınca kalp patlaması.
+- **Coşku:** sahne kenarında kademeli atan altın parıltı (`body.frenzy`), sahnenin her yerinde altın ışıltılar.
 
 ## Claude'un kararları (değiştirilebilir)
 
