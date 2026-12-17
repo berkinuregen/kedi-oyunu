@@ -75,13 +75,13 @@ describe('ekonomi', () => {
     expect(productionPerSec(s)).toBeCloseTo(40);
   });
   it('pati, başarım ve cins çarpanları elle hesaplanmış örnekle uygulanır', () => {
-    // 10 kutu = 10/sn; 3 pati ×1.3; 5 başarım ×1.1; 4 yaygın cins ×1.12; 2 büyümüş kedi ×1.04
+    // 10 kutu = 10/sn; 4 pati ×(1 + 0.3·√4) = ×1.6; 5 başarım ×1.1; 4 yaygın cins ×1.12; 2 büyümüş kedi ×1.04
     const s = makeState({
-      items: { ...makeState().items, box: 10 }, paws: 3, grownCats: 2,
+      items: { ...makeState().items, box: 10 }, paws: 4, grownCats: 2,
       achievements: ['a', 'b', 'c', 'd', 'e'], breeds: ['sarman', 'siyah', 'tekir', 'kizil'],
     });
-    expect(productionPerSec(s)).toBeCloseTo(10 * 1.3 * 1.1 * 1.12 * 1.04);
-    expect(globalMultiplier(s)).toBeCloseTo(1.3 * 1.1 * 1.12 * 1.04);
+    expect(productionPerSec(s)).toBeCloseTo(10 * 1.6 * 1.1 * 1.12 * 1.04);
+    expect(globalMultiplier(s)).toBeCloseTo(1.6 * 1.1 * 1.12 * 1.04);
   });
   it('yıldız cinsin bonusunu ★ başına %20 büyütür', () => {
     const s = makeState({ items: { ...makeState().items, box: 10 }, breeds: ['sarman'], stars: { sarman: 5 } });
@@ -96,8 +96,8 @@ describe('ekonomi', () => {
     expect(productionPerSec(s)).toBeCloseTo(10);
   });
   it('dokunuş altın pati çarpanını uygular; coşku dokunuşa girmez', () => {
-    const s = makeState({ tapLevel: 2, paws: 5, breeds: [], frenzyUntil: 9e12 });
-    expect(tapValue(s)).toBeCloseTo(4 * 1.5);
+    const s = makeState({ tapLevel: 2, paws: 25, breeds: [], frenzyUntil: 9e12 });
+    expect(tapValue(s)).toBeCloseTo(4 * (1 + 0.3 * 5));
   });
   it('geçmiş mekânın eşyası alınamaz, yeni mekânın sürümü alınır', () => {
     const s = makeState({ venue: 'bahce', purrs: 1e6 });

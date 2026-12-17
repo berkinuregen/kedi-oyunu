@@ -123,7 +123,7 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 
 ### Diğer
 
-- **Oyun kapalıyken kazanç:** dönüşte `saniyelik üretim × geçen süre`, en fazla 8 saat; 60 saniyeden uzun aradan sonra "Sen yokken kediler X mırladı" penceresi.
+- **Oyun kapalıyken kazanç:** dönüşte `saniyelik üretim × geçen süre × 0,5` (2026-12-18'e kadar tam üretimdi), en fazla 8 saat; 60 saniyeden uzun aradan sonra "Sen yokken kediler X mırladı" penceresi.
 - **Kayıt:** cihazda (Capacitor Preferences; tarayıcıda localStorage), 10 saniyede bir ve uygulama arka plana geçince. Kayıt şemasında sürüm numarası bulunur.
 - **Sayı biçimi:** 1.2K, 3.4M, 5.6B, 7.8T. 1.0'daki değerler JavaScript sayılarının sınırına yaklaşmaz; büyük sayı kütüphanesi gerekmez.
 - **Dil:** İngilizce ve Türkçe; cihaz diline göre açılır, ayarlardan değiştirilebilir. Tüm metinler tek bir çeviri dosyasında.
@@ -134,7 +134,7 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 
 Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-uzun-oyun-design.md`; öğrenme notu: `ogrenme/08-uzun-oyun.md`.
 
-- **Prestij "Kedileri Sahiplendir":** altın pati = `floor(∛(ömür boyu kazanç / 1e9))`, her pati +%10 üretim ve dokunuş. Albüm, başarımlar, günlük seri, ayarlar kalır.
+- **Prestij "Kedileri Sahiplendir":** altın pati = `floor(∛(ömür boyu kazanç / 1e9))`, çarpan `1 + 0,3 × √pati` üretim ve dokunuşa (2026-12-18'e kadar doğrusal +%10/pati). Albüm, başarımlar, günlük seri, ayarlar kalır.
 - **İçerik:** 2 yeni mekân (Çatı Katı 1e13, Kedi Oteli 1e15; Kafe eşiği 2e8), 7 eşya, 4 yeni cins (Kedi Sepeti'nden), eşya başına 4 kademe ×2 geliştirme.
 - **24 başarım:** her biri +%2 üretim. **Albüm bonusu:** nadirliğe göre cins bonusu (bkz. "Kedi ödülleri").
 - **Günlük ödül:** 7 günlük seri, 7. gün altın pati; gün atlanırsa seri 1'e döner, aynı gün/geri alınmış saat ödül vermez.
@@ -205,7 +205,7 @@ Kedi teması; mağaza hedefi; öğrenme amacı; Capacitor; ilk sürüm reklamsı
 ## Kedi ödülleri (2026-12-17)
 Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.md`; öğrenme notu: `ogrenme/13-kedi-odulleri.md`.
 - **Cins bonusu:** yaygın +%3, nadir +%6, epik +%15, efsane +%35; her ★ cinsin bonusunu %20 büyütür (5★ = ×2). Cinsler toplanır: `1 + Σ`. Eski +%1/cins ve +%0,5/★ kalktı. Tek kaynak: `src/core/perks.js`.
-- **Özellikler** (nadir ve üstü): Siyam dokunuş ×2, Sfenks yoldan geçen ×3, Çikolata sepet %15 ucuz, Rus Mavisi garanti 7. sepette, Duman coşku +15 sn, Lila her 3. altın kedi bedava sepet, Gece çevrimdışı +4 saat, Bulut coşku ×7, İnci mekânlar %20 ucuz, Altın altın kedi 2 kat sık, Kraliyet pati başına +%15.
+- **Özellikler** (nadir ve üstü): Siyam dokunuş ×2, Sfenks yoldan geçen ×3, Çikolata sepet %15 ucuz, Rus Mavisi garanti 7. sepette, Duman coşku +15 sn, Lila her 3. altın kedi bedava sepet, Gece çevrimdışı +4 saat, Bulut coşku ×7, İnci mekânlar %20 ucuz, Altın altın kedi 2 kat sık, Kraliyet altın pati bonusu ×1,5 (`1 + 0,45 × √pati`).
 - **Görünürlük:** açılışta "+%6 üretim" ve "★ yetenek" satırı; albüm kartlarında bonus ve yetenek, kilitli kartta bonus ve "? özel yetenek".
 - **Denge:** Otel ~117 → ~60 saat, ilk sahiplendirme ~10,5 saat; test aralıkları genişletildi.
 

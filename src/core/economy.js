@@ -1,5 +1,5 @@
 import { ITEMS, ITEM_BY_ID, VENUES } from '../data/items.js';
-import { breedProdMult, pawRate, frenzyMult, tapMult } from './perks.js';
+import { breedProdMult, pawMult, frenzyMult, tapMult } from './perks.js';
 
 export const COST_GROWTH = 1.15;
 export const MILESTONES = [25, 50, 100];
@@ -27,7 +27,7 @@ export function isFrenzy(state) {
 
 /** Eşyadan bağımsız çarpanlar: altın pati, başarım, cins, koloni, coşku. */
 export function globalMultiplier(state, { frenzy = true } = {}) {
-  return (1 + pawRate(state) * (state.paws || 0))
+  return pawMult(state)
     * (1 + 0.02 * (state.achievements?.length || 0))
     * colonyMultiplier(state)
     * breedProdMult(state) // cins bonusları (nadirlik × yıldız), bkz. perks.js
@@ -45,7 +45,7 @@ export function productionPerSec(state, { frenzy = true } = {}) {
 
 /** Dokunuş: (2^seviye × altın pati çarpanı + üretimin %5'i) × Siyam (coşku dokunuşa girmez). */
 export function tapValue(state) {
-  return (2 ** state.tapLevel * (1 + pawRate(state) * (state.paws || 0)) + 0.05 * productionPerSec(state, { frenzy: false }))
+  return (2 ** state.tapLevel * pawMult(state) + 0.05 * productionPerSec(state, { frenzy: false }))
     * tapMult(state);
 }
 

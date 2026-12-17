@@ -34,7 +34,7 @@ describe('özellikler', () => {
   it('varsayılanlar', () => {
     expect([tapMult(base), passerbyMult(base), basketDiscount(base), pityAt(base), frenzyMs(base), goldenPerFree(base),
       offlineCapSec(base), frenzyMult(base), venueDiscount(base), goldenGapMult(base), pawRate(base)])
-      .toEqual([1, 1, 0, 9, 30000, 5, 8 * 3600, 5, 0, 1, 0.10]);
+      .toEqual([1, 1, 0, 9, 30000, 5, 8 * 3600, 5, 0, 1, 0.3]);
   });
   it('siyam dokunuşu ikiye katlar', () => expect(tapValue(own('siyam'))).toBe(2 * tapValue(makeState({ breeds: ['sarman'] }))));
   it('sfenks yoldan geçeni ×3', () => {
@@ -59,8 +59,8 @@ describe('özellikler', () => {
   });
   it('inci mekânları %20 ucuzlatır', () => close(venueCost('bahce', own('inci')), 0.8 * venueCost('bahce')));
   it('altın kedi 2 kat sık', () => expect(goldenGapMult(own('altin'))).toBe(0.5));
-  it('kraliyet: pati +%15', () => {
-    const s = makeState({ breeds: ['sarman', 'kraliyet'], paws: 10 });
-    close(globalMultiplier(s), 2.5 * breedProdMult(s));
+  it('kraliyet: pati bonusu ×1,5', () => {
+    const s = makeState({ breeds: ['sarman', 'kraliyet'], paws: 16 });
+    close(globalMultiplier(s), (1 + 0.45 * 4) * breedProdMult(s));
   });
 });
