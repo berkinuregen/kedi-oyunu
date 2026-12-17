@@ -120,6 +120,7 @@
   "tapUpgrade.name": "Sevgi Eli",
   "tapUpgrade.desc": "Sevmek iki kat mırlama getirir.",
   "level": "Seviye {n}",
+  "buy.max": "En çok",
   "owned": "x{n}",
   "offline.title": "Tekrar hoş geldin!",
   "offline.body": "Sen yokken kediler {n} kez mırladı.",

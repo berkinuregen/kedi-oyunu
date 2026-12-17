@@ -387,3 +387,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
   padding: 8px 14px; background: rgba(20, 14, 36, 0.82); border: 2px solid #f6c35b; color: #fff3d6; font-size: 20px; white-space: nowrap;
   pointer-events: none; animation: tap-hint 1.2s steps(2, end) infinite; z-index: 5; }
 @keyframes tap-hint { 50% { transform: translate(-50%, calc(-50% - 4px)); } }
+
+/* toplu alım kipi: eşya satırlarının üstünde, sağa yaslı */
+.buy-mode { margin: 2px 0 6px; }
+.buy-mode button { min-width: 58px; height: 34px; font-size: 18px; }

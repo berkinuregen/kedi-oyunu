@@ -242,7 +242,8 @@ Oyuncu gözüyle test (iPhone 17 Pro Max ve 360×640 Android boyu) sonrası:
 - **Bildirim:** aynı anda en çok 2.
 - **Etiketler:** "Sv." → "Seviye"; İngilizce koloni tekil ("1 cat").
 - **Dolu mekân:** önündeki eşyanın kutusu kedinin kutusunun %25'inden fazlasını örtüyorsa kedi, eşyaların üstüne %45 saydam silüet olarak yeniden çizilir (yavrular dahil). Panel açıkken sahnenin yalnızca zemin çizgisi–y≈200 arası görünür; eşyalar bu yüzden bu şeritte kalır, kalabalık kaçınılmaz. Otelde çeşme ile spa ayrıldı.
-- Sonraya kalan: toplu alım (×10), dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
+- **Toplu alım:** eşya satırlarının üstünde ×1 / ×10 / En çok kipi (yalnızca arayüzde, kayda yazılmaz). Toplam fiyat geometrik dizi toplamı (`bulkCost`); ya hepsi ya hiçbiri; her 10. alımdaki yavru yine doğar. Düğmede "×N fiyat".
+- Sonraya kalan: dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
 
 ## Claude'un kararları (değiştirilebilir)
 

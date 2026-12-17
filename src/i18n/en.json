@@ -120,6 +120,7 @@
   "tapUpgrade.name": "Loving Hand",
   "tapUpgrade.desc": "Pets give twice as many purrs.",
   "level": "Lv. {n}",
+  "buy.max": "Max",
   "owned": "x{n}",
   "offline.title": "Welcome back!",
   "offline.body": "While you were away, your cats purred {n} times.",
