@@ -1,3 +1,4 @@
+import { isLang } from './i18n.js';
 import { ITEMS, VENUES } from '../data/items.js';
 import BREEDS from '../data/breeds.json';
 import { ACHIEVEMENT_IDS } from './achievements.js';
@@ -135,7 +136,7 @@ export function deserialize(text, now) {
     }
     if (raw.settings && typeof raw.settings === 'object') {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;
-      if (raw.settings.lang === 'en' || raw.settings.lang === 'tr') state.settings.lang = raw.settings.lang;
+      if (isLang(raw.settings.lang)) state.settings.lang = raw.settings.lang;
     }
     // eşya yerleşimi şema sürümü artırmadan eklendi: bozuk girişler atılır, oyun bozulmaz
     state.placements = cleanPlacements(raw.placements);

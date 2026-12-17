@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import en from '../src/i18n/en.json';
 import tr from '../src/i18n/tr.json';
+import es from '../src/i18n/es.json';
+import de from '../src/i18n/de.json';
+import fr from '../src/i18n/fr.json';
+import pt from '../src/i18n/pt.json';
+import itLang from '../src/i18n/it.json';
 import BREEDS from '../src/data/breeds.json';
 import { ITEMS, VENUES } from '../src/data/items.js';
 import { detectLang, t } from '../src/core/i18n.js';
@@ -9,11 +14,17 @@ describe('çeviri', () => {
   it('cihaz dilinden seçer', () => {
     expect(detectLang('tr-TR')).toBe('tr');
     expect(detectLang('en-US')).toBe('en');
-    expect(detectLang('de')).toBe('en');
+    expect(detectLang('de')).toBe('de');
+    expect(detectLang('pt-BR')).toBe('pt');
+    expect(detectLang('ja-JP')).toBe('en');
     expect(detectLang(undefined)).toBe('en');
   });
-  it('iki dil aynı anahtarlara sahip', () => {
-    expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
+  it('bütün diller aynı anahtarlara ve aynı yer tutuculara sahip', () => {
+    const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const d of [tr, es, de, fr, pt, itLang]) {
+      expect(Object.keys(d).sort()).toEqual(Object.keys(en).sort());
+      for (const k of Object.keys(en)) expect(ph(d[k]), k).toEqual(ph(en[k]));
+    }
   });
   it('her eşya, mekân ve kedinin adı var', () => {
     for (const i of ITEMS) { expect(en).toHaveProperty(`item.${i.id}.name`); expect(en).toHaveProperty(`item.${i.id}.desc`); }

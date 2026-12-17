@@ -933,18 +933,19 @@ test('kediyi yalnızca doğrudan üstüne dokununca sevilir; boş yere dokunuş 
   await page.goto('/');
   await sceneSettled(page);
   const cat = () => page.evaluate(() => window.__kedi.scene.debugCats()[0]);
+  const reacts = () => page.evaluate(() => window.__kedi.scene.debugReacts());
   await page.locator('#handle').tap(); // panel kapalı: kedinin tamamı görünsün
   await sceneSettled(page);
-  await expect.poll(async () => { const c = await cat(); return c.phase === null && c.x > 30 && c.x < 82; }).toBe(true); // kedi yerleşsin
+  await expect.poll(async () => (await cat()).phase === null).toBe(true); // kedi zeminde
   const c0 = await cat();
-  const empty = await scenePoint(page, c0.x > 56 ? c0.x - 36 : c0.x + 36, c0.y - 6); // sahne ekrandan geniş: kenara değil kedinin yanına
+  const empty = await scenePoint(page, c0.x > 56 ? c0.x - 36 : c0.x + 36, c0.y - 6); // sahne ekrandan geniş: kedinin yanına
   for (let i = 0; i < 5; i++) await page.touchscreen.tap(empty.x, empty.y);
-  expect((await cat()).anim).not.toBe('meow');
-  expect(await page.evaluate(() => window.__kedi.game.state.stats.taps)).toBe(5); // boş yer de mırlama verir
+  expect(await reacts()).toBe(0); // boş yer kediyi oynatmaz
+  expect(await page.evaluate(() => window.__kedi.game.state.stats.taps)).toBe(5); // ama mırlama verir
   const c1 = await cat();
   const on = await scenePoint(page, c1.x, c1.y - 8);
   await page.touchscreen.tap(on.x, on.y);
-  await expect.poll(async () => (await cat()).anim).toBe('meow');
+  await expect.poll(reacts).toBe(1);
 });
 
 test('panel: açık sekmeye yeniden dokununca kapanır, tutamaktan sürükleyince açılıp kapanır', async ({ page }) => {
