@@ -1,6 +1,6 @@
 import { el, icon, withIcons } from './dom.js';
 
-const MAX_TOASTS = 3;
+const MAX_TOASTS = 2; // küçük ekranda üç bildirim sahneyi kapatıyordu
 
 /** Kısa bildirim. HUD'un hemen altındaki #toasts kutusunda çıkar; HUD büyüyünce (pati, coşku rozeti) o da aşağı kayar, rozetleri örtmez. */
 export function showToast(text, iconName) {
@@ -9,7 +9,7 @@ export function showToast(text, iconName) {
   const node = el('div.toast', {}, lead || null, el('span', {}, ...withIcons(text)));
   const box = document.getElementById('toasts') || document.body;
   box.append(node);
-  // aynı anda en fazla 3 bildirim: fazlası sahneyi kapatmasın, en eskisi gider
+  // aynı anda en fazla 2 bildirim: fazlası sahneyi kapatmasın, en eskisi gider
   const all = box.querySelectorAll('.toast');
   for (let i = 0; i < all.length - MAX_TOASTS; i++) all[i].remove();
   setTimeout(() => node.classList.add('out'), 2200);

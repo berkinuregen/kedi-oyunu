@@ -29,6 +29,10 @@ describe('sepet arayüzü yardımcıları', () => {
     expect(albumBadge(make({ basket: { paid: 0, free: 3, pity: 0 } }))).toBe('3');
     expect(albumBadge(make({ basket: { paid: 0, free: 140, pity: 0 } }))).toBe('99+');
   });
+  it('albüm sekmesi rozeti: bedava sepet yokken ücretli sepete para yetiyorsa "!"', () => {
+    expect(albumBadge(make({ purrs: 1e9, basket: { paid: 0, free: 0, pity: 0 } }))).toBe('!');
+    expect(albumBadge(make({ purrs: 0, basket: { paid: 0, free: 0, pity: 0 } }))).toBe('');
+  });
   it('albüm bonusu başarım × cins bonuslarıdır', () => {
     const s = make({ breeds: ['sarman', 'siyam'], achievements: ['a'], stars: { sarman: 5, siyam: 0 } });
     expect(albumBonusPct(s)).toBe(Math.round((1.02 * (1 + 0.03 * 2 + 0.06) - 1) * 100));

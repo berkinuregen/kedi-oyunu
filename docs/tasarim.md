@@ -115,7 +115,7 @@ Taşınma tur boyunca kalıcıdır (yalnızca sahiplendirme sokağa döndürür)
 - **Havuz:** turdaki mekâna kadar (dahil) mekânların cinsleri; sahiplendirmede sokağa döner.
 - **Oranlar:** nadirlik ağırlıkları yaygın 60, nadir 28, epik 10, efsane 2; havuzda cinsi olmayan nadirlik çıkarılıp kalanlar yeniden normalize edilir. Albümdeki "Oranlar" penceresi çekilişle aynı fonksiyondan (`basketOdds`) okur.
 - **Garanti:** 9 sepet üst üste yeni cins çıkmazsa 10. sepet sahip olunmayan bir cins verir.
-- **Yıldız:** tekrar çıkan cins +1★ (en çok 5★), üretime etkisi "Kedi ödülleri (2026-12-17)" bölümünde (cins bonusunu her ★ %20 büyütür); 5★ tekrar çıkarsa sepet parası iade. Sahnede cins kedisi `0.5 + 0.1 × yıldız` ölçeğinde büyür (eski kayıttaki cinsler tam boy).
+- **Yıldız:** tekrar çıkan cins +1★ (en çok 5★), üretime etkisi "Kedi ödülleri (2026-12-17)" bölümünde (cins bonusunu her ★ %20 büyütür); 5★ tekrar çıkarsa sepet parası iade. Sahnede cins kedisi `0.7 + 0.06 × yıldız` ölçeğinde büyür (2026-12-18'e kadar `0.5 + 0.1 × yıldız`) (eski kayıttaki cinsler tam boy).
 - **Fiyat:** `max(100, 20 × üretim/sn) × 1.15^n` mırlama (n = turdaki ücretli açılış).
 - **Bedava sepet:** turda yeni mekâna ilk ulaşınca, günlük 7. gün, her 5. altın kedi dokunuşu, eski kayıt için bir kerelik 3.
 - **Denge (ölçülen):** ilk sahiplendirme 16,2 saat, Çatı 76,0 saat, Otel 142,3 saat.
@@ -232,6 +232,16 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - **Arka plan:** kayıt `lastSeen`'i şimdiye çekmez; onu oyun döngüsü ve `resume` ilerletir. Gizli sekmedeki aralıklı kayıt artık "sen yokken" süresini silmez. Ekran açıkken döngü 5 sn'den uzun durursa (cihaz uykusu) kaçan süre "sen yokken" sayılır.
 - **Sayılar:** T'den sonra Qa, Qi, Sx, Sp, Oc, No, Dc; 1e36 ve üstü bilimsel.
 - Yoldan geçen ödülü coşkudan etkilenmez (dokunuş, günlük ödül ve çevrimdışı gibi). Kayıttaki tanınmayan cinsler yüklemede atılır.
+
+## Oynanış iyileştirmeleri (2026-12-18)
+Oyuncu gözüyle test (iPhone 17 Pro Max ve 360×640 Android boyu) sonrası:
+- **İlk açılış:** hiç dokunmamış oyuncuya sahnede "Kedilere dokun" ipucu; günlük ödül yepyeni oyuncuya ilk 10 dokunuştan sonra gelir.
+- **Mağaza sırası:** sıradaki mekân satırı eşyaların altında; küçük ekranda ilk alınabilir eşya (mama kabı) hemen görünür.
+- **Boyutlar:** 0★ cins kedisi %70 (eskiden %50), altın kedi %85, köpek 0,6 boy (yürüyüş 18 px/sn).
+- **Albüm rozeti:** bedava sepet yokken ücretli sepete para yetiyorsa "!".
+- **Bildirim:** aynı anda en çok 2.
+- **Etiketler:** "Sv." → "Seviye"; İngilizce koloni tekil ("1 cat").
+- Sonraya kalan: geç oyunda eşya kalabalığı kedileri kapatıyor, toplu alım (×10), dokunuş kalplerinin yığılması, mekân penceresinin görseli, efektler.
 
 ## Claude'un kararları (değiştirilebilir)
 

@@ -37,20 +37,21 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMov
     const cat = el('div.row-icon-cat', { style: { backgroundImage: `url(${assetUrl('cats/sarman/idle.png')})` } });
     tapRow = rowNode({ art: cat, onClick: (e) => onBuyTap(e) });
     root.append(tapRow.node);
-    // sıradaki mekân: küçük resmi mekânın zemininden bir kesit
+    // sıradaki mekân (eşyalardan sonra eklenir): küçük resmi mekânın zemininden bir kesit
     const vr = venueRow(state, lang);
     venueNode = null;
     if (vr) {
       const art = el('div.row-icon-venue', { style: { backgroundImage: `url(${assetUrl(`venues/${vr.venue}.png`)})` } });
       venueNode = rowNode({ art, onClick: (e) => onMoveVenue(e) });
       venueNode.node.classList.add('venue-row');
-      root.append(venueNode.node);
     }
     rows = {};
     for (const r of shopRows(state, lang)) {
       rows[r.id] = rowNode({ src: assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0)), refSrc: assetUrl(itemArt(r.id, 0)), onClick: (e) => onBuy(r.id, e) });
       root.append(rows[r.id].node);
     }
+    // sıradaki mekân eşyaların altında: alınabilecek ilk eşya küçük ekranda da görünsün
+    if (venueNode) root.append(venueNode.node);
     root.append(adoptCard.node);
   }
 

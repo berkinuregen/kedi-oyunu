@@ -187,6 +187,12 @@ async function start() {
   // yumak yuvarlanınca yeni yeri kaydedilir
   scene.setNudgeHandler((id, pos) => game.moveItem(id, pos, scene.itemWidth(id)));
 
+  // ilk adımlar: hiç dokunmamış oyuncuya "kedilere dokun" ipucu
+  const FIRST_STEP_TAPS = 10;
+  const firstSteps = () => game.state.stats.taps < FIRST_STEP_TAPS && game.state.daily.lastDay === null;
+  let dailyDeferred = false;
+  let tapHint = game.state.stats.taps === 0 ? el('div.tap-hint', {}, icon('heart', '.x2'), el('span', {}, t(lang(), 'hint.tap'))) : null;
+  if (tapHint) document.getElementById('hud-spacer').append(tapHint);
   // dokunma: kısa dokunuş mırlama verir; eşyanın üstüne basılı tutunca eşya kalkar ve sürüklenir
   let taps = 0;
   const HOLD_MS = 500; // bu kadar basılı tutunca eşya kalkar
@@ -196,6 +202,8 @@ async function start() {
   function tapAt(e, x, y) {
     const cat = scene.hitTest(x, y);
     const amount = game.tap();
+    if (tapHint) { tapHint.remove(); tapHint = null; }
+    if (dailyDeferred && game.state.stats.taps >= FIRST_STEP_TAPS) { dailyDeferred = false; showDaily(); }
     tapRate.add(amount, performance.now());
     if (cat) scene.react(cat);
     audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
@@ -288,6 +296,7 @@ async function start() {
   // günlük ödül penceresi: aynı anda tek pencere (çevrimdışı pencere bitince açılır)
   let dailyOpen = false;
   async function showDaily() {
+    if (import.meta.env.DEV && window.__skipDaily) return; // tarayıcı testleri (yalnızca geliştirme)
     const r = game.dailyAvailable(Date.now());
     if (!r || dailyOpen) return;
     dailyOpen = true;
@@ -319,8 +328,9 @@ async function start() {
       button: t(lang(), 'offline.ok'),
       });
     }
-    // tarayıcı testlerinde (yalnızca geliştirme) günlük pencere __skipDaily ile kapatılabilir
-    if (!(import.meta.env.DEV && window.__skipDaily)) await showDaily();
+    // yepyeni oyuncu önce kediye dokunmayı öğrensin: günlük ödül ilk 10 dokunuştan sonra gelir
+    if (firstSteps()) dailyDeferred = true;
+    else await showDaily();
     await showWelcomeOnce();
     await showRenewedOnce();
   };

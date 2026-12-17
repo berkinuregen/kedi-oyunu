@@ -151,6 +151,8 @@
   "passerby": "A neighbour fed the cats!",
   "kitten.born": "A {breed} kitten was born!",
   "kitten.grown": "The {breed} kitten grew up! Colony grows",
+  "colony1": "Colony: 1 cat, +{p}% production",
+  "hint.tap": "Tap the cats to make them purr!",
   "colony": "Colony: {n} cats, +{p}% production",
   "upgrade.name": "{item} ×2",
   "upgrades.title": "Upgrades",
