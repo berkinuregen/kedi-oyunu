@@ -14,7 +14,7 @@ const WALK_SPEED = 11; // sahne pikseli / sn
 const JUMP_TIME = 0.55; // sn
 const ENTRY_GAP = 1.2; // aynı anda gelen kediler arasındaki süre (sn)
 const KITTEN_SPEED = 15;
-const PERSON_SPEED = 16;
+const PERSON_SPEED = 22; // yayaların adımıyla uyumlu: people.json fps 5 × ~4,5 px/kare (¾ boy)
 const PERSON_GAP = [14, 32]; // yoldan geçenler arası (sn)
 const BAG_CHANCE = 0.3;
 const DOG_SPEED = 26;
@@ -752,13 +752,13 @@ export function createScene(canvas, assets) {
       const pf = PEOPLE.frame;
       for (const p of people) {
         const img = assets.people[p.id];
-        const frame = Math.floor(p.t * 6) % pf.count;
+        const frame = Math.floor(p.t * (pf.fps ?? 6)) % pf.count;
         drawables.push({ y: lane, draw: () => {
-          drawSprite(img, frame, p.x, lane, pf.w, pf.h, pf.h - 1, p.dir);
+          drawSprite(img, frame, p.x, lane, pf.w, pf.h, pf.h - 1, p.dir, pf.scale ?? 1);
           if (p.bag && !p.used) {
             // poşetin üstünde parlayan kalp: dokunulabilir olduğunu gösterir
             ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p.t * 6);
-            drawHeart(ctx, Math.round(p.x), lane - pf.h - 6);
+            drawHeart(ctx, Math.round(p.x), lane - Math.round(pf.h * (pf.scale ?? 1)) - 6);
             ctx.globalAlpha = 1;
           }
         } });
@@ -798,7 +798,7 @@ export function createScene(canvas, assets) {
       const lane = VENUE_LAYOUT[venue ?? 'sokak'].lane.y;
       for (const p of people) {
         if (!p.bag || p.used) continue;
-        if (Math.abs(p.x - x) <= 12 && y >= lane - PEOPLE.frame.h - 10 && y <= lane + 3) {
+        if (Math.abs(p.x - x) <= 12 && y >= lane - PEOPLE.frame.h * (PEOPLE.frame.scale ?? 1) - 10 && y <= lane + 3) {
           p.used = true;
           for (let i = 0; i < 4; i++) hearts.push({ x: p.x + rand(-6, 6), y: lane - 30 - i * 3, t: -i * 0.12 });
           for (let i = 0; i < 12; i++) puffs.push({ x: p.x + p.dir * 6, y: lane - 16, vx: rand(-20, 20), vy: rand(-30, -5), t: 0, c: i % 2 ? '#c9934f' : '#8a5a2b' });
