@@ -57,10 +57,11 @@ export function stageKey(state, breed) {
   return s >= MAX_STARS ? 'stage.adult' : s >= 2 ? 'stage.young' : 'stage.baby';
 }
 
-/** Oran yüzdesi; Türkçede yüzde işareti başta ve ondalık virgül: %68,2 / 68.2% */
+/** Oran yüzdesi; Türkçede yüzde işareti başta; İngilizce dışında ondalık virgül: %68,2 / 68.2% / 68,2% */
 export function formatPct(lang, fraction) {
   const v = (fraction * 100).toFixed(1);
-  return lang === 'tr' ? `%${v.replace('.', ',')}` : `${v}%`;
+  if (lang === 'tr') return `%${v.replace('.', ',')}`;
+  return lang === 'en' ? `${v}%` : `${v.replace('.', ',')}%`;
 }
 
 /** 0–5 yıldız sırası: dolu yıldızlar parlak, boşlar sönük. */

@@ -58,6 +58,7 @@ export function createScene(canvas, assets) {
   let venue = null;
   const cats = new Map(); // breedId → {x, y, dir, target, anim, t, frame, until}
   const hearts = [];
+  let reacts = 0; // dokunuşla sevilme sayısı (test)
   const bounces = new Map(); // eşya kimliği → geliştirme zıplamasının süresi (sn)
   const puffs = []; // eşya alınınca çıkan toz
   const kittens = new Map(); // anahtar → {breed, x, y, dir, target, anim, ..., leaving}
@@ -920,7 +921,10 @@ export function createScene(canvas, assets) {
       for (let i = 0; i < 3; i++) hearts.push({ x: cat.x + rand(-6, 6), y: cat.y - 2 * h - 4, t: -i * 0.12 });
     },
 
+    debugReacts() { return reacts; },
+
     react(breedId) {
+      reacts += 1;
       const cat = cats.get(breedId);
       if (!cat || (cat.phase && cat.phase !== 'perched' && cat.phase !== 'atItem')) return;
       if (cat.phase === 'atItem') { pushTapHeart(cat); return; } // yemeğini bırakmaz

@@ -1,5 +1,5 @@
 import { el } from './dom.js';
-import { t } from '../core/i18n.js';
+import { t, LANGS } from '../core/i18n.js';
 
 export function createSettings(root, { onSound, onLang, onReset, onResetLayout, onCheat }) {
   let key = '';
@@ -11,10 +11,9 @@ export function createSettings(root, { onSound, onLang, onReset, onResetLayout, 
       root.replaceChildren(
         el('div.setting', {}, el('span', {}, t(lang, 'settings.sound')),
           el(`button.toggle${state.settings.sound ? '' : '.off'}`, { onClick: () => onSound(!state.settings.sound) }, t(lang, state.settings.sound ? 'on' : 'off'))),
-        el('div.setting', {}, el('span', {}, t(lang, 'settings.lang')),
-          el('div.seg', {},
-            el(`button${lang === 'tr' ? '.active' : ''}`, { onClick: () => onLang('tr') }, 'Türkçe'),
-            el(`button${lang === 'en' ? '.active' : ''}`, { onClick: () => onLang('en') }, 'English'))),
+        el('div.setting.lang-setting', {}, el('span', {}, t(lang, 'settings.lang')),
+          el('div.seg.lang-seg', {}, ...LANGS.map(([code, name]) =>
+            el(`button${lang === code ? '.active' : ''}`, { 'data-lang': code, onClick: () => onLang(code) }, name)))),
         ...(onCheat ? // test paneli yalnızca main.js onCheat verince (TEST_TOOLS)
            [el('div.setting.cheat', {}, el('span', {}, 'Test'),
           el('div.seg', {}, ...[['+1K', 1e3], ['+1M', 1e6], ['+1B', 1e9], ['×10', 'x10'], ['+1 pati', 'paw'], ['günü ilerlet', 'day'], ['altın kedi çağır', 'golden'], ['+5 bedava sepet', 'basket']].map(([label, v]) =>
