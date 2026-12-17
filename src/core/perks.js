@@ -22,13 +22,16 @@ export const PERKS = {
 
 const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
 
+/** Verilen yıldızda bir cinsin üretim bonusu (kesir). */
+export function bonusFor(id, stars = 0) {
+  const b = BREED_BY_ID[id];
+  return b ? RARITY_BONUS[b.rarity] * (1 + STAR_STEP * Math.min(5, stars || 0)) : 0;
+}
+
 /** Bir cinsin şu anki üretim bonusu (kesir); sahip değilse 0. `owned: false` ile kilitli kart için 0★ değeri. */
 export function breedBonus(state, id, { owned = true } = {}) {
-  const b = BREED_BY_ID[id];
-  if (!b) return 0;
-  if (owned && !state.breeds?.includes(id)) return 0;
-  const stars = owned ? Math.min(5, state.stars?.[id] || 0) : 0;
-  return RARITY_BONUS[b.rarity] * (1 + STAR_STEP * stars);
+  if (!owned) return bonusFor(id, 0);
+  return state.breeds?.includes(id) ? bonusFor(id, state.stars?.[id]) : 0;
 }
 
 /** Bütün cinslerin üretim çarpanı: 1 + Σ bonus. */

@@ -308,6 +308,13 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 .album-stage { font-size: 15px; color: var(--muted); line-height: 1.1; padding-bottom: 2px; }
 .album-pool { font-size: 15px; color: var(--muted); line-height: 1.1; padding-bottom: 2px; overflow-wrap: anywhere; }
 .album-pool.in { color: var(--ok); }
+.album-reward { font-size: 15px; color: var(--ok); line-height: 1.1; }
+.album-perk { font-size: 14px; color: var(--gold); line-height: 1.1; padding-bottom: 2px; overflow-wrap: anywhere; }
+.album-perk-locked { color: var(--muted); }
+.bo-reward { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px; animation: reward-pop .35s steps(4) both .15s; }
+.bo-reward-prod { font-size: 28px; font-weight: 700; color: var(--ok); text-shadow: var(--px-outline); }
+.bo-reward-perk { font-size: 22px; color: var(--gold); text-shadow: var(--px-outline); text-align: center; }
+@keyframes reward-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 .album-bonus { text-align: center; color: var(--ok); font-size: 18px; font-weight: 700; margin: 12px 0 4px; }
 .ach-title { text-align: center; color: var(--gold); font-weight: 700; font-size: 19px; margin: 4px 0 6px; text-shadow: 0 2px 0 var(--out); }

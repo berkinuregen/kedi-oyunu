@@ -4,7 +4,8 @@ import { colonyMultiplier } from '../core/economy.js';
 import { ACHIEVEMENTS } from '../core/achievements.js';
 import { VENUES } from '../data/items.js';
 import { stageKey, starRow } from './basket.js';
-import { totalStars } from '../core/basket.js';
+import { breedProdMult } from '../core/perks.js';
+import { rewardText, perkText } from './basket.js';
 
 export function createAlbum(root, breeds, manifest) {
   let key = '';
@@ -32,13 +33,17 @@ export function createAlbum(root, breeds, manifest) {
               sprite,
               el('div.album-name', {}, t(lang, `breed.${b.id}`)),
               starRow(state.stars?.[b.id] || 0, '.album-stars'),
-              el('div.album-stage', {}, t(lang, stageKey(state, b.id))));
+              el('div.album-stage', {}, t(lang, stageKey(state, b.id))),
+              el('div.album-reward', {}, rewardText(lang, b.id, state.stars?.[b.id] || 0)),
+              perkText(lang, b.id) ? el('div.album-perk', {}, perkText(lang, b.id)) : null);
           }
           const inPool = VENUES.indexOf(b.pool) <= VENUES.indexOf(state.venue);
           return el(`div.album-card.album-locked.r-${b.rarity}`, { 'data-breed': b.id },
             sprite,
             el(`div.album-name.rarity-text.r-${b.rarity}`, {}, t(lang, `rarity.${b.rarity}`)),
-            el(`div.album-pool${inPool ? '.in' : ''}`, {}, inPool ? t(lang, 'album.inPool') : t(lang, 'album.poolAt', { venue: t(lang, `venue.${b.pool}`) })));
+            el(`div.album-pool${inPool ? '.in' : ''}`, {}, inPool ? t(lang, 'album.inPool') : t(lang, 'album.poolAt', { venue: t(lang, `venue.${b.pool}`) })),
+            el('div.album-reward', {}, rewardText(lang, b.id, 0)),
+            perkText(lang, b.id) ? el('div.album-perk.album-perk-locked', {}, t(lang, 'perk.hidden')) : null);
         })),
         el('div.album-bonus', {}, t(lang, 'achievements.bonus', { p: albumBonusPct(state) })),
         el('div.ach-title', {}, t(lang, 'achievements.title', { k: state.achievements.length, n: ACHIEVEMENTS.length })),
@@ -55,8 +60,7 @@ export function createAlbum(root, breeds, manifest) {
   };
 }
 
-/** Albümden gelen toplam üretim bonusu (başarımlar × cinsler × sepet yıldızları), yüzde olarak. */
+/** Albümden gelen toplam üretim bonusu (başarımlar × cins bonusları), yüzde olarak. */
 export function albumBonusPct(state) {
-  const stars = totalStars(state);
-  return Math.round(((1 + 0.02 * state.achievements.length) * (1 + 0.01 * state.breeds.length) * (1 + 0.005 * stars) - 1) * 100);
+  return Math.round(((1 + 0.02 * state.achievements.length) * breedProdMult(state) - 1) * 100);
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pityLabel, stageKey, formatPct, albumBadge, growLabel } from '../src/ui/basket.js';
+import { pityLabel, stageKey, formatPct, albumBadge, growLabel, rewardText, perkText, pctInt } from '../src/ui/basket.js';
 import { albumBonusPct } from '../src/ui/album.js';
 import { createState } from '../src/core/state.js';
 
@@ -29,10 +29,24 @@ describe('sepet arayüzü yardımcıları', () => {
     expect(albumBadge(make({ basket: { paid: 0, free: 3, pity: 0 } }))).toBe('3');
     expect(albumBadge(make({ basket: { paid: 0, free: 140, pity: 0 } }))).toBe('99+');
   });
-  it('albüm bonusu yıldız terimini de içerir (+%0,5 her yıldız)', () => {
-    const s = make({ breeds: ['sarman', 'siyah'], achievements: ['a'], stars: { sarman: 4, siyah: 2 } });
-    expect(albumBonusPct(s)).toBe(Math.round((1.02 * 1.02 * 1.03 - 1) * 100));
-    expect(albumBonusPct(make({ stars: { sarman: 5 } }))).toBe(Math.round((1.01 * 1.025 - 1) * 100)); // 1 cins
+  it('albüm bonusu başarım × cins bonuslarıdır', () => {
+    const s = make({ breeds: ['sarman', 'siyam'], achievements: ['a'], stars: { sarman: 5, siyam: 0 } });
+    expect(albumBonusPct(s)).toBe(Math.round((1.02 * (1 + 0.03 * 2 + 0.06) - 1) * 100));
+  });
+  it('ödül metni: nadirlik ve yıldıza göre üretim bonusu', () => {
+    expect(rewardText('tr', 'sarman', 0)).toBe('+%3 üretim');
+    expect(rewardText('en', 'altin', 5)).toBe('+70% production');
+    expect(pctInt('tr', 0.072)).toBe('%7');
+  });
+  it('özellik metni: yaygın cinste yok, nadirde değeriyle', () => {
+    expect(perkText('tr', 'sarman')).toBeNull();
+    expect(perkText('tr', 'siyam')).toBe('Dokunuşlar ×2');
+    expect(perkText('tr', 'cikolata')).toBe('Sepetler %15 ucuz');
+    expect(perkText('en', 'inci')).toBe('Places 20% cheaper');
+    expect(perkText('tr', 'rusmavisi')).toBe('Yeni kedi garantisi 7. sepette');
+  });
+  it('Rus Mavisi garanti sayacını kısaltır', () => {
+    expect(pityLabel(make({ breeds: ['sarman', 'rusmavisi'], basket: { paid: 0, free: 0, pity: 0 } }), 'tr')).toBe('Yeni kedi garantisine 7 sepet');
   });
   it('büyüme etiketi: eski yetişkinde boy değişmez, yıldız kazanıldı yazar', () => {
     expect(growLabel('tr', 3, false)).toBe('Büyüdü! ★3');

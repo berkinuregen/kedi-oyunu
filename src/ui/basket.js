@@ -5,12 +5,30 @@ import { el, assetUrl, icon, withIcons } from './dom.js';
 import { showModal } from './modal.js';
 import { t } from '../core/i18n.js';
 import { formatNumber } from '../core/format.js';
-import { pityAt } from '../core/perks.js';
+import { pityAt, bonusFor, PERKS } from '../core/perks.js';
 import { RARITIES, MAX_STARS, basketOdds, basketPool, basketPrice } from '../core/basket.js';
 
 const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
 
 // ---------- saf yardımcılar (birim testli) ----------
+
+/** Tam sayı yüzde, dile göre: %7 / 7% */
+export function pctInt(lang, fraction) {
+  const n = Math.round(fraction * 100);
+  return lang === 'tr' ? `%${n}` : `${n}%`;
+}
+
+/** "+%7 üretim": cinsin verilen yıldızdaki üretim bonusu. */
+export function rewardText(lang, breed, stars = 0) {
+  return t(lang, 'reward.prod', { p: pctInt(lang, bonusFor(breed, stars)) });
+}
+
+/** Cinsin özelliği ("Dokunuşlar ×2") ya da özelliği yoksa null. */
+export function perkText(lang, breed) {
+  const perk = PERKS[breed];
+  if (!perk) return null;
+  return t(lang, `perk.${perk.kind}`, { v: perk.value, p: pctInt(lang, perk.value) });
+}
 
 /** Garanti sayacı yazısı: kaç sepet sonra yeni kedi kesin? Havuzda yeni kedi kalmadıysa garanti yok. */
 export function pityLabel(state, lang) {
@@ -115,7 +133,7 @@ export function showOdds(state, lang) {
     extra: el('div.odds-extra', {},
       el('div.odds-pity', {},
         el('div.odds-pity-title', {}, t(lang, 'odds.pityTitle')),
-        el('p', {}, t(lang, 'odds.pityBody')),
+        el('p', {}, t(lang, 'odds.pityBody', { a: pityAt(state), b: pityAt(state) + 1 })),
         el('div.odds-pity-count', {}, pityLabel(state, lang))),
       el('div.odds-list', {}, rows),
       el('p.odds-stars', {}, ...withIcons(t(lang, 'odds.stars')))),
@@ -179,6 +197,13 @@ export async function showOpening({ roll, lang, legacy = false, cats, catManifes
     : roll.isNew
       ? [el('div.bo-status.new', {}, t(lang, 'basket.new')), el('div.bo-note', {}, t(lang, 'basket.newNote'))]
       : [el('div.bo-status.grew', {}, ...withIcons(growLabel(lang, roll.stars, legacy)))];
+  // ödül: yeni cinste üretim bonusu + özellik, tekrar çıkışta ★ ile büyüyen bonus
+  if (!(roll.refund > 0)) {
+    const perk = roll.isNew ? perkText(lang, roll.breed) : null;
+    status.push(el('div.bo-reward', {},
+      el('div.bo-reward-prod', {}, rewardText(lang, roll.breed, roll.stars)),
+      perk ? el('div.bo-reward-perk', {}, `★ ${perk}`) : null));
+  }
   const info = el('div.bo-info', {},
     el(`div.bo-rarity.rarity-chip.r-${r}`, { 'data-rarity': r }, t(lang, `rarity.${r}`)),
     el('div.bo-name', {}, t(lang, `breed.${roll.breed}`)),

@@ -14,7 +14,7 @@ import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { openBasket, grantFreeBaskets } from './core/basket.js';
-import { frenzyMs, goldenPerFree } from './core/perks.js';
+import { frenzyMs, goldenPerFree, pawRate } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
 /** Altın kedi coşkusunun süresi (ms). */
@@ -295,12 +295,12 @@ export function tapRow(state, lang) {
 /** Sahiplendirme kartı: alınabilir pati, şimdiki bonus ve sonraki pati için kalan kazanç. */
 export function adoptRow(state, lang) {
   const gain = pawsAvailable(state);
-  const bonusPct = Math.round(10 * (state.paws || 0));
+  const bonusPct = Math.round(100 * pawRate(state) * (state.paws || 0));
   return {
     gain,
     enabled: gain > 0,
     bonusPct,
-    newBonusPct: Math.round(10 * ((state.paws || 0) + gain)),
+    newBonusPct: Math.round(100 * pawRate(state) * ((state.paws || 0) + gain)),
     remaining: Math.max(0, nextPawAt(state) - state.lifetimeEarned),
     title: t(lang, 'adopt.title'),
   };

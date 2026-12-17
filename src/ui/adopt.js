@@ -1,4 +1,5 @@
 import { el, icon, withIcons } from './dom.js';
+import { pawRate } from '../core/perks.js';
 import { formatNumber } from '../core/format.js';
 import { adoptRow } from '../game.js';
 import { t } from '../core/i18n.js';
@@ -19,7 +20,7 @@ export function createAdoptCard({ onAdopt }) {
         ? t(lang, 'adopt.gain', { n: formatNumber(r.gain), p: r.bonusPct })
         : t(lang, 'adopt.next', { n: formatNumber(r.remaining) });
       if (gain.dataset.text !== g) { gain.dataset.text = g; gain.replaceChildren(...withIcons(g)); }
-      hint.textContent = t(lang, 'adopt.hint');
+      hint.textContent = t(lang, 'adopt.hint', { p: Math.round(100 * pawRate(state)) });
       btn.textContent = t(lang, 'adopt.button');
       btn.disabled = !r.enabled;
       node.classList.toggle('dim', !r.enabled);
