@@ -604,7 +604,7 @@ test('sahiplendirince eşya ikonu kademe 0a döner', async ({ page }) => {
 });
 
 test('kademe görseli 404 verirse mağaza, kart ve bildirim ikonu kademe 0a düşer', async ({ page }) => {
-  await page.route('**/items/bowl-t1.png', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route('**/items/bowl-t1.png*', (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto('/');
   await sceneSettled(page);
   await page.evaluate(() => { const g = window.__kedi.game; g.state.items.bowl = 10; g.addPurrs(1000); });
