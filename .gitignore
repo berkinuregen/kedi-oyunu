@@ -11,3 +11,5 @@ assets-src/girlypixels-cats/
 # Ondan derlenen görseller de repoya girmez; yayında gizli kedi-oyunu-assets reposundan gelir (npm run assets:push)
 public/assets/cats/
 public/favicon.png
+assets-src/pixel-dogs/
+public/assets/dogs/

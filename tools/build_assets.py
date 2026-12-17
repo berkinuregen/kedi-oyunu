@@ -1504,46 +1504,24 @@ PEOPLE = [("01", False), ("02", False), ("03", False), ("04", False), ("05", Fal
 
 
 # ---------------------------------------------------------------- köpekler
-DW, DH = 30, 22  # kare; ayak y=21, sağa bakar
-DOGS = [
-    # (gövde, koyu, kulak, kuyruk kıvrık mı, benek)
-    ((196, 140, 80), (150, 100, 55), (120, 75, 40), True, None),
-    ((240, 236, 228), (200, 195, 188), (90, 70, 60), False, (90, 70, 60)),
-    ((60, 55, 55), (35, 32, 32), (35, 32, 32), False, None),
-]
-
-
-def dog_frame(dog, phase):
-    body, dark, ear, curly, spot = dog
-    im = Image.new("RGBA", (DW, DH)); d = ImageDraw.Draw(im)
-    # bacaklar: dört ayak, adımda öne/arkaya
-    for x, off, col in [(7, -phase, dark), (10, phase, body), (19, phase, dark), (22, -phase, body)]:
-        R(d, x + off, 14, 2, 7, col); R(d, x + off, 20, 3, 1, (40, 30, 30))
-    # gövde
-    R(d, 6, 9, 19, 7, body); R(d, 7, 15, 17, 1, dark)
-    if spot:
-        R(d, 11, 9, 5, 4, spot); R(d, 19, 11, 3, 3, spot)
-    # kuyruk
-    if curly:
-        R(d, 3, 6, 3, 2, body); R(d, 3, 8, 2, 2, body); R(d, 5, 9, 2, 1, body)
-    else:
-        R(d, 2, 8 - (1 if phase else 0), 5, 2, body)
-    # kafa, burun, kulak, göz
-    R(d, 23, 4, 7, 7, body); R(d, 28, 8, 2, 3, body); R(d, 29, 8, 1, 1, (30, 25, 25))
-    R(d, 22, 3, 3, 6, ear)
-    im.putpixel((27, 6), (30, 25, 25, 255))
-    R(d, 26, 11, 2, 1, (220, 90, 100)) if phase == 0 else None  # dil
-    return im
+# Benvictus "Pixel Dogs" (ücretsiz, ticari kullanım serbest, atıf istiyor; yeniden dağıtım
+# izni açık değil → ham paket ve derlenmiş köpekler gizli repoda, bkz. assets/LISANSLAR.md)
+DOG_PACK = ROOT / "assets-src" / "pixel-dogs"
+DW, DH, DFRAMES, DWALK_ROW = 64, 48, 8, 4  # paket karesi; ayak y=47, sağa bakar; 5. satır yürüyüş
+DOG_FPS = 12  # yürürken yere basan ayak kare başına ~2,5 px geri kayar; ¾ boyda ~1,9 px → 22 px/sn
+DOGS = ["00", "02", "04", "08", "12", "14", "16", "20"]  # kahve, turuncu, gri, kızıl, beyaz-kahve, koyu, gri-beyaz, açık kahve
 
 
 def build_dogs():
     out = PUB / "dogs"; out.mkdir(parents=True, exist_ok=True)
-    for i, dog in enumerate(DOGS):
-        strip_im = Image.new("RGBA", (DW * 4, DH))
-        for k, ph in enumerate((0, 1, 0, -1)):
-            strip_im.paste(dog_frame(dog, ph), (k * DW, 0))
-        strip_im.save(out / f"{i}.png")
-    return {"frame": {"w": DW, "h": DH, "count": 4}, "dogs": list(range(len(DOGS)))}
+    for i, name in enumerate(DOGS):
+        sheet = Image.open(DOG_PACK / f"Dogs-Remastered-{name}.png").convert("RGBA")
+        assert sheet.size == (DW * DFRAMES, DH * 9), (name, sheet.size)
+        sheet.crop((0, DWALK_ROW * DH, DW * DFRAMES, (DWALK_ROW + 1) * DH)).save(out / f"{i}.png")
+    for old in out.glob("*.png"):
+        if int(old.stem) >= len(DOGS):
+            old.unlink()
+    return {"frame": {"w": DW, "h": DH, "count": DFRAMES, "fps": DOG_FPS, "scale": 0.75}, "dogs": list(range(len(DOGS)))}
 
 
 def build_people():

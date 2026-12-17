@@ -223,6 +223,11 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - Sahnede ¾ boy (48 px) çizilir; tuval ekran çözünürlüğünde olduğu için piksel kaybı yok. Adım hızı: 5 kare/sn, yürüyüş 22 px/sn (ayak kaymasın diye adım uzunluğundan hesaplandı).
 - Poşetli yaya artık elinde sepet taşıyan kişi (`010.png`); dokununca kedilere mama atar.
 
+## Yoldan geçen köpekler (2026-12-18)
+- Benvictus "Pixel Dogs" (ücretsiz, ticari kullanım serbest, atıflı): 8 renk köpek, 64×48 kare, 8 karelik yürüyüş. Kodla çizilen 3 köpeğin yerini aldı.
+- Sahnede ¾ boy; adım 12 kare/sn, yürüyüş 22 px/sn (yayalarla aynı hızda, ayak kaymaz).
+- Yeniden dağıtım izni açık olmadığından kediler gibi gizli repoda (`npm run assets:push`).
+
 ## Claude'un kararları (değiştirilebilir)
 
 - Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.

@@ -139,7 +139,7 @@
   "settings.resetLayout": "Reset item layout",
   "settings.reset": "Reset progress",
   "settings.resetConfirm": "Delete all progress? This cannot be undone.",
-  "settings.credits": "Cat art: girlypixels (girlypixels.itch.io). Effects: cs5475 (CC0). Font: Jersey 15 (OFL).",
+  "settings.credits": "Cat art: girlypixels (girlypixels.itch.io). Dogs: Benvictus (benvictus.itch.io). Pedestrians: panhandler. Effects: cs5475 (CC0). Font: Jersey 15 (OFL).",
   "on": "On",
   "off": "Off",
   "effect.each": "+{n} purrs/sec each",

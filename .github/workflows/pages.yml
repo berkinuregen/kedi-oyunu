@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Lisanslı kedi görselleri gizli repoda (lisans yeniden dağıtımı yasaklıyor, bkz. assets/LISANSLAR.md)
+      # Lisanslı kedi ve köpek görselleri gizli repoda (lisans yeniden dağıtımı yasaklıyor, bkz. assets/LISANSLAR.md)
       - uses: actions/checkout@v4
         with:
           repository: berkinuregen/kedi-oyunu-assets
@@ -25,6 +25,8 @@ jobs:
       - run: |
           mkdir -p public/assets/cats
           cp -R _lisansli/cats/. public/assets/cats/
+          mkdir -p public/assets/dogs
+          cp -R _lisansli/dogs/. public/assets/dogs/
           cp _lisansli/favicon.png public/favicon.png
           rm -rf _lisansli
       - uses: actions/setup-node@v4
