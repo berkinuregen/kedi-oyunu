@@ -3,7 +3,7 @@ import { placeItem, resetPlacements } from './core/placements.js';
 import { ITEMS, VENUES, itemsOfVenue } from './data/items.js';
 import { createState, serialize, deserialize } from './core/state.js';
 import {
-  productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, itemCost, isVenueOpen, itemMultiplier, MILESTONES,
+  productionPerSec, tapValue, buyItem, buyTapUpgrade, earn, isVenueOpen, itemMultiplier, MILESTONES, bulkCost, buyCount,
 } from './core/economy.js';
 import { formatNumber } from './core/format.js';
 import { checkUnlocks, moveVenue, nextVenue, venueCost } from './core/progress.js';
@@ -127,19 +127,23 @@ export function createGame({ storage, now, rng = Math.random }) {
       return amount;
     },
 
-    buy(itemId) {
-      if (!buyItem(game.state, itemId)) return false;
-      emit('purchase', itemId);
-      game.unlocks();
-      if (shouldBirth(game.state.items[itemId])) {
-        const breeds = game.state.breeds;
-        const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen);
-        if (kitten) {
-          game.state.stats.kittensBorn += 1;
-          emit('kitten', kitten);
-          game.unlocks();
+    /** n tane alır (toplu alım: ya hepsi ya hiçbiri); her 10. alımdaki yavru tek tek doğar. */
+    buy(itemId, n = 1) {
+      const item = ITEMS.find((i) => i.id === itemId);
+      if (!item || n < 1 || game.state.purrs < bulkCost(item, game.state.items[itemId] || 0, n)) return false;
+      for (let k = 0; k < n; k++) {
+        if (!buyItem(game.state, itemId)) break;
+        if (shouldBirth(game.state.items[itemId])) {
+          const breeds = game.state.breeds;
+          const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen);
+          if (kitten) {
+            game.state.stats.kittensBorn += 1;
+            emit('kitten', kitten);
+          }
         }
       }
+      emit('purchase', itemId);
+      game.unlocks();
       return true;
     },
 
@@ -253,15 +257,17 @@ export function venueRow(state, lang) {
 }
 
 /** Eşya listesinin ekranda gösterilecek hali: güncel mekânın eşyaları ve sonraki mekânın kendi eşyaları (kilitli). */
-export function shopRows(state, lang) {
+export function shopRows(state, lang, mode = 1) {
   const next = VENUES[VENUES.indexOf(state.venue) + 1];
   const preview = next ? itemsOfVenue(next).filter((i) => i.base === i.id) : [];
   return [...itemsOfVenue(state.venue), ...preview].map((item) => {
     const owned = state.items[item.id] || 0;
-    const cost = itemCost(item, owned);
+    const count = buyCount(item, owned, state.purrs, mode);
+    const cost = bulkCost(item, owned, count);
     const locked = !isVenueOpen(state, item.venue);
     return {
       id: item.id,
+      count,
       name: t(lang, `item.${item.id}.name`),
       desc: t(lang, `item.${item.id}.desc`),
       owned,

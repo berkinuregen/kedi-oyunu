@@ -55,7 +55,7 @@ async function start() {
   const hud = createHud(document.getElementById('hud'));
   const tapRate = createTapRate(); // anlık dokunuş mırlaması (HUD)
   const shop = createShop(document.getElementById('tab-items'), {
-    onBuy: (id, ev) => { if (game.buy(id)) celebrate(ev); },
+    onBuy: (id, n, ev) => { if (game.buy(id, n)) celebrate(ev); },
     onBuyUpgrade: (id, ev) => { if (game.buyUpgrade(id)) celebrate(ev); },
     onBuyTap: (ev) => { if (game.buyTap()) celebrate(ev); },
     onAdopt: () => confirmAdopt(),

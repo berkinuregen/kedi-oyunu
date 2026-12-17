@@ -3,6 +3,7 @@ import { ITEMS } from '../src/data/items.js';
 import {
   itemCost, itemMultiplier, productionPerSec, tapValue, tapUpgradeCost,
   canBuyItem, buyItem, buyTapUpgrade, earn, globalMultiplier, FRENZY_MULT,
+  bulkCost, maxAffordable, buyCount,
 } from '../src/core/economy.js';
 import { makeState } from './helpers.js';
 import { availableUpgrades } from '../src/core/upgrades.js';
@@ -112,3 +113,23 @@ describe('ekonomi', () => {
   });
 });
 
+
+describe('toplu alım', () => {
+  const item = { baseCost: 100 };
+  it('bulkCost tek tek alımların toplamına eşit', () => {
+    let sum = 0;
+    for (let k = 0; k < 10; k++) sum += 100 * 1.15 ** (3 + k);
+    expect(bulkCost(item, 3, 10)).toBeCloseTo(sum, 6);
+    expect(bulkCost(item, 3, 0)).toBe(0);
+  });
+  it('maxAffordable sınırda doğru sayar', () => {
+    const exact = bulkCost(item, 0, 7);
+    expect(maxAffordable(item, 0, exact)).toBe(7);
+    expect(maxAffordable(item, 0, exact - 0.01)).toBe(6);
+    expect(maxAffordable(item, 0, 99)).toBe(0);
+  });
+  it('buyCount: max en az 1, sayı kipi olduğu gibi', () => {
+    expect(buyCount(item, 0, 0, 'max')).toBe(1);
+    expect(buyCount(item, 0, 1e9, 10)).toBe(10);
+  });
+});

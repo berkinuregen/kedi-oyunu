@@ -439,3 +439,20 @@ describe('inceleme düzeltmeleri (2026-12-18)', () => {
     expect(g.state.kittens).toEqual([]);
   });
 });
+
+describe('toplu alım (oyun)', () => {
+  it('buy(id, 10) on tane alır, parası yetmezse hiç almaz; her 10. alımda yavru doğar', () => {
+    const g = gameWith({ purrs: 1e9 });
+    expect(g.buy('bowl', 10)).toBe(true);
+    expect(g.state.items.bowl).toBe(10);
+    expect(g.state.kittens.length).toBe(1);
+    g.state.purrs = 1;
+    expect(g.buy('bowl', 10)).toBe(false);
+    expect(g.state.items.bowl).toBe(10);
+  });
+  it('shopRows max kipinde alınabilecek adedi ve toplam fiyatı verir', () => {
+    const r = shopRows(makeState({ purrs: 1e6 }), 'tr', 'max').find((x) => x.id === 'bowl');
+    expect(r.count).toBeGreaterThan(10);
+    expect(r.affordable).toBe(true);
+  });
+});

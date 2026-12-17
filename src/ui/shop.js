@@ -6,11 +6,17 @@ import { t } from '../core/i18n.js';
 import { itemArt } from '../data/items.js';
 import { createAdoptCard } from './adopt.js';
 
+const BUY_MODES = [1, 10, 'max'];
+
 export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMoveVenue }) {
   const adoptCard = createAdoptCard({ onAdopt });
   let key = '';
   let rows = {};
   let tapRow = null;
+  let modeBar = null;
+  let mode = 1; // toplu alım kipi
+  const rowCount = {}; // satır → şu an alınacak adet
+
   let venueNode = null; // sıradaki mekân satırı (otelde yok)
   let strip = null;
   let stripKey = '';
@@ -45,9 +51,13 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMov
       venueNode = rowNode({ art, onClick: (e) => onMoveVenue(e) });
       venueNode.node.classList.add('venue-row');
     }
+    // toplu alım kipi: ×1 / ×10 / Max (yalnızca arayüzde, kayda yazılmaz)
+    modeBar = el('div.seg.buy-mode', {}, ...BUY_MODES.map((m) =>
+      el('button', { 'data-mode': String(m), onClick: () => { mode = m; } }, m === 'max' ? t(lang, 'buy.max') : `×${m}`)));
+    root.append(modeBar);
     rows = {};
-    for (const r of shopRows(state, lang)) {
-      rows[r.id] = rowNode({ src: assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0)), refSrc: assetUrl(itemArt(r.id, 0)), onClick: (e) => onBuy(r.id, e) });
+    for (const r of shopRows(state, lang, mode)) {
+      rows[r.id] = rowNode({ src: assetUrl(itemArt(r.id, state.upgrades?.[r.id] || 0)), refSrc: assetUrl(itemArt(r.id, 0)), onClick: (e) => onBuy(r.id, rowCount[r.id] || 1, e) });
       root.append(rows[r.id].node);
     }
     // sıradaki mekân eşyaların altında: alınabilecek ilk eşya küçük ekranda da görünsün
@@ -109,13 +119,15 @@ export function createShop(root, { onBuy, onBuyTap, onBuyUpgrade, onAdopt, onMov
         venueNode.cost.textContent = formatNumber(vr.cost);
         venueNode.btn.disabled = !vr.affordable;
       }
-      for (const r of shopRows(state, lang)) {
+      modeBar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.mode === String(mode)));
+      for (const r of shopRows(state, lang, mode)) {
         const v = rows[r.id];
+        rowCount[r.id] = r.count;
         v.name.textContent = r.locked ? r.lockedLabel : r.name;
         v.desc.textContent = r.locked ? '' : r.effect;
         v.detail.textContent = r.locked ? '' : r.detail;
         v.owned.textContent = r.owned ? t(lang, 'owned', { n: r.owned }) : '';
-        v.cost.textContent = r.locked ? '' : formatNumber(r.cost);
+        v.cost.textContent = r.locked ? '' : (r.count > 1 ? `×${r.count} ` : '') + formatNumber(r.cost);
         v.btn.disabled = !r.affordable;
         v.node.classList.toggle('locked', r.locked);
         // geliştirme alınınca ikon yeni kademe görseline geçer

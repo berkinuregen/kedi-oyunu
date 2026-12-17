@@ -8,6 +8,28 @@ export function itemCost(item, owned) {
   return item.baseCost * COST_GROWTH ** owned;
 }
 
+/** n tanesinin toplam fiyatı (geometrik dizi): fiyat her alımda ×1,15. */
+export function bulkCost(item, owned, n) {
+  if (n <= 0) return 0;
+  return item.baseCost * COST_GROWTH ** owned * (COST_GROWTH ** n - 1) / (COST_GROWTH - 1);
+}
+
+/** Bu mırlamayla en çok kaç tane alınır. */
+export function maxAffordable(item, owned, purrs) {
+  const first = itemCost(item, owned);
+  if (!(purrs >= first)) return 0;
+  let n = Math.floor(Math.log(purrs * (COST_GROWTH - 1) / first + 1) / Math.log(COST_GROWTH));
+  // kayan nokta: sınırda bir eksik/fazla olabilir
+  while (n > 0 && bulkCost(item, owned, n) > purrs) n -= 1;
+  while (bulkCost(item, owned, n + 1) <= purrs) n += 1;
+  return n;
+}
+
+/** Alım kipine göre adet: 1, 10 ya da 'max' (en az 1; yetmiyorsa 1 tanesinin fiyatı gösterilir). */
+export function buyCount(item, owned, purrs, mode = 1) {
+  return mode === 'max' ? Math.max(1, maxAffordable(item, owned, purrs)) : mode;
+}
+
 export function itemMultiplier(owned) {
   return 2 ** MILESTONES.filter((m) => owned >= m).length;
 }
