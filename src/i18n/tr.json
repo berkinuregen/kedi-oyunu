@@ -158,7 +158,7 @@
   "adopt.title": "Kedileri Sahiplendir",
   "adopt.gain": "+{n} altın pati (şu an +%{p} üretim)",
   "adopt.next": "Bir sonraki pati için: ♥{n} daha",
-  "adopt.hint": "Kedilerini yeni evlere uğurla, altın pati kazan: her pati üretimi kalıcı +%{p} artırır.",
+  "adopt.hint": "Kedilerini yeni evlere uğurla, altın pati kazan: patiler üretimi ve dokunuşu kalıcı artırır (ilk pati +%{p}, sonrakiler giderek daha az).",
   "adopt.button": "Sahiplendir",
   "adopt.confirm.title": "Kedileri sahiplendirelim mi?",
   "adopt.confirm.gain": "+{n} altın pati kazanacaksın; üretimin toplam +%{p} olacak.",
@@ -282,5 +282,5 @@
   "perk.frenzyMult": "Coşku ×{v}",
   "perk.venueDiscount": "Mekânlar {p} ucuz",
   "perk.goldenFreq": "Altın kedi {v} kat sık gelir",
-  "perk.pawRate": "Altın pati başına +{p} üretim"
+  "perk.pawRate": "Altın pati bonusu +%50"
 }

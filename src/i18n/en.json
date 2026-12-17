@@ -158,7 +158,7 @@
   "adopt.title": "Rehome the Cats",
   "adopt.gain": "Golden paws +{n} (now +{p}% production)",
   "adopt.next": "Next paw: ♥{n} more",
-  "adopt.hint": "Send your cats to new homes and earn golden paws: each paw permanently adds +{p}% production.",
+  "adopt.hint": "Send your cats to new homes and earn golden paws: paws permanently boost production and taps (first paw +{p}%, each later one a bit less).",
   "adopt.button": "Rehome",
   "adopt.confirm.title": "Rehome the cats?",
   "adopt.confirm.gain": "Golden paws gained: +{n}. Your production bonus becomes +{p}%.",
@@ -282,5 +282,5 @@
   "perk.frenzyMult": "Frenzy ×{v}",
   "perk.venueDiscount": "Places {p} cheaper",
   "perk.goldenFreq": "Golden cat {v}× as often",
-  "perk.pawRate": "+{p} production per golden paw"
+  "perk.pawRate": "+50% golden paw bonus"
 }

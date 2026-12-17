@@ -25,7 +25,7 @@ describe('oyun', () => {
   it('resume aradaki süreyi bir kez sayar', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });
     const r = g.resume(T0 + 2 * 3600 * 1000);
-    expect(r.amount).toBeCloseTo(72_000 * 1.03);
+    expect(r.amount).toBeCloseTo(36_000 * 1.03); // çevrimdışı yarı hız
     expect(g.state.lastSeen).toBe(T0 + 2 * 3600 * 1000);
     expect(g.resume(T0 + 2 * 3600 * 1000).amount).toBe(0);
   });
@@ -363,7 +363,7 @@ describe('altın kedi ve coşku', () => {
     const g = gameWith(boxes());
     g.golden(T0);
     const r = g.resume(T0 + 20_000);
-    expect(r.amount).toBeCloseTo(200 * 1.03, 0); // 20 sn × 10/sn × tek cins; ×5 olsaydı 1000
+    expect(r.amount).toBeCloseTo(100 * 1.03, 0); // 20 sn × 10/sn × yarı hız × tek cins; ×5 olsaydı 500
   });
 });
 

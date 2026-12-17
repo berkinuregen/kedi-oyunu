@@ -17,7 +17,7 @@ export const PERKS = {
   bulut: { kind: 'frenzyMult', value: 7 },
   inci: { kind: 'venueDiscount', value: 0.20 },
   altin: { kind: 'goldenFreq', value: 2 },
-  kraliyet: { kind: 'pawRate', value: 0.15 },
+  kraliyet: { kind: 'pawRate', value: 0.45 }, // pati bonusu ×1,5
 };
 
 const BREED_BY_ID = Object.fromEntries(BREEDS.map((b) => [b.id, b]));
@@ -56,4 +56,7 @@ export const frenzyMult = (s) => perk(s, 'bulut') ?? 5;
 export const venueDiscount = (s) => perk(s, 'inci') ?? 0;
 /** Altın kedi arası bununla çarpılır. */
 export const goldenGapMult = (s) => 1 / (perk(s, 'altin') ?? 1);
-export const pawRate = (s) => perk(s, 'kraliyet') ?? 0.10;
+// Altın pati çarpanı 1 + oran × √pati (2026-12-18): doğrusal +%10/pati 30. günde üretimi 5e21'e
+// taşıyıp içeriği bir haftada bitiriyordu; karekök patiyi değerli tutar ama kaçmaz.
+export const pawRate = (s) => perk(s, 'kraliyet') ?? 0.3;
+export const pawMult = (s, paws = s.paws || 0) => 1 + pawRate(s) * Math.sqrt(Math.max(0, paws));
