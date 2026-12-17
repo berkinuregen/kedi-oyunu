@@ -375,6 +375,7 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 41px; color: var(--heart); background: var(--bg); z-index: 40; }
 /* iPhone açılış ekranıyla aynı resim, aynı boy ve yer: açılış kesintisiz görünür */
+#loading.hide { opacity: 0; pointer-events: none; transition: opacity .45s steps(5); }
 #loading img { width: 128px; height: auto; image-rendering: pixelated; }
 
 /* oranlar penceresi dar ekranda sığsın; sığmazsa Tamam düğmesi altta sabit kalır */

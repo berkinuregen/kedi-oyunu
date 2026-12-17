@@ -24,6 +24,20 @@ import { el, icon, assetUrl, pixelFit, setArtSrc } from './ui/dom.js';
 import PEOPLE from './data/people.json';
 
 const SAVE_EVERY_MS = 10_000;
+// açılış ekranı en az bu kadar görünür (oyun daha erken hazır olsa da), sonra yavaşça kaybolur;
+// otomatik testlerde beklenmez
+const SPLASH_MIN_MS = navigator.webdriver ? 0 : 1600;
+const SPLASH_FADE_MS = 450;
+
+function hideLoading() {
+  const node = document.getElementById('loading');
+  const wait = Math.max(0, SPLASH_MIN_MS - performance.now());
+  if (!SPLASH_MIN_MS) { node.remove(); return; }
+  setTimeout(() => {
+    node.classList.add('hide');
+    setTimeout(() => node.remove(), SPLASH_FADE_MS);
+  }, wait);
+}
 const OFFLINE_MODAL_MIN_SEC = 60;
 
 /** Ayarlardaki test paneli (hızlı para, pati, sepet…): geliştirmede ve VITE_TEST_TOOLS=1 ile derlenen test sitesinde. */
@@ -439,7 +453,7 @@ async function start() {
   refreshUi();
   fit();
   requestAnimationFrame(() => canvas.classList.add('animated')); // açılışta kaymadan yerine otursun
-  document.getElementById('loading').remove();
+  hideLoading();
   function frame(nowMs) {
     const dt = (nowMs - last) / 1000;
     last = nowMs;
