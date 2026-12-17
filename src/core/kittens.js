@@ -35,5 +35,5 @@ export function growKittens(state, now) {
 
 /** Poşetli yoldan geçene dokununca: 60 saniyelik üretim, en az 25. */
 export function passerbyBonus(state) {
-  return Math.max(PASSERBY_MIN, productionPerSec(state) * PASSERBY_SECONDS) * passerbyMult(state);
+  return Math.max(PASSERBY_MIN, productionPerSec(state, { frenzy: false }) * PASSERBY_SECONDS) * passerbyMult(state);
 }

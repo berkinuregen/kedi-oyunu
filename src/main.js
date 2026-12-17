@@ -355,15 +355,16 @@ async function start() {
   if (debugVenue) debugMoveTo(game, debugVenue);
 
   // kayıt
+  const LONG_GAP_SEC = 5;
+  let last = performance.now(); // döngünün son karesi (aşağıda)
   setInterval(() => game.save(Date.now()), SAVE_EVERY_MS);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) game.save(Date.now());
-    else welcome(game.resume(Date.now()));
+    else { last = performance.now(); welcome(game.resume(Date.now())); } // döngü süreyi ikinci kez saymasın
   });
   addEventListener('pagehide', () => game.save(Date.now()));
 
   // döngü
-  let last = performance.now();
   let uiTimer = 0;
   const refreshUi = () => {
     const l = lang();
@@ -388,7 +389,9 @@ async function start() {
   function frame(nowMs) {
     const dt = (nowMs - last) / 1000;
     last = nowMs;
-    game.tick(dt);
+    // ekran açıkken cihaz uyudu ya da döngü uzun süre durdu: kaçan süre "sen yokken" sayılır
+    if (dt > LONG_GAP_SEC) welcome(game.resume(Date.now()));
+    else game.tick(dt);
     scene.update(Math.min(dt, 0.1), game.state);
     scene.draw();
     uiTimer += dt;

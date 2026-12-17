@@ -1,6 +1,6 @@
-const UNITS = ['', 'K', 'M', 'B', 'T'];
+const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 
-/** Oyundaki sayıları kısa biçimde gösterir: 0.1, 15, 1.2K, 3.4M, 1.0e15 */
+/** Oyundaki sayıları kısa biçimde gösterir: 0.1, 15, 1.2K, 3.4M, 5.6Qa; 1e36 ve üstü 1.0e36 */
 export function formatNumber(n) {
   if (!Number.isFinite(n)) return '0';
   if (n < 10) {

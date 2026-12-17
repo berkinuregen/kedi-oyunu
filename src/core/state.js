@@ -1,4 +1,5 @@
 import { ITEMS, VENUES } from '../data/items.js';
+import BREEDS from '../data/breeds.json';
 import { ACHIEVEMENT_IDS } from './achievements.js';
 import { FREE_WELCOME, MAX_STARS } from './basket.js';
 import { renewTo } from './renew.js';
@@ -38,6 +39,9 @@ export function serialize(state) {
   return JSON.stringify(state);
 }
 
+// tanınmayan cins (yeniden adlandırma, sürüm geri alma) çizimde çökme yaratmasın diye yüklemede atılır
+const BREED_IDS = new Set(BREEDS.map((b) => b.id));
+
 const okNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Kayıt metnini oyun durumuna çevirir. Bozuk kayıt oyunu çökertmez: yeni oyun döner. */
@@ -71,12 +75,12 @@ export function deserialize(text, now) {
       }
     }
     if (Array.isArray(raw.breeds) && raw.breeds.every((b) => typeof b === 'string')) {
-      state.breeds = [...new Set(['sarman', ...raw.breeds])];
+      state.breeds = [...new Set(['sarman', ...raw.breeds])].filter((b) => BREED_IDS.has(b));
     }
     if ('kittens' in raw) {
       const ok = Array.isArray(raw.kittens) && raw.kittens.every((k) => k && typeof k.breed === 'string' && okNumber(k.born));
       if (!ok) throw new Error('kittens');
-      state.kittens = raw.kittens.slice(0, 3).map((k) => ({ breed: k.breed, born: k.born }));
+      state.kittens = raw.kittens.filter((k) => BREED_IDS.has(k.breed)).slice(0, 3).map((k) => ({ breed: k.breed, born: k.born }));
     }
     if ('upgrades' in raw) {
       const u = raw.upgrades;
@@ -106,12 +110,12 @@ export function deserialize(text, now) {
       if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error('stars');
       for (const [id, n] of Object.entries(st)) {
         if (!Number.isInteger(n) || n < 0 || n > MAX_STARS) throw new Error('stars');
-        state.stars[id] = n;
+        if (BREED_IDS.has(id)) state.stars[id] = n;
       }
     }
     if ('legacyAdult' in raw) {
       if (!Array.isArray(raw.legacyAdult) || !raw.legacyAdult.every((b) => typeof b === 'string')) throw new Error('legacyAdult');
-      state.legacyAdult = [...new Set(raw.legacyAdult)];
+      state.legacyAdult = [...new Set(raw.legacyAdult)].filter((b) => BREED_IDS.has(b));
     }
     if ('basket' in raw) {
       const b = raw.basket;
