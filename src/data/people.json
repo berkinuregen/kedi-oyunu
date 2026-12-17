@@ -1,8 +1,10 @@
 {
  "frame": {
-  "w": 20,
-  "h": 44,
-  "count": 4
+  "w": 64,
+  "h": 64,
+  "count": 8,
+  "fps": 5,
+  "scale": 0.75
  },
  "people": [
   {
@@ -31,10 +33,18 @@
   },
   {
    "id": 6,
-   "bag": true
+   "bag": false
   },
   {
    "id": 7,
+   "bag": false
+  },
+  {
+   "id": 8,
+   "bag": false
+  },
+  {
+   "id": 9,
    "bag": true
   }
  ],

@@ -7,8 +7,9 @@ Oyunda CC0 (kamu malı), bizim ürettiğimiz ya da satın alınıp lisansı oyun
 | Asset | Kaynak | Lisans | Nasıl kullanıldı |
 |---|---|---|---|
 | 2D Pixel Cat Sprites (16 kedi, 19 animasyon) – girlypixels | https://girlypixels.itch.io/animated-cat-sprites | Satın alındı (2026-12-17). Ticari kullanım ve değiştirme serbest; yeniden dağıtım/satış yasak; yapay zekâ eğitiminde kullanılamaz. Atıf: Ayarlar'daki "Emeği geçenler" satırı | 17 cinsin kedileri: 12'si doğrudan, 5'i renk değiştirilerek (`src/data/breeds.json`) |
+| Animated walking people (10 yaya, 8 karelik yürüyüş) – panhandler | https://panhandler.itch.io/animated-walking-people | "No restrictions, it's yours" (`assets-src/walking-people/LICENSE.txt`) | Yoldan geçenler; doğrudan, sahnede ¾ boy. Sepetli kişi mama atar |
 | Pet Cats Pack (6 kedi) – Luiz Melo | https://luizmelo.itch.io/pet-cat-pack | CC0 1.0 (`assets-src/pet-cats-pack/License.txt`) | 2026-12-17'ye kadar kedilerdi; artık kullanılmıyor, CC0 yedek olarak duruyor |
-| Mekân arka planları, eşyalar, mama kabı | Bu proje (`tools/build_assets.py`) | Bizim | Kodla çizilen pixel art |
+| Mekân arka planları, eşyalar, mama kabı, köpekler | Bu proje (`tools/build_assets.py`) | Bizim | Kodla çizilen pixel art (yoldan geçenler 2026-12-17'ye kadar bizimdi) |
 | Ses efektleri (dokunma, satın alma, kilit açılışı, miyav) | Bu proje (`src/audio.js`) | Bizim | Web Audio ile anında üretiliyor; ses dosyası yok |
 | Site ikonu (`public/favicon.png`) | girlypixels paketinden türetildi | Satın alınan lisans | Oturan sarman |
 | Arayüz çerçeveleri, düğmeler, ikonlar (`public/assets/ui/`) | Bu proje (`tools/build_assets.py`) | Bizim | Kodla çizilen 9-dilim pixel art çerçeveler ve 7–10 piksellik ikonlar |

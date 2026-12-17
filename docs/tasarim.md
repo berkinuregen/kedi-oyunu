@@ -218,6 +218,11 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-17-kedi-odulleri-design.m
 - **Atıf:** Ayarlar'ın altında "Emeği geçenler" satırı.
 - **Keskinlik:** sahne tuvali ekran çözünürlüğünde çizilir (sahne pikseli başına `round(ölçek × devicePixelRatio)` cihaz pikseli, en çok 12); yavrular gibi küçültülen kediler piksel kaybetmez. Sepet açılışında kedi 1× çizilir (48'lik sahneye sığar).
 
+## Yoldan geçenler (2026-12-17)
+- panhandler "Animated walking people" (ücretsiz, kısıtlamasız): 10 yaya, 64×64 kare, 8 karelik yürüyüş. Kodla çizilen 8 yayanın yerini aldı.
+- Sahnede ¾ boy (48 px) çizilir; tuval ekran çözünürlüğünde olduğu için piksel kaybı yok. Adım hızı: 5 kare/sn, yürüyüş 22 px/sn (ayak kaymasın diye adım uzunluğundan hesaplandı).
+- Poşetli yaya artık elinde sepet taşıyan kişi (`010.png`); dokununca kedilere mama atar.
+
 ## Claude'un kararları (değiştirilebilir)
 
 - Eşya listesi, fiyatlar, üretim değerleri, mekân eşikleri, Kedi Sepeti oranları ve fiyatı, 8 saatlik offline sınırı.

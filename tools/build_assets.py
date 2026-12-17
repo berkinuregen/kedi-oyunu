@@ -1495,51 +1495,12 @@ def venue_otel():
 
 
 # ---------------------------------------------------------------- yoldan geçenler
-PW, PH = 20, 44  # kare boyutu; ayak y=43, yüz sağa bakar
-SKINS = [(241, 196, 162), (226, 172, 130), (196, 134, 94), (140, 88, 58)]
-PEOPLE = [
-    # (ten, saç rengi, saç stili, gömlek, pantolon/etek, ayakkabı, poşet)
-    (0, (70, 45, 30), "short", (220, 90, 80), (50, 60, 90), (40, 30, 30), False),
-    (1, (30, 25, 25), "long", (90, 150, 200), (60, 55, 70), (120, 60, 50), False),
-    (2, (20, 20, 20), "short", (240, 200, 90), (70, 90, 60), (30, 30, 30), False),
-    (3, (25, 20, 20), "bun", (160, 110, 200), (40, 40, 50), (200, 200, 210), False),
-    (0, (200, 160, 80), "long", (110, 190, 140), (90, 70, 60), (60, 40, 30), False),
-    (1, (120, 120, 125), "short", (130, 130, 150), (50, 50, 60), (30, 30, 30), False),
-    (2, (90, 50, 30), "bun", (240, 140, 170), (60, 70, 110), (240, 240, 240), True),
-    (0, (40, 30, 25), "short", (80, 120, 90), (110, 90, 70), (50, 35, 25), True),
-]
-
-
-def person_frame(p, phase):
-    skin, hair, style, shirt, pants, shoes, bag = p
-    skin = SKINS[skin]
-    im = Image.new("RGBA", (PW, PH)); d = ImageDraw.Draw(im)
-    dark = lambda c, k=0.75: tuple(int(v * k) for v in c)
-    # bacaklar: arkadaki bacak koyu, öndeki açık; adımda zıt yönlere açılır
-    for leg, off, col in [(0, -phase, dark(pants)), (1, phase, pants)]:
-        x = 8 + off * 2 + leg
-        R(d, x, 27, 3, 14, col); R(d, x + (1 if off >= 0 else -1), 41, 4, 2, dark(shoes, 0.9) if leg == 0 else shoes)
-    # arkadaki kol
-    R(d, 9 + phase, 16, 2, 9, dark(shirt)); R(d, 9 + phase, 25, 2, 2, dark(skin, 0.85))
-    # gövde
-    R(d, 6, 15, 8, 13, shirt); R(d, 6, 27, 8, 1, dark(shirt))
-    # boyun ve kafa
-    R(d, 9, 13, 2, 2, skin); R(d, 7, 5, 6, 8, skin)
-    im.putpixel((11, 8), (40, 30, 30, 255)); im.putpixel((12, 10), dark(skin, 0.8) + (255,))
-    # saç
-    R(d, 6, 3, 7, 3, hair); R(d, 6, 5, 2, 5, hair)
-    if style == "long":
-        R(d, 5, 5, 3, 11, hair)
-    elif style == "bun":
-        R(d, 4, 2, 3, 3, hair)
-    # öndeki kol (+ poşet)
-    ax = 10 - phase
-    R(d, ax, 16, 2, 9, shirt); R(d, ax, 25, 2, 2, skin)
-    if bag:
-        R(d, ax + 1, 24, 6, 7, (205, 170, 115)); R(d, ax + 1, 24, 6, 1, (170, 135, 85))
-        im.putpixel((ax + 3, 27), (235, 90, 110, 255)); im.putpixel((ax + 4, 27), (235, 90, 110, 255)); im.putpixel((ax + 5, 27), (235, 90, 110, 255))
-    return im
-
+PEOPLE_PACK = ROOT / "assets-src" / "walking-people"  # panhandler, "no restrictions" lisansı
+PW, PH, PFRAMES = 64, 64, 8  # paket karesi; ayak y=63, yüz sağa bakar
+PEOPLE_FPS = 5  # 8 karede iki adım, adım ~25 px: kare başına ~6 px; ¾ boyda ~4,5 px → sahnede PERSON_SPEED 22 px/sn
+# (dosya, poşet/sepet taşıyor mu): sepetli kişiye dokununca kedilere mama atar
+PEOPLE = [("01", False), ("02", False), ("03", False), ("04", False), ("05", False),
+          ("06", False), ("07", False), ("08", False), ("09", False), ("010", True)]
 
 
 # ---------------------------------------------------------------- köpekler
@@ -1588,14 +1549,17 @@ def build_dogs():
 def build_people():
     out = PUB / "people"; out.mkdir(parents=True, exist_ok=True)
     meta = []
-    for i, p in enumerate(PEOPLE):
-        frames = [person_frame(p, ph) for ph in (0, 1, 0, -1)]
-        strip_im = Image.new("RGBA", (PW * 4, PH))
-        for k, f in enumerate(frames):
-            strip_im.paste(f, (k * PW, 0))
-        strip_im.save(out / f"{i}.png")
-        meta.append({"id": i, "bag": p[6]})
-    (ROOT / "src/data/people.json").write_text(json.dumps({"frame": {"w": PW, "h": PH, "count": 4}, "people": meta, "dog": build_dogs()}, indent=1))
+    for i, (name, bag) in enumerate(PEOPLE):
+        sheet = Image.open(PEOPLE_PACK / f"{name}.png").convert("RGBA")
+        assert sheet.size == (PW * PFRAMES, PH), (name, sheet.size)
+        sheet.save(out / f"{i}.png")
+        meta.append({"id": i, "bag": bag})
+    for old in out.glob("*.png"):  # önceki çizimlerden kalan fazla kişi
+        if int(old.stem) >= len(PEOPLE):
+            old.unlink()
+    # scale: sahnede ¾ boy (64 → 48 px, eski yayalar 44 px); tuval ekran çözünürlüğünde, piksel kaybı yok
+    frame = {"w": PW, "h": PH, "count": PFRAMES, "fps": PEOPLE_FPS, "scale": 0.75}
+    (ROOT / "src/data/people.json").write_text(json.dumps({"frame": frame, "people": meta, "dog": build_dogs()}, indent=1))
 
 
 # ---------------------------------------------------------------- ön plan (yerel y 140–240)
