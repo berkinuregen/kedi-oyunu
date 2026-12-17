@@ -2099,23 +2099,25 @@ def build_ui():
 # 47×47 mantıksal piksel, tam sayı büyütmeyle: iOS simgesi 1024 (×22, ortası), web 180 ve 94.
 # Lisanslı kediden türediği için çıktılar git'e girmez (favicon gibi gizli repoya gider).
 APP_ICON = ROOT / "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+LAUNCH_SET = ROOT / "ios/App/App/Assets.xcassets/LaunchCat.imageset"
 ICON_BIG_HEART = ["..HHH...HHH..", ".HHHHH.HHHHH.", "HHHHHHHHHHHHH", "HHHHHHHHHHHHH", "HHHHHHHHHHHHH", ".HHHHHHHHHHH.",
                   "..HHHHHHHHH..", "...HHHHHHH...", "....HHHHH....", ".....HHH.....", "......H......"]
 
 
-def app_icon_canvas():
+def app_icon_canvas(background=True):
     L = 47
     c = Image.new("RGBA", (L, L))
     d = ImageDraw.Draw(c)
     bands = [(255, 214, 170), (255, 196, 150), (252, 178, 134), (246, 160, 120)]
-    for y in range(L):
+    for y in range(L if background else 0):
         d.line([(0, y), (L, y)], fill=bands[min(3, y * 4 // L)])
     for col, (ox, oy) in [((214, 72, 96), (-1, 0)), ((214, 72, 96), (1, 0)), ((214, 72, 96), (0, -1)), ((214, 72, 96), (0, 1)), ((255, 120, 130), (0, 0))]:
         for j, row in enumerate(ICON_BIG_HEART):
             for i, ch in enumerate(row):
                 if ch == "H":
                     c.putpixel((17 + i + ox, 6 + j + oy), col)
-    d.line([(7, 40), (40, 40)], fill=(214, 120, 96))
+    if background:
+        d.line([(7, 40), (40, 40)], fill=(214, 120, 96))
     meow = Image.open(PUB / "cats" / "sarman" / "meow.png").convert("RGBA")
     cat = meow.crop((4 * F, 0, 5 * F, F))
     cat = cat.crop(cat.getbbox())
@@ -2140,6 +2142,14 @@ def build_app_icon():
         scaled_center(c, 22, 1024).save(APP_ICON)  # iOS: saydamlık yok, köşeleri sistem yuvarlar
     scaled_center(c, 4, 180).save(ROOT / "public" / "apple-touch-icon.png")
     scaled_center(c, 2, 94).save(ROOT / "public" / "favicon.png")
+    # açılış: saydam kalp + sarman, koyu mor zeminde ortada 128×140 pt (32×35 piksel × 4)
+    s = app_icon_canvas(background=False)
+    s = s.crop(s.getbbox())
+    s.resize((s.width * 8, s.height * 8), Image.NEAREST).save(ROOT / "public" / "splash.png")
+    if LAUNCH_SET.parent.exists():
+        LAUNCH_SET.mkdir(exist_ok=True)
+        for k in (1, 2, 3):
+            s.resize((s.width * 4 * k, s.height * 4 * k), Image.NEAREST).save(LAUNCH_SET / f"launch@{k}x.png")
 
 
 def main():

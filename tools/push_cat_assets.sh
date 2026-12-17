@@ -12,6 +12,7 @@ rm -rf "$TMP/repo/dogs"
 cp -R "$ROOT/public/assets/dogs" "$TMP/repo/dogs"
 cp "$ROOT/public/favicon.png" "$TMP/repo/favicon.png"
 cp "$ROOT/public/apple-touch-icon.png" "$TMP/repo/apple-touch-icon.png"
+cp "$ROOT/public/splash.png" "$TMP/repo/splash.png"
 cd "$TMP/repo"
 git add -A
 if git diff --cached --quiet; then echo "kedi/köpek görselleri zaten güncel"; exit 0; fi
