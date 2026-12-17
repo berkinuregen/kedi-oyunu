@@ -541,7 +541,7 @@ export function createScene(canvas, assets) {
       if (cat) chooseNext(cat, walkZone(VENUE_LAYOUT[venue]));
     },
     /** Test için: yetişkin kedilerin ayak konumları. */
-    debugCats() { return [...cats.values()].map((c) => ({ x: c.x, y: c.y, phase: c.phase ?? null })); },
+    debugCats() { return [...cats.values()].map((c) => ({ x: c.x, y: c.y, phase: c.phase ?? null, anim: c.anim })); },
     /** Test için: eşyayla meşgul kediler. */
     debugInteract() {
       return [...cats.values()].filter((c) => c.useItem || c.perch).map((c) => ({ item: c.useItem ?? c.perch.item, phase: c.phase, anim: c.anim, x: c.x, y: c.y }));
@@ -869,11 +869,14 @@ export function createScene(canvas, assets) {
       const x = cssX / scale;
       const y = cssY / scale;
       if (x < 0 || y < 0 || x > SCENE_W || y > SCENE_H) return null;
+      // yalnızca doğrudan kedinin üstüne dokunuş sayılır (çizim kutusu + biraz pay); boş yere dokunuş kediyi oynatmaz
       let best = null;
       let bestD = Infinity;
       for (const [id, cat] of cats) {
         if (cat.phase && cat.phase !== 'perched' && cat.phase !== 'atItem') continue; // yoldaki ya da zıplayan kediler tepki vermez
-        const d = Math.hypot(cat.x - x, cat.y - 8 * (cat.s ?? 1) - y);
+        const s = cat.s ?? 1;
+        if (Math.abs(x - cat.x) > 17 * s || y < cat.y - 26 * s || y > cat.y + 4) continue;
+        const d = Math.hypot(cat.x - x, cat.y - 8 * s - y);
         if (d < bestD) { bestD = d; best = id; }
       }
       return best;

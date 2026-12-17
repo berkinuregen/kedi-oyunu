@@ -91,16 +91,36 @@ async function start() {
 
   // alt panel: tutamağa dokun ya da aşağı/yukarı kaydır
   const setCollapsed = (on) => { app.classList.toggle('collapsed', on); fit(); };
-  let dragY = null;
-  handle.addEventListener('pointerdown', (e) => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
-  handle.addEventListener('pointerup', (e) => {
-    if (dragY === null) return;
-    const dy = e.clientY - dragY;
-    dragY = null;
-    if (dy > 25) setCollapsed(true);
-    else if (dy < -25) setCollapsed(false);
-    else setCollapsed(!app.classList.contains('collapsed'));
+  // tutup sürükleyince panel parmağı izler; bırakınca yöne göre açılır/kapanır, dokununca aç/kapa
+  const panelEl = document.getElementById('panel');
+  let drag = null;
+  handle.addEventListener('pointerdown', (e) => {
+    drag = { y: e.clientY, h: panelEl.offsetHeight, max: wrap.clientHeight * PANEL_OPEN, moved: false, wasCollapsed: app.classList.contains('collapsed') };
+    try { handle.setPointerCapture(e.pointerId); } catch { /* sentetik işaretçi */ }
   });
+  handle.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    drag.moved = true;
+    app.classList.add('dragging');
+    app.classList.remove('collapsed');
+    panelEl.style.height = `${Math.max(0, Math.min(drag.max, drag.h - dy))}px`;
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    const dy = e.clientY - d.y;
+    app.classList.remove('dragging');
+    panelEl.style.height = '';
+    if (!d.moved) setCollapsed(!d.wasCollapsed);
+    else if (dy > 30) setCollapsed(true);
+    else if (dy < -30) setCollapsed(false);
+    else setCollapsed(d.wasCollapsed);
+  };
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
 
   // sekmeler
   const tabs = [...document.querySelectorAll('#tabs button')];
@@ -109,7 +129,11 @@ async function start() {
     tabs.forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
     document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
   };
-  tabs.forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+  // açık sekmeye yeniden dokununca panel kapanır
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('active') && !app.classList.contains('collapsed')) setCollapsed(true);
+    else selectTab(b.dataset.tab);
+  }));
 
   function celebrate(ev) {
     audio.play('buy');
