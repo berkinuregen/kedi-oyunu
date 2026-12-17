@@ -1507,7 +1507,7 @@ PEOPLE = [("01", False), ("02", False), ("03", False), ("04", False), ("05", Fal
 # Benvictus "Pixel Dogs" (ücretsiz, ticari kullanım serbest, atıf istiyor; yeniden dağıtım
 # izni açık değil → ham paket ve derlenmiş köpekler gizli repoda, bkz. assets/LISANSLAR.md)
 DOG_PACK = ROOT / "assets-src" / "pixel-dogs"
-DW, DH, DFRAMES, DWALK_ROW = 64, 48, 8, 4  # paket karesi; ayak y=47, sağa bakar; 5. satır yürüyüş
+DW, DH, DFRAMES, DWALK_ROW = 64, 48, 8, 4  # paket karesi; ayak y=47, pakette sola bakar; 5. satır yürüyüş
 DOG_FPS = 12  # yürürken yere basan ayak kare başına ~2,5 px geri kayar; ¾ boyda ~1,9 px → 22 px/sn
 DOGS = ["00", "02", "04", "08", "12", "14", "16", "20"]  # kahve, turuncu, gri, kızıl, beyaz-kahve, koyu, gri-beyaz, açık kahve
 
@@ -1517,7 +1517,12 @@ def build_dogs():
     for i, name in enumerate(DOGS):
         sheet = Image.open(DOG_PACK / f"Dogs-Remastered-{name}.png").convert("RGBA")
         assert sheet.size == (DW * DFRAMES, DH * 9), (name, sheet.size)
-        sheet.crop((0, DWALK_ROW * DH, DW * DFRAMES, (DWALK_ROW + 1) * DH)).save(out / f"{i}.png")
+        # paket sola bakar, oyun sağa bakan kare bekler: her kare kendi içinde aynalanır (sıra aynı kalır)
+        strip_im = Image.new("RGBA", (DW * DFRAMES, DH))
+        for k in range(DFRAMES):
+            fr = sheet.crop((k * DW, DWALK_ROW * DH, (k + 1) * DW, (DWALK_ROW + 1) * DH))
+            strip_im.paste(fr.transpose(Image.FLIP_LEFT_RIGHT), (k * DW, 0))
+        strip_im.save(out / f"{i}.png")
     for old in out.glob("*.png"):
         if int(old.stem) >= len(DOGS):
             old.unlink()
