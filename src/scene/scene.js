@@ -501,6 +501,18 @@ export function createScene(canvas, assets) {
     hearts.push({ x: cat.x + rand(-10, 10), y: cat.y - 30 * (cat.s ?? 1) + rand(-3, 2), t: 0 }); // kafanın üstünden
   }
 
+  /** Yerdeki gölge: piksel elips (3 satır), her şeyden önce çizilir ki hiçbir çizimin üstüne düşmesin. */
+  function drawShadow(cx, y, w, alpha = 0.3) {
+    const W = Math.max(4, Math.round(w));
+    const x = Math.round(cx - W / 2);
+    const yy = Math.round(y);
+    const inset = Math.max(1, Math.round(W / 6));
+    ctx.fillStyle = `rgba(20, 12, 30, ${alpha})`;
+    ctx.fillRect(x + inset, yy - 1, W - 2 * inset, 1);
+    ctx.fillRect(x, yy, W, 1);
+    ctx.fillRect(x + inset, yy + 1, W - 2 * inset, 1);
+  }
+
   function drawSprite(img, frame, cx, footY, frameW, frameH, footRow, dir, s = 1) {
     // boyut cihaz pikseline yuvarlanır (küçük kedi her pikselini korur), konum sahne pikseline
     const w = Math.max(1, Math.round(frameW * s * Q)) / Q;
@@ -721,6 +733,7 @@ export function createScene(canvas, assets) {
       ctx.drawImage(assets.venues[state.venue], 0, 0);
       const slots = slotsOf(state);
       const drawables = [];
+      const shadows = []; // [cx, y, genişlik]
       for (const [itemId, pos] of Object.entries(slots)) {
         if ((state.items[itemId] || 0) < 1) continue;
         const img = itemImg(state, itemId);
@@ -733,6 +746,7 @@ export function createScene(canvas, assets) {
           const sh = { y: pos.y + 0.1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(pos.x - img.width / 2) + 1, pos.y - 2, img.width - 2, 2); } };
           drawables.push(sh);
         }
+        if (held?.id !== itemId) shadows.push([pos.x, pos.y - 1, img.width * 0.9]);
         drawables.push({
           y: held?.id === itemId ? pos.y + 0.2 : pos.y,
           box: [pos.x - img.width / 2, pos.y - img.height, pos.x + img.width / 2, pos.y], // saydam kedi için örtme kutusu
@@ -744,6 +758,7 @@ export function createScene(canvas, assets) {
         const img = assets.cats[id][cat.anim];
         const footY = assets.manifest[cat.anim]?.footY ?? 32;
         const onPerch = cat.perch && (cat.phase === 'perched' || cat.phase === 'perchUp' || cat.phase === 'perchDown');
+        if (!onPerch) shadows.push([cat.x, cat.y - 1, 20 * (cat.s ?? 1)]);
         drawables.push({
           // oyuncağın üstündeki kedi oyuncağın önünde çizilir
           y: onPerch ? (slots[cat.perch.item]?.y ?? cat.y) + 0.5 : cat.y + 0.5,
@@ -757,12 +772,14 @@ export function createScene(canvas, assets) {
         const img = assets.cats[kit.breed][kit.anim];
         const footY = assets.manifest[kit.anim]?.footY ?? 32;
         const sc = 0.5 + 0.5 * (kit.grow ?? 0);
+        shadows.push([kit.x, kit.y - 1, 20 * sc]);
         drawables.push({ y: kit.y + 0.4, draw: () => drawSprite(img, kit.frame, kit.x, kit.y, FRAME, FRAME, footY, kit.dir, sc), ghost: catBox(kit.x, kit.y, sc) });
       }
       if (golden) {
         const gc = golden;
         const img = goldSprite(gc.breed, 'walk');
         const footY = assets.manifest.walk?.footY ?? 32;
+        shadows.push([gc.x, gc.y - 1, 20 * GOLDEN_SCALE]);
         drawables.push({ y: gc.y + 0.5, draw: () => drawSprite(img, gc.frame, gc.x, gc.y, FRAME, FRAME, footY, gc.dir, GOLDEN_SCALE) });
       }
       const lane = VENUE_LAYOUT[state.venue].lane.y;
@@ -770,12 +787,14 @@ export function createScene(canvas, assets) {
       for (const d of dogs) {
         const img = assets.dogs[d.id];
         const frame = Math.floor(d.t * (df.fps ?? 10)) % df.count;
+        shadows.push([d.x, lane + 2, df.w * (df.scale ?? 1) * 0.6]);
         drawables.push({ y: lane + 3, draw: () => drawSprite(img, frame, d.x, lane + 3, df.w, df.h, df.h - 1, d.dir, df.scale ?? 1) });
       }
       const pf = PEOPLE.frame;
       for (const p of people) {
         const img = assets.people[p.id];
         const frame = Math.floor(p.t * (pf.fps ?? 6)) % pf.count;
+        shadows.push([p.x, lane - 1, pf.w * (pf.scale ?? 1) * 0.55]);
         drawables.push({ y: lane, draw: () => {
           drawSprite(img, frame, p.x, lane, pf.w, pf.h, pf.h - 1, p.dir, pf.scale ?? 1);
           if (p.bag && !p.used) {
@@ -786,6 +805,7 @@ export function createScene(canvas, assets) {
           }
         } });
       }
+      for (const [x, y, w] of shadows) drawShadow(x, y, w);
       drawables.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
       // Önündeki eşyanın arkasında kalan kedi saydam silüetle yeniden çizilir (dolu mekânda kediler kaybolmasın).
       // Görünen kedinin üstüne saydam çizmek görüntüyü değiştirmez; bu yüzden kaba kutu kesişimi yeter.
