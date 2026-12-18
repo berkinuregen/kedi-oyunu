@@ -520,7 +520,9 @@ export function createScene(canvas, assets) {
     const x = s === 1 ? Math.round(cx - w / 2) : Math.round((cx - w / 2) * Q) / Q;
     const y = s === 1 ? Math.round(footY - footRow * s) : Math.round((footY - footRow * s) * Q) / Q;
     ctx.save();
-    if (dir < 0) { ctx.translate(Math.round(cx) * 2, 0); ctx.scale(-1, 1); }
+    // sola bakarken resim kendi kutusunun ortasında aynalanır: kutunun sol kenarı (x) iki yönde de aynı
+    // yuvarlanır; eskiden ayna ekseni ayrı yuvarlandığı için sola yürürken 1 piksel ileri geri titriyordu
+    if (dir < 0) { ctx.translate(2 * x + w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(img, frame * frameW, 0, frameW, frameH, x, y, w, h);
     ctx.restore();
   }
