@@ -293,5 +293,9 @@
   "notify.ask.body": "Possiamo inviarti una notifica quando i tuoi gatti hanno finito di fare le fusa mentre sei via. Nient'altro, e puoi disattivarla nelle Impostazioni.",
   "notify.ask.yes": "Sì, avvisami",
   "notify.ask.no": "No, grazie",
-  "notify.denied": "Le notifiche di Meowtown sono disattivate. Puoi consentirle nelle Impostazioni dell'iPhone."
+  "notify.denied": "Le notifiche di Meowtown sono disattivate. Puoi consentirle nelle Impostazioni dell'iPhone.",
+  "cloud.found.title": "Salvataggio trovato su iCloud",
+  "cloud.found.body": "Su iCloud c'è un salvataggio più avanti: {n} fusa guadagnate in totale, {cats} gatti. Caricarlo su questo telefono? Il salvataggio di questo telefono verrà sostituito.",
+  "cloud.found.yes": "Carica da iCloud",
+  "cloud.found.no": "Tieni questo"
 }

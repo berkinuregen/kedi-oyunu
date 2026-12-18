@@ -293,5 +293,9 @@
   "notify.ask.body": "Wir können dir eine Mitteilung schicken, wenn deine Katzen fertig geschnurrt haben, während du weg bist. Sonst nichts, und du kannst es in den Einstellungen ausschalten.",
   "notify.ask.yes": "Ja, gib Bescheid",
   "notify.ask.no": "Nein, danke",
-  "notify.denied": "Mitteilungen für Meowtown sind aus. Du kannst sie in den iPhone-Einstellungen erlauben."
+  "notify.denied": "Mitteilungen für Meowtown sind aus. Du kannst sie in den iPhone-Einstellungen erlauben.",
+  "cloud.found.title": "Spielstand in iCloud gefunden",
+  "cloud.found.body": "In deiner iCloud gibt es einen weiter fortgeschrittenen Spielstand: insgesamt {n} Schnurren, {cats} Katzen. Auf dieses Handy laden? Der Spielstand auf diesem Handy wird ersetzt.",
+  "cloud.found.yes": "iCloud-Spielstand laden",
+  "cloud.found.no": "Diesen behalten"
 }

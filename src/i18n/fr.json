@@ -293,5 +293,9 @@
   "notify.ask.body": "Nous pouvons t'envoyer une notification quand tes chats ont fini de ronronner pendant ton absence. Rien d'autre, et tu peux la désactiver dans les Réglages.",
   "notify.ask.yes": "Oui, préviens-moi",
   "notify.ask.no": "Non merci",
-  "notify.denied": "Les notifications de Meowtown sont désactivées. Tu peux les autoriser dans les Réglages de ton iPhone."
+  "notify.denied": "Les notifications de Meowtown sont désactivées. Tu peux les autoriser dans les Réglages de ton iPhone.",
+  "cloud.found.title": "Sauvegarde trouvée dans iCloud",
+  "cloud.found.body": "Ton iCloud contient une sauvegarde plus avancée : {n} ronrons gagnés au total, {cats} chats. La charger sur ce téléphone ? La sauvegarde de ce téléphone sera remplacée.",
+  "cloud.found.yes": "Charger la sauvegarde iCloud",
+  "cloud.found.no": "Garder celle-ci"
 }

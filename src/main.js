@@ -5,6 +5,8 @@ import { frenzyMs, frenzyMult } from './core/perks.js';
 import { storage } from './platform/storage.js';
 import { haptic, onAppState, isNative } from './platform/native.js';
 import { notify } from './platform/notify.js';
+import { cloud } from './platform/cloud.js';
+import { chooseSave } from './core/cloudsave.js';
 import { returnDelaySec, shouldAskNotify } from './core/notify.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
@@ -46,6 +48,25 @@ const OFFLINE_MODAL_MIN_SEC = 60;
 const TEST_TOOLS = import.meta.env.DEV || import.meta.env.VITE_TEST_TOOLS === '1';
 
 await storage.init(); // uygulamada kalıcı kayıt önce belleğe alınır
+await pickCloudSave();
+
+/** iCloud'da daha ileri bir kayıt varsa (ör. yeni telefon) onu kullanır; telefonda da oynanmışsa önce sorar. */
+async function pickCloudSave() {
+  const cloudText = await cloud.load();
+  const pick = chooseSave(storage.load(), cloudText, Date.now());
+  if (pick.use === 'local') return;
+  if (pick.use === 'ask') {
+    const l = detectLang(navigator.language);
+    const asked = showModal({
+      title: t(l, 'cloud.found.title'),
+      body: t(l, 'cloud.found.body', { n: formatNumber(pick.summary.lifetime), cats: pick.summary.breeds }),
+      button: t(l, 'cloud.found.yes'), cancel: t(l, 'cloud.found.no'),
+    });
+    document.querySelector('.modal-overlay:last-of-type').style.zIndex = 50; // açılış ekranının üstünde
+    if (!(await asked)) return;
+  }
+  storage.save(cloudText);
+}
 const game = createGame({ storage, now: Date.now() });
 const debugVenue = import.meta.env.DEV ? applyDebugParams(game) : null;
 audio.setEnabled(game.state.settings.sound);
@@ -449,6 +470,7 @@ async function start() {
   onAppState((active) => {
     if (active) { notify.cancelReturn(); return; }
     game.save(Date.now()); // uygulama arka plana geçti
+    cloud.flush();
     if (game.state.settings.notify) {
       notify.scheduleReturn({ seconds: returnDelaySec(game.state), title: t(lang(), 'notify.title'), body: t(lang(), 'notify.body') });
     }

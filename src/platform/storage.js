@@ -4,6 +4,7 @@
 // her kayıtta ikisine birden yazar. Oyunun geri kalanı eşzamanlı load/save görür.
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { cloud } from './cloud.js';
 
 const KEY = 'kedi-oyunu-save';
 const CORRUPT_KEY = 'kedi-oyunu-save-bozuk';
@@ -33,6 +34,7 @@ export const storage = {
   save(text) {
     local.set(KEY, text);
     if (native) Preferences.set({ key: KEY, value: text }).catch(() => {});
+    cloud.save(text); // iCloud'a en çok dakikada bir
   },
   backupCorrupt(text) {
     local.set(CORRUPT_KEY, text ?? '');
