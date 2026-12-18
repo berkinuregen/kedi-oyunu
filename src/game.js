@@ -14,7 +14,7 @@ import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { openBasket, grantFreeBaskets } from './core/basket.js';
-import { pickName, ensureNames } from './core/names.js';
+import { pickName, ensureNames, renameCat } from './core/names.js';
 import { train, startRun, act, leaveRun, pickCat, equip, unequip, salvage } from './core/dungeon.js';
 import { frenzyMs, goldenPerFree, pawMult } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
@@ -64,6 +64,7 @@ export function createGame({ storage, now, rng = Math.random }) {
       game.unlocks();
       return r;
     },
+    renameCat(breed, name) { return renameCat(game.state, breed, name); },
     dungeonLeave() { return leaveRun(game.state); },
     dungeonEquip(breed, id) { return !game.state.dungeon.run && equip(game.state, breed, id); },
     dungeonUnequip(breed, slot) { if (!game.state.dungeon.run) unequip(game.state, breed, slot); },

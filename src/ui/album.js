@@ -7,11 +7,11 @@ import { stageKey, starRow } from './basket.js';
 import { breedProdMult } from '../core/perks.js';
 import { rewardText, perkText } from './basket.js';
 
-export function createAlbum(root, breeds, manifest) {
+export function createAlbum(root, breeds, manifest, { onRename } = {}) {
   let key = '';
   return {
     update(state, lang) {
-      const k = `${lang}|${state.breeds.join(',')}|${JSON.stringify(state.stars)}|${state.legacyAdult.join(',')}|${state.venue}|${state.grownCats}|${state.kittens.length}|${state.achievements.join(',')}`;
+      const k = `${lang}|${state.breeds.join(',')}|${JSON.stringify(state.stars)}|${state.legacyAdult.join(',')}|${state.venue}|${state.grownCats}|${state.kittens.length}|${state.achievements.join(',')}|${JSON.stringify(state.names || {})}`;
       if (k === key) return;
       key = k;
       const frames = manifest.idle.frames;
@@ -29,9 +29,9 @@ export function createAlbum(root, breeds, manifest) {
           } });
           // kart çerçevesi nadirlik renginde; sahip olunmayan cins siluet + havuz durumu
           if (open) {
-            return el(`div.album-card.r-${b.rarity}`, { 'data-breed': b.id },
+            return el(`button.album-card.album-owned.r-${b.rarity}`, { 'data-breed': b.id, 'aria-label': t(lang, 'album.rename.aria', { name: state.names?.[b.id] || t(lang, `breed.${b.id}`) }), onClick: () => onRename?.(b.id) },
               sprite,
-              el('div.album-name', {}, state.names?.[b.id] || t(lang, `breed.${b.id}`)),
+              el('div.album-name', {}, state.names?.[b.id] || t(lang, `breed.${b.id}`), el('span.album-edit', { 'aria-hidden': 'true' }, ' ✎')),
               state.names?.[b.id] ? el('div.album-breed', {}, t(lang, `breed.${b.id}`)) : null,
               starRow(state.stars?.[b.id] || 0, '.album-stars'),
               el('div.album-stage', {}, t(lang, stageKey(state, b.id))),

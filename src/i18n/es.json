@@ -393,5 +393,10 @@
   "dungeon.fx.dodge": "Esquivado",
   "dungeon.levelUp": "¡Sube de nivel: {n}!",
   "dungeon.itemGot": "Ha caído un objeto y está en tu bolsa.",
-  "dungeon.itemSalvaged": "Bolsa llena, objeto desguazado: +{n} ronroneos."
+  "dungeon.itemSalvaged": "Bolsa llena, objeto desguazado: +{n} ronroneos.",
+  "album.rename.title": "Ponle nombre",
+  "album.rename.body": "Escribe un nuevo nombre para tu {breed}.",
+  "album.rename.save": "Guardar",
+  "album.rename.cancel": "Cancelar",
+  "album.rename.aria": "{name}: cambiar nombre"
 }

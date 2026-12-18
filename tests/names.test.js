@@ -49,3 +49,18 @@ describe('kedi isimleri', () => {
     expect(deserialize(serialize(s), NOW).state.kittens[0].name).toBe('Kirve');
   });
 });
+
+describe('isim değiştirme', () => {
+  it('sahip olunan kediye isim verir; boşlukları toplar, uzunluğu sınırlar', async () => {
+    const { renameCat, NAME_MAX } = await import('../src/core/names.js');
+    const s = createState(NOW);
+    expect(renameCat(s, 'sarman', '  Tekir   Paşa ')).toBe(true);
+    expect(s.names.sarman).toBe('Tekir Paşa');
+    expect(renameCat(s, 'sarman', '   ')).toBe(false);
+    expect(s.names.sarman).toBe('Tekir Paşa');
+    expect(renameCat(s, 'siyam', 'Mia')).toBe(false);
+    renameCat(s, 'sarman', 'x'.repeat(40));
+    expect(s.names.sarman).toHaveLength(NAME_MAX);
+    expect(deserialize(serialize(s), NOW).state.names.sarman).toBe(s.names.sarman);
+  });
+});

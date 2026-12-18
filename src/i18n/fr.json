@@ -393,5 +393,10 @@
   "dungeon.fx.dodge": "Esquivé",
   "dungeon.levelUp": "Niveau supérieur : {n} !",
   "dungeon.itemGot": "Un objet est tombé, il est dans ton sac.",
-  "dungeon.itemSalvaged": "Sac plein, objet recyclé : +{n} ronrons."
+  "dungeon.itemSalvaged": "Sac plein, objet recyclé : +{n} ronrons.",
+  "album.rename.title": "Donner un nom",
+  "album.rename.body": "Écris un nouveau nom pour ton {breed}.",
+  "album.rename.save": "Enregistrer",
+  "album.rename.cancel": "Annuler",
+  "album.rename.aria": "{name} : changer de nom"
 }
