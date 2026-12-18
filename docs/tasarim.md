@@ -288,3 +288,6 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 ## Kedi sesleri ve müzik: geri alındı (2026-12-18)
 - CC0 kedi kayıtları ve lofi müzik (#23) denendi, kalitesi beğenilmedi, kaldırıldı. Yalnızca Web Audio ile üretilen arayüz sesleri kaldı.
 - Denenen adaylar (hepsi OpenGameArt CC0): Cat Purr & Meow (Kerzoven), Kitten Mew, Baby Animals, Meow (IgnasD), LabChirp meow; müzik: lofi compilation, LofiLoop, Dimly Lit, Apple Cider, Cozy Puzzle Title, Snow Theme. Sonraki deneme: ücretli, profesyonel paket.
+
+## Zindan çizimleri (2026-12-18)
+- Düşmanlar: Kenney "Tiny Creatures" (CC0, https://opengameart.org/content/tiny-creatures), kaynak kareler `assets-src/kenney-tiny-creatures/` (fare 143, yarasa 139/140, kuzgun 137/138, köpek = kurt 24/25). `python3 scripts/dungeon-art.py` → `public/assets/dungeon/` (16×16 iki kareli şerit + bölüm arka planları, kodla çizilen tuğla/zemin).
