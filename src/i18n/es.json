@@ -293,5 +293,9 @@
   "notify.ask.body": "Podemos enviarte una notificación cuando tus gatos terminen de ronronear mientras no estás. Nada más, y puedes desactivarla en Ajustes.",
   "notify.ask.yes": "Sí, avísame",
   "notify.ask.no": "No, gracias",
-  "notify.denied": "Las notificaciones de Meowtown están desactivadas. Puedes permitirlas en los Ajustes del iPhone."
+  "notify.denied": "Las notificaciones de Meowtown están desactivadas. Puedes permitirlas en los Ajustes del iPhone.",
+  "cloud.found.title": "Partida encontrada en iCloud",
+  "cloud.found.body": "Tu iCloud tiene una partida más avanzada: {n} ronroneos en total, {cats} gatos. ¿Cargarla en este teléfono? La partida de este teléfono se reemplazará.",
+  "cloud.found.yes": "Cargar partida de iCloud",
+  "cloud.found.no": "Mantener esta"
 }

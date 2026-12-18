@@ -293,5 +293,9 @@
   "notify.ask.body": "We can send you a notification when your cats are done purring while you are away. Nothing else, and you can turn it off in Settings.",
   "notify.ask.yes": "Yes, let me know",
   "notify.ask.no": "No thanks",
-  "notify.denied": "Notifications are off for Meowtown. You can allow them in your iPhone Settings."
+  "notify.denied": "Notifications are off for Meowtown. You can allow them in your iPhone Settings.",
+  "cloud.found.title": "Found a save in iCloud",
+  "cloud.found.body": "Your iCloud has a save that is further along: {n} purrs earned in total, {cats} cats. Load it on this phone? The save on this phone will be replaced.",
+  "cloud.found.yes": "Load iCloud save",
+  "cloud.found.no": "Keep this one"
 }

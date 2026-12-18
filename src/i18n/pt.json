@@ -293,5 +293,9 @@
   "notify.ask.body": "Podemos enviar uma notificação quando seus gatos terminarem de ronronar enquanto você está fora. Só isso, e você pode desativar nos Ajustes.",
   "notify.ask.yes": "Sim, me avise",
   "notify.ask.no": "Não, obrigado",
-  "notify.denied": "As notificações do Meowtown estão desativadas. Você pode permiti-las nos Ajustes do iPhone."
+  "notify.denied": "As notificações do Meowtown estão desativadas. Você pode permiti-las nos Ajustes do iPhone.",
+  "cloud.found.title": "Progresso encontrado no iCloud",
+  "cloud.found.body": "Seu iCloud tem um progresso mais avançado: {n} ronrons no total, {cats} gatos. Carregar neste celular? O progresso deste celular será substituído.",
+  "cloud.found.yes": "Carregar do iCloud",
+  "cloud.found.no": "Manter este"
 }

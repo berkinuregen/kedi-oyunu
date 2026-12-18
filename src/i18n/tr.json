@@ -293,5 +293,9 @@
   "notify.ask.body": "Sen yokken kedilerin mırlamayı bitirince sana bir bildirim gönderebiliriz. Başka bir şey göndermeyiz, Ayarlar'dan kapatabilirsin.",
   "notify.ask.yes": "Evet, haber ver",
   "notify.ask.no": "Gerek yok",
-  "notify.denied": "Meowtown bildirimleri kapalı. iPhone Ayarlar'ından izin verebilirsin."
+  "notify.denied": "Meowtown bildirimleri kapalı. iPhone Ayarlar'ından izin verebilirsin.",
+  "cloud.found.title": "iCloud'da bir kayıt var",
+  "cloud.found.body": "iCloud'unda daha ileri bir kayıt var: toplam {n} mırlama, {cats} kedi. Bu telefona yüklensin mi? Bu telefondaki kayıt onunla değişir.",
+  "cloud.found.yes": "iCloud kaydını yükle",
+  "cloud.found.no": "Bunu koru"
 }
