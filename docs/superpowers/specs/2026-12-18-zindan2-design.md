@@ -20,6 +20,9 @@ Kullanıcı (telefonda denedi): "çok çiğ; kedi vuruyor ama gücü ne, nasıl 
 - Eşya düşmesi: kat %15, patron %100 (daha iyi nadirlik). Değer: can 8·s', saldırı 2·s', kritik 2/3/5/8 %; nadirlik ×1/1,5/2,2/3,2; s' = 1,065^L. Envanter en çok 30. Boz = max(50, gelir/sn·30)·nadirlik çarpanı.
 - Enerji, bölümler, tasma (+%5), kayıpta ganimetin yarısı, derin bölüm ×(1+0,25·bölüm): aynı kalır.
 
+## Denge sonrası (otomatik oyun simülasyonu)
+- Düşman/eşya büyümesi 1,065 yerine **1,06**; kat XP'si round(**6**·1,06^L). Eğitimsiz Sarman bodrumu ~16 koşuda bitirir.
+
 ## Plan
 1. `src/core/dungeon.js` yeniden: istatistik, XP/seviye, eğitim, ekipman (takma/çıkarma/bozma), tur motoru (`beginFight`, `act`, `autoAction`), ödüller, kayıt + eski kayıt çevirisi. Testler `tests/dungeon.test.js` (yeniden) + denge simülasyonu.
 2. Eşya simgeleri: `scripts/dungeon-art.py` (tasma, pençelik, zil 16×16).

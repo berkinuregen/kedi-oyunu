@@ -201,6 +201,9 @@ describe('kayıt', () => {
     expect(d.run.floor).toBe(2);
     const s = fresh(); s.dungeon = d;
     expect(fightView(s).intent).toBeTruthy();
+    const big = sanitizeDungeon({ ...old, run: { ...old.run, hp: 999 } }, NOW);
+    const b = fresh(); b.dungeon = big;
+    expect(fightView(b).catHp).toBe(catStats(b, 'sarman').hp);
   });
   it('bozuk alanlar yalnız kendini düşürür', () => {
     const d = sanitizeDungeon({ energy: 'x', run: 5, collars: ['bodrum', 'yok'], items: [{ id: 1, slot: 'zil', rarity: 'epik', value: 5 }, { bad: 1 }] }, NOW);

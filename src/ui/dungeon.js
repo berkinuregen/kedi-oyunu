@@ -44,8 +44,8 @@ export function createDungeonTab(root, { frames, onTrain, onPick, onEnter, onRes
       const cost = trainCost(state, cat);
       const wait = nextEnergyMs(d, now);
       const k = [lang, cat, d.xp[cat] || 0, state.stars[cat] || 0, d.energy, Math.ceil(wait / 60000), JSON.stringify(d.best), d.collars.length,
-        d.run ? `${d.run.zone}.${d.run.floor}` : '-', state.purrs >= cost, view, state.breeds.length, d.items.length, JSON.stringify(d.equip),
-        SLOTS.includes(view) ? Math.floor(Math.log10(1 + state.purrs)) : 0].join('|');
+        d.run ? `${d.run.zone}.${d.run.floor}` : '-', state.purrs >= cost, cost, view, state.breeds.length, d.items.length, JSON.stringify(d.equip),
+        SLOTS.includes(view) ? trainCost(state, cat) && Math.round(salvageValue(state, { rarity: 'yaygin' })) : 0].join('|');
       if (k === key) return;
       key = k;
       const redraw = (v) => { view = v; key = ''; tab.update(state, lang, now); };
@@ -130,7 +130,7 @@ function equipBlock(state, lang, cat, view, redraw, { onEquip, onUnequip, onSalv
       el('div.dg-item-text', {}, el('b', {}, itemName(lang, it)), el('span', {}, itemValue(it)),
         who ? el('small', {}, t(lang, 'dungeon.worn', { cat: t(lang, `breed.${who}`) })) : null),
       who === cat
-        ? el('button.secondary.dg-unequip', { onClick: () => onUnequip(cat, view) }, t(lang, 'dungeon.unequip'))
+        ? el('button.secondary.dg-unequip', { disabled: Boolean(d.run), onClick: () => onUnequip(cat, view) }, t(lang, 'dungeon.unequip'))
         : el('button.primary.dg-equip', { disabled: Boolean(d.run), onClick: () => onEquip(cat, it.id) }, t(lang, 'dungeon.equip')),
       el('button.secondary.dg-salvage', { disabled: Boolean(d.run), onClick: () => onSalvage(it.id) }, t(lang, 'dungeon.salvage', { n: formatNumber(salvageValue(state, it)) })));
   }) : [el('div.dg-note', {}, t(lang, 'dungeon.bagEmpty'))];

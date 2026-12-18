@@ -254,6 +254,7 @@ function rollIntent(state) {
 function beginFight(state) {
   const r = state.dungeon.run;
   Object.assign(r, { turn: 0, foeHp: currentEnemy(state).maxHp, charged: false, abilityUsed: false, fx: { invis: 0, scared: 0, bleed: 0, shield: 0 } });
+  r.hp = Math.min(r.hp, catStats(state, activeCat(state)).hp); // eski kayıttan gelen can yeni azamiyi aşmasın
   r.intent = rollIntent(state);
 }
 
