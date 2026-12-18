@@ -1,18 +1,16 @@
 import { el } from './dom.js';
 import { t, LANGS } from '../core/i18n.js';
 
-export function createSettings(root, { onSound, onMusic, onNotify, onLang, onReset, onResetLayout, onCheat }) {
+export function createSettings(root, { onSound, onNotify, onLang, onReset, onResetLayout, onCheat }) {
   let key = '';
   return {
     update(state, lang) {
-      const k = `${lang}|${state.settings.sound}|${state.settings.music}|${state.settings.notify}`;
+      const k = `${lang}|${state.settings.sound}|${state.settings.notify}`;
       if (k === key) return;
       key = k;
       root.replaceChildren(
         el('div.setting', {}, el('span', {}, t(lang, 'settings.sound')),
           el(`button.toggle${state.settings.sound ? '' : '.off'}`, { onClick: () => onSound(!state.settings.sound) }, t(lang, state.settings.sound ? 'on' : 'off'))),
-        el('div.setting', {}, el('span', {}, t(lang, 'settings.music')),
-          el(`button.toggle${state.settings.music ? '' : '.off'}`, { onClick: () => onMusic(!state.settings.music) }, t(lang, state.settings.music ? 'on' : 'off'))),
         onNotify ? el('div.setting', {}, el('span', {}, t(lang, 'settings.notify')),
           el(`button.toggle${state.settings.notify ? '' : '.off'}`, { onClick: () => onNotify(!state.settings.notify) }, t(lang, state.settings.notify ? 'on' : 'off'))) : null,
         el('div.setting.lang-setting', {}, el('span', {}, t(lang, 'settings.lang')),

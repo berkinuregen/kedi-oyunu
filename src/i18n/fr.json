@@ -297,6 +297,5 @@
   "cloud.found.title": "Sauvegarde trouvée dans iCloud",
   "cloud.found.body": "Ton iCloud contient une sauvegarde plus avancée : {n} ronrons gagnés au total, {cats} chats. La charger sur ce téléphone ? La sauvegarde de ce téléphone sera remplacée.",
   "cloud.found.yes": "Charger la sauvegarde iCloud",
-  "cloud.found.no": "Garder celle-ci",
-  "settings.music": "Musique"
+  "cloud.found.no": "Garder celle-ci"
 }
