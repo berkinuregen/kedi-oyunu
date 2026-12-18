@@ -169,7 +169,7 @@ Ayrıntılı tasarım: `docs/superpowers/specs/2026-12-14-mekan-esyalari-design.
 - Vite + düz JavaScript (ES modülleri) + HTML canvas (sahne) + HTML/CSS (arayüz).
 - Oyun mantığı (ekonomi, kayıt, offline hesap) çizimden ayrı, test edilebilir modüllerde; birim testleri Vitest ile.
 - Capacitor ile Android ve iOS projeleri. Hedef: Android 8+, iOS 15+.
-- Proje: `/Volumes/Storage/Claude/kedi-oyunu`, git deposu.
+- Proje: `/Volumes/Storage/Claude/cokobik-games/oyunlar/meowtown`, git deposu.
 - Asset lisansları `assets/LISANSLAR.md` içinde kayıtlı.
 
 ## Aşamalar
