@@ -284,3 +284,7 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 - **Bildirim:** oyun arka plana geçince, sen yokken kazancın dolduğu ana (8 saat, Gece ile 12) yerel bildirim kurulur; oyuna dönünce silinir. İzin ilk taşınmadan sonra önce oyun içi pencereyle sorulur; Ayarlar'da aç/kapa (yalnızca uygulamada).
 - **iCloud:** kayıt telefona (Preferences) ek olarak iCloud anahtar-değer deposuna da yazılır (en çok dakikada bir, arka plana geçerken hemen). Eklenti: `ios/App/App/CapacitorView.swift` içindeki `CloudSavePlugin`. Açılışta `chooseSave`: telefonda kayıt yoksa/hiç oynanmamışsa iCloud kaydı sormadan yüklenir; iCloud kaydı daha ilerideyse (toplam kazanç) oyuncuya sorulur.
 - **Ücretli Apple hesabı onaylanınca yapılacak:** Xcode → App hedefi → Signing & Capabilities → + Capability → iCloud → "Key-value storage" işaretle. Bu olmadan depo yalnızca cihazda kalır (hata vermez).
+
+## Kedi sesleri ve müzik: geri alındı (2026-12-18)
+- CC0 kedi kayıtları ve lofi müzik (#23) denendi, kalitesi beğenilmedi, kaldırıldı. Yalnızca Web Audio ile üretilen arayüz sesleri kaldı.
+- Denenen adaylar (hepsi OpenGameArt CC0): Cat Purr & Meow (Kerzoven), Kitten Mew, Baby Animals, Meow (IgnasD), LabChirp meow; müzik: lofi compilation, LofiLoop, Dimly Lit, Apple Cider, Cozy Puzzle Title, Snow Theme. Sonraki deneme: ücretli, profesyonel paket.
