@@ -285,5 +285,13 @@
   "perk.frenzyMult": "Coşku ×{v}",
   "perk.venueDiscount": "Mekânlar {p} ucuz",
   "perk.goldenFreq": "Altın kedi {v} kat sık gelir",
-  "perk.pawRate": "Altın pati bonusu +%50"
+  "perk.pawRate": "Altın pati bonusu +%50",
+  "settings.notify": "Bildirimler",
+  "notify.title": "Kediler seni özledi",
+  "notify.body": "Sen yokken mırlayabilecekleri kadar mırladılar. Gel, mırlamalarını topla!",
+  "notify.ask.title": "Haber verelim mi?",
+  "notify.ask.body": "Sen yokken kedilerin mırlamayı bitirince sana bir bildirim gönderebiliriz. Başka bir şey göndermeyiz, Ayarlar'dan kapatabilirsin.",
+  "notify.ask.yes": "Evet, haber ver",
+  "notify.ask.no": "Gerek yok",
+  "notify.denied": "Meowtown bildirimleri kapalı. iPhone Ayarlar'ından izin verebilirsin."
 }

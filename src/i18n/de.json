@@ -285,5 +285,13 @@
   "perk.frenzyMult": "Rausch ×{v}",
   "perk.venueDiscount": "Orte {p} günstiger",
   "perk.goldenFreq": "Goldene Katze {v}× so oft",
-  "perk.pawRate": "+50% Bonus für goldene Pfoten"
+  "perk.pawRate": "+50% Bonus für goldene Pfoten",
+  "settings.notify": "Mitteilungen",
+  "notify.title": "Deine Katzen vermissen dich",
+  "notify.body": "Sie haben geschnurrt, so viel sie konnten, während du weg warst. Komm und sammle deine Schnurren ein!",
+  "notify.ask.title": "Sollen wir Bescheid geben?",
+  "notify.ask.body": "Wir können dir eine Mitteilung schicken, wenn deine Katzen fertig geschnurrt haben, während du weg bist. Sonst nichts, und du kannst es in den Einstellungen ausschalten.",
+  "notify.ask.yes": "Ja, gib Bescheid",
+  "notify.ask.no": "Nein, danke",
+  "notify.denied": "Mitteilungen für Meowtown sind aus. Du kannst sie in den iPhone-Einstellungen erlauben."
 }
