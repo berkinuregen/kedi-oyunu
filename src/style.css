@@ -408,3 +408,75 @@ body.frenzy #scene-wrap::after { opacity: 1; animation: frenzy-glow 0.8s steps(2
 .lang-seg { display: grid; grid-template-columns: repeat(3, 1fr); }
 .lang-seg button { min-width: 0; }
 .credits.studio { text-align: center; margin-top: 6px; }
+
+/* ---------- zindan ---------- */
+.dg-cat { display: flex; gap: 8px; align-items: center; background: var(--panel); padding: 6px; margin: 4px 0 6px; box-shadow: var(--px-outline); }
+.dg-cat-info { flex: 1; min-width: 0; }
+.dg-name { font-size: 22px; font-weight: 700; color: var(--gold); }
+.dg-stat { font-size: 17px; color: var(--muted); }
+.dg-cat-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.dg-cat-btns button { padding: 0 10px; font-size: 18px; min-height: 46px; }
+.dg-picker { margin-bottom: 6px; }
+.dg-picker .album-card { font: inherit; color: inherit; }
+.dg-energy { display: flex; align-items: center; gap: 8px; font-size: 18px; margin: 4px 2px 6px; }
+.dg-dots { display: flex; gap: 4px; }
+.dg-dot { width: 14px; height: 14px; background: #4a3d6b; box-shadow: var(--px-outline); }
+.dg-dot.on { background: var(--accent); }
+.dg-resume { width: 100%; margin-bottom: 6px; font-size: 19px; }
+.dg-zones { display: flex; flex-direction: column; gap: 6px; }
+.dg-zone { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 4px 6px 4px 64px; background: var(--row); box-shadow: var(--px-outline); }
+.dg-zone-bg { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 52px; background-size: cover; background-position: center 60%; image-rendering: pixelated; }
+.dg-zone-text { flex: 1; min-width: 0; }
+.dg-zone-name { font-size: 20px; font-weight: 700; }
+.dg-zone-best { font-size: 16px; color: var(--muted); }
+.dg-zone.locked { opacity: .55; }
+.dg-zone.locked .dg-zone-bg { filter: grayscale(1) brightness(.6); }
+.dg-collar { color: var(--gold); margin-left: 6px; }
+.dg-enter { min-width: 72px; padding: 0 10px; font-size: 19px; }
+.dg-help { font-size: 15px; color: var(--muted); margin: 8px 2px 4px; line-height: 1.25; }
+
+.dungeon-overlay { position: fixed; inset: 0; z-index: 18; /* pencereler (20) ve sepet (25) üstünde görünsün */ display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgb(16, 11, 28) center bottom / cover no-repeat; image-rendering: pixelated; animation: fade .2s; }
+.dungeon-overlay::before { content: ''; position: absolute; inset: 0; background: rgba(16, 11, 28, .35); }
+.dg-box { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.dg-title { font-size: 26px; font-weight: 700; color: var(--gold); text-shadow: var(--px-outline); }
+.dg-loot { font-size: 18px; text-shadow: var(--px-outline); }
+.dg-arena { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: 10px; }
+.dg-side { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dg-vs { font-size: 22px; font-weight: 700; color: var(--accent); text-shadow: var(--px-outline); padding-bottom: 36px; }
+.dg-fighter { position: relative; height: 110px; display: flex; align-items: flex-end; justify-content: center; }
+.dg-cat-sprite { transform: scale(-1.5, 1.5); transform-origin: bottom center; } /* kedi sağa, düşmana baksın */
+.dg-enemy { width: 80px; height: 80px; background-size: 160px 80px; image-rendering: pixelated; animation: dg-flap .5s steps(2) infinite; transform: scaleX(-1); }
+.dg-foe.boss .dg-enemy { width: 112px; height: 112px; background-size: 224px 112px; filter: drop-shadow(0 0 6px #ff4f4f); }
+@keyframes dg-flap { to { background-position-x: -200%; } }
+.dg-me.lunge { animation: dg-lunge-r .2s steps(2); }
+.dg-foe.lunge { animation: dg-lunge-l .2s steps(2); }
+.dg-fighter.hit { animation: dg-hit .25s steps(3); }
+@keyframes dg-lunge-r { 50% { transform: translateX(26px); } }
+@keyframes dg-lunge-l { 50% { transform: translateX(-26px); } }
+@keyframes dg-hit { 33% { transform: translateX(-4px); filter: brightness(3); } 66% { transform: translateX(4px); } }
+.dg-float { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 24px; font-weight: 700; color: #ff6b6b; text-shadow: var(--px-outline);
+  animation: dg-float .7s ease-out forwards; pointer-events: none; }
+.dg-float.stun { color: var(--gold); top: -16px; }
+@keyframes dg-float { to { transform: translate(-50%, -36px); opacity: 0; } }
+.dg-hp { position: relative; width: 100%; max-width: 150px; height: 18px; background: #2a1f3d; box-shadow: var(--px-outline); }
+.dg-hp-fill { height: 100%; background: var(--ok); transition: width .15s; }
+.dg-hp.foe .dg-hp-fill { background: var(--heart); }
+.dg-hp span { position: absolute; inset: 0; font-size: 15px; line-height: 18px; text-shadow: var(--px-outline); }
+.dg-enemy-name { font-size: 22px; font-weight: 700; text-shadow: var(--px-outline); }
+.dg-hint { font-size: 17px; color: var(--gold); text-shadow: var(--px-outline); min-height: 22px; }
+.dg-tactics { display: flex; gap: 6px; }
+.dg-tactic { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 2px 4px; min-height: 60px; }
+.dg-tactic b { font-size: 19px; }
+.dg-tactic small { font-size: 14px; font-weight: 400; }
+.dg-tactic.chosen { filter: brightness(1.25); }
+.dg-tactic:disabled, .dg-leave:disabled { opacity: .6; }
+.dg-leave { align-self: center; padding: 0 14px; font-size: 18px; min-height: 46px; }
+.dg-result { background: var(--panel); padding: 10px; box-shadow: var(--px-outline); animation: pop .24s steps(3); }
+.dg-result p { margin: 0 0 10px; font-size: 19px; line-height: 1.25; }
+.dg-result.party { border: 3px solid var(--gold); }
+.dg-result-btns { display: flex; gap: 6px; }
+.dg-result-btns button, .dg-ok { flex: 1; font-size: 19px; padding: 0 10px; min-width: 120px; }
+@media (prefers-reduced-motion: reduce) { .dg-enemy, .dg-fighter, .dg-float { animation: none !important; } }
+#tabs:has(button[data-tab="dungeon"]:not([hidden])) button { font-size: 17px; padding: 0 2px; }
+#tabs:has(button[data-tab="dungeon"]:not([hidden])) .tab-badge { right: 0; top: -12px; min-width: 22px; height: 22px; }

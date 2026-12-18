@@ -288,3 +288,11 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 ## Kedi sesleri ve müzik: geri alındı (2026-12-18)
 - CC0 kedi kayıtları ve lofi müzik (#23) denendi, kalitesi beğenilmedi, kaldırıldı. Yalnızca Web Audio ile üretilen arayüz sesleri kaldı.
 - Denenen adaylar (hepsi OpenGameArt CC0): Cat Purr & Meow (Kerzoven), Kitten Mew, Baby Animals, Meow (IgnasD), LabChirp meow; müzik: lofi compilation, LofiLoop, Dimly Lit, Apple Cider, Cozy Puzzle Title, Snow Theme. Sonraki deneme: ücretli, profesyonel paket.
+
+## Zindan çizimleri (2026-12-18)
+- Düşmanlar: Kenney "Tiny Creatures" (CC0, https://opengameart.org/content/tiny-creatures), kaynak kareler `assets-src/kenney-tiny-creatures/` (fare 143, yarasa 139/140, kuzgun 137/138, köpek = kurt 24/25). `python3 scripts/dungeon-art.py` → `public/assets/dungeon/` (16×16 iki kareli şerit + bölüm arka planları, kodla çizilen tuğla/zemin).
+
+## Zindan modu (2026-12-18)
+- Bahçe'ye taşınınca açılır (Zindan sekmesi, ilk girişe dek "!" rozeti). Tasarım: `docs/superpowers/specs/2026-12-18-zindan-design.md`; mantık `src/core/dungeon.js`, arayüz `src/ui/dungeon.js`.
+- Güç = nadirlik tabanı × (1+0,2·yıldız) × (1+0,1·eğitim); eğitim bedeli gelire bağlı. 5 bölüm × 10 kat, patron: bedava sepet + tasma (+%5 mırlama, kalıcı). Enerji 3, 2 saatte bir. Taktik: Pençe/Kaçın/Miyav-şok, doğru taktik ×1,5. Kayıpta ganimetin yarısı. Derin bölüm ganimeti ×(1+0,25·bölüm). Sahiplendirmede açık koşu kapanır.
+- v1'de yok: enerji bildirimi (bildirim izni metni "başka bir şey göndermeyiz" diyor).

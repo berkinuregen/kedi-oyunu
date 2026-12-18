@@ -15,6 +15,8 @@ import { loadAssets } from './scene/assets.js';
 import { createScene } from './scene/scene.js';
 import { createHud } from './ui/hud.js';
 import { createShop } from './ui/shop.js';
+import { createDungeonTab, openDungeonRun } from './ui/dungeon.js';
+import { isUnlocked } from './core/dungeon.js';
 import { createAlbum } from './ui/album.js';
 import { itemSlots } from './core/placements.js';
 import { createTapRate } from './core/tapRate.js';
@@ -112,6 +114,27 @@ async function start() {
     onOdds: () => { audio.unlock(); showOdds(game.state, lang()); },
   });
   preloadBasketFx().catch(() => {}); // başarısızsa açılışta yeniden denenir
+  // zindan sekmesi ve dövüş katmanı
+  const runDungeon = () => openDungeonRun({
+    state: game.state, lang: lang(), frames: assets.manifest.idle.frames,
+    fightFn: (tc) => { const r = game.dungeonFight(tc); game.save(Date.now()); return r; },
+    leaveFn: () => { const n = game.dungeonLeave(); game.save(Date.now()); return n; },
+    onDone: () => refreshUi(),
+  });
+  const dungeonTab = createDungeonTab(document.getElementById('tab-dungeon'), {
+    frames: assets.manifest.idle.frames,
+    onTrain: (b) => { if (game.dungeonTrain(b)) { haptic('light'); audio.play('buy'); refreshUi(); } },
+    onPick: (b) => { game.dungeonPick(b); refreshUi(); },
+    onEnter: (zone) => { if (game.dungeonEnter(zone, Date.now())) { game.save(Date.now()); runDungeon(); } },
+    onResume: () => runDungeon(),
+  });
+  /** Zindan açılınca bir kez kısa bildirim; sekmede "!" ilk girişe dek kalır (pencere yığılmasın diye modal yok). */
+  let dungeonAnnounced = false;
+  function announceDungeon() {
+    if (dungeonAnnounced || game.state.dungeon.unlocked || !isUnlocked(game.state)) return;
+    dungeonAnnounced = true;
+    showToast(t(lang(), 'dungeon.open.toast'), 'trophy');
+  }
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
     // bildirim ayarı yalnızca uygulamada görünür; açarken izin yoksa iPhone sorar, reddedildiyse nereden açılacağı söylenir
@@ -171,6 +194,7 @@ async function start() {
   // sekmeler
   const tabs = [...document.querySelectorAll('#tabs button')];
   const selectTab = (name) => {
+    if (name === 'dungeon' && !game.state.dungeon.unlocked) { game.state.dungeon.unlocked = true; game.save(Date.now()); }
     setCollapsed(false);
     tabs.forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
     document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
@@ -366,7 +390,7 @@ async function start() {
       body: refund > 0 ? `${moved} ${t(lang(), 'moved.refund', { n: formatNumber(refund) })}` : moved,
       button: 'OK',
       image: venueShot(venue),
-    }).then(() => askNotify(venue));
+    }).then(() => askNotify(venue)).then(() => announceDungeon());
     // kutlama: resmin ortasından kalpler fışkırır
     requestAnimationFrame(() => {
       const r = document.querySelector('.modal-venue')?.getBoundingClientRect();
@@ -427,6 +451,7 @@ async function start() {
     else await showDaily();
     await showWelcomeOnce();
     await showRenewedOnce();
+    announceDungeon();
   };
   // mekân eşyaları öncesi kayıt: eşyalar yüklemede bir kez yenilendi, oyuncuya bir kez söylenir
   let renewedPending = game.renewedOnLoad;
@@ -486,9 +511,13 @@ async function start() {
     album.update(game.state, l);
     basketCard.update(game.state, l);
     settings.update(game.state, l);
+    const dungeonOn = isUnlocked(game.state);
+    document.querySelector('#tabs [data-tab="dungeon"]').hidden = !dungeonOn;
+    if (dungeonOn) dungeonTab.update(game.state, l, Date.now());
     tabs.forEach((b) => {
       const text = t(l, `tab.${b.dataset.tab}`);
-      const badge = b.dataset.tab === 'album' ? albumBadge(game.state) : '';
+      const badge = b.dataset.tab === 'album' ? albumBadge(game.state)
+        : b.dataset.tab === 'dungeon' && isUnlocked(game.state) && !game.state.dungeon.unlocked ? '!' : '';
       const key = `${text}|${badge}`;
       if (b.dataset.key === key) return; // her 0,1 sn'de DOM'u yeniden kurma
       b.dataset.key = key;

@@ -127,7 +127,7 @@ test('eşya satırları ne işe yaradığını yazar', async ({ page }) => {
 test('hiçbir satır ya da buton taşmaz', async ({ page }, info) => {
   await page.goto('/?debug=1&purrs=1e15&venue=kafe');
   await page.locator('.modal .primary').tap();
-  for (const tab of ['items', 'album', 'settings']) {
+  for (const tab of ['items', 'album', 'dungeon', 'settings']) {
     await page.locator(`#tabs button[data-tab="${tab}"]`).tap();
     const overflow = await page.evaluate(() => [...document.querySelectorAll('.row, .row-buy, .setting, .album-card, #tabs button, #hud')]
       .filter((n) => n.offsetParent && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.id));
@@ -161,7 +161,7 @@ test('yavrular sahnede, poşetli yoldan geçene dokununca mırlama gelir', async
 test('test parası düğmesi mırlama ekler', async ({ page }) => {
   await page.goto('/');
   await sceneSettled(page);
-  await page.locator('#tabs button').nth(2).tap();
+  await page.locator('#tabs button[data-tab="settings"]').tap();
   await page.getByRole('button', { name: '+1M' }).tap();
   await expect(page.locator('.hud-count')).toHaveText(/^1(\.0)?M$/);
 });
@@ -971,4 +971,35 @@ test('panel: açık sekmeye yeniden dokununca kapanır, tutamaktan sürükleyinc
   Object.assign(h, h2);
   await drag(-150);
   await expect(app).not.toHaveClass(/collapsed/);
+});
+
+test('zindan: sokakta gizli; bahçede açılır, eğit, gir, kat kazan, ganimetle dön', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  const tab = page.locator('#tabs button[data-tab="dungeon"]');
+  await expect(tab).toBeHidden();
+  await page.evaluate(() => { const g = window.__kedi.game; g.addPurrs(1e6); g.moveVenue(); });
+  await page.locator('.modal-overlay button').last().click(); // mekân penceresi
+  await expect(tab).toBeVisible();
+  await expect(tab.locator('.tab-badge')).toHaveText('!');
+  await tab.click();
+  await expect(page.locator('#tab-dungeon')).toHaveClass(/active/);
+  await expect(tab.locator('.tab-badge')).toHaveCount(0);
+  await page.locator('.dg-train').click();
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.dungeon.training.sarman)).toBe(1);
+  await page.locator('.dg-zone[data-zone="bodrum"] .dg-enter').click();
+  await expect(page.locator('.dungeon-overlay')).toBeVisible();
+  const before = await page.evaluate(() => window.__kedi.game.state.purrs);
+  await page.locator('.dg-tactic[data-tactic="kacin"]').click();
+  await page.locator('.dg-next').click();
+  await expect(page.locator('.dg-title')).toContainText('2/10');
+  await page.locator('.dg-leave').click();
+  await page.locator('.dg-ok').click();
+  await expect(page.locator('.dungeon-overlay')).toHaveCount(0);
+  const s = await page.evaluate(() => { const st = window.__kedi.game.state; return { purrs: st.purrs, d: st.dungeon }; });
+  expect(s.purrs).toBeGreaterThan(before);
+  expect(s.d.run).toBe(null);
+  expect(s.d.best.bodrum).toBe(1);
+  expect(s.d.energy).toBe(2);
+  expect(page.errors).toEqual([]);
 });
