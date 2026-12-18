@@ -233,7 +233,6 @@ export async function showOpening({ roll, lang, legacy = false, cats, catManifes
     revealed = true;
     play('open');
     play(`jingle-${r}`);
-    if (roll.isNew) setTimeout(() => play('newcat'), 650); // yeni kedi kendini miyavlayarak tanıtır
     overlay.classList.add('revealed');
     if (r === 'efsane' || r === 'epik') overlay.classList.add('quake');
     if (r === 'efsane') flash.classList.add('on');

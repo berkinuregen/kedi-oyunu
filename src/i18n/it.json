@@ -297,6 +297,5 @@
   "cloud.found.title": "Salvataggio trovato su iCloud",
   "cloud.found.body": "Su iCloud c'è un salvataggio più avanti: {n} fusa guadagnate in totale, {cats} gatti. Caricarlo su questo telefono? Il salvataggio di questo telefono verrà sostituito.",
   "cloud.found.yes": "Carica da iCloud",
-  "cloud.found.no": "Tieni questo",
-  "settings.music": "Musica"
+  "cloud.found.no": "Tieni questo"
 }

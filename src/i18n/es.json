@@ -297,6 +297,5 @@
   "cloud.found.title": "Partida encontrada en iCloud",
   "cloud.found.body": "Tu iCloud tiene una partida más avanzada: {n} ronroneos en total, {cats} gatos. ¿Cargarla en este teléfono? La partida de este teléfono se reemplazará.",
   "cloud.found.yes": "Cargar partida de iCloud",
-  "cloud.found.no": "Mantener esta",
-  "settings.music": "Música"
+  "cloud.found.no": "Mantener esta"
 }

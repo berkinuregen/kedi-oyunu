@@ -31,12 +31,3 @@ describe('dönüş bildirimi', () => {
     expect(shouldAskNotify(s, { native: true, venue: 'kafe' })).toBe(false);
   });
 });
-
-describe('müzik ayarı', () => {
-  it('müzik başta açık olur, kapatılınca kayıtta kapalı kalır', () => {
-    const s = createState(NOW);
-    expect(s.settings.music).toBe(true);
-    s.settings.music = false;
-    expect(deserialize(serialize(s), NOW).state.settings.music).toBe(false);
-  });
-});

@@ -297,6 +297,5 @@
   "cloud.found.title": "Progresso encontrado no iCloud",
   "cloud.found.body": "Seu iCloud tem um progresso mais avançado: {n} ronrons no total, {cats} gatos. Carregar neste celular? O progresso deste celular será substituído.",
   "cloud.found.yes": "Carregar do iCloud",
-  "cloud.found.no": "Manter este",
-  "settings.music": "Música"
+  "cloud.found.no": "Manter este"
 }
