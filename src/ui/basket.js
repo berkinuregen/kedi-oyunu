@@ -207,7 +207,8 @@ export async function showOpening({ roll, lang, legacy = false, cats, catManifes
   }
   const info = el('div.bo-info', {},
     el(`div.bo-rarity.rarity-chip.r-${r}`, { 'data-rarity': r }, t(lang, `rarity.${r}`)),
-    el('div.bo-name', {}, t(lang, `breed.${roll.breed}`)),
+    el('div.bo-name', {}, roll.name || t(lang, `breed.${roll.breed}`)),
+    roll.name ? el('div.bo-breed', {}, t(lang, `breed.${roll.breed}`)) : null,
     ...status,
     starRow(roll.stars, '.bo-stars'));
   const flash = el('div.bo-flash');

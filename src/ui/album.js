@@ -31,7 +31,8 @@ export function createAlbum(root, breeds, manifest) {
           if (open) {
             return el(`div.album-card.r-${b.rarity}`, { 'data-breed': b.id },
               sprite,
-              el('div.album-name', {}, t(lang, `breed.${b.id}`)),
+              el('div.album-name', {}, state.names?.[b.id] || t(lang, `breed.${b.id}`)),
+              state.names?.[b.id] ? el('div.album-breed', {}, t(lang, `breed.${b.id}`)) : null,
               starRow(state.stars?.[b.id] || 0, '.album-stars'),
               el('div.album-stage', {}, t(lang, stageKey(state, b.id))),
               el('div.album-reward', {}, rewardText(lang, b.id, state.stars?.[b.id] || 0)),

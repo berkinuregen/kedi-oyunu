@@ -3,6 +3,7 @@ import { el, assetUrl } from './dom.js';
 import { t } from '../core/i18n.js';
 import { formatNumber } from '../core/format.js';
 import BREEDS from '../data/breeds.json';
+import { catName } from '../core/names.js';
 import {
   ZONES, FLOORS, MAX_ENERGY, MAX_LEVEL, INV_MAX, SLOTS, ENEMIES, activeCat, abilityOf, catStats, levelOf, trainCost,
   syncEnergy, nextEnergyMs, zoneOpen, equippedItems, salvageValue, fightView, autoAction,
@@ -55,7 +56,7 @@ export function createDungeonTab(root, { frames, onTrain, onPick, onEnter, onRes
         el('div.dg-cat-top', {},
           catSprite(cat, frames),
           el('div.dg-cat-info', {},
-            el('div.dg-name', {}, t(lang, `breed.${cat}`), el('span.dg-lv', {}, t(lang, 'dungeon.level', { n: lv.level }))),
+            el('div.dg-name', {}, catName(state, cat) || t(lang, `breed.${cat}`), el('span.dg-breed', {}, t(lang, `breed.${cat}`)), el('span.dg-lv', {}, t(lang, 'dungeon.level', { n: lv.level }))),
             el('div.dg-xpbar', {}, el('div.dg-xpfill', { style: { width: `${lv.need ? (100 * lv.into) / lv.need : 100}%` } }), el('span', {}, xpText)),
             el('button.dg-statbtn', { 'aria-expanded': String(view === 'details'), onClick: () => redraw(view === 'details' ? null : 'details') },
               statsRow(st), el('span.dg-more', {}, view === 'details' ? '▲' : '▼')))),
@@ -106,7 +107,7 @@ function picks(state, lang, frames, pick) {
   return el('div.album-grid.dg-picker', {}, state.breeds.map((b) => {
     const st = catStats(state, b);
     return el(`button.album-card.r-${RARITY[b]}${b === activeCat(state) ? '.current' : ''}`, { 'data-breed': b, onClick: () => pick(b) },
-      catSprite(b, frames), el('div.album-name', {}, t(lang, `breed.${b}`)),
+      catSprite(b, frames), el('div.album-name', {}, catName(state, b) || t(lang, `breed.${b}`)), el('div.album-breed', {}, t(lang, `breed.${b}`)),
       el('div.dg-stat', {}, `${t(lang, 'dungeon.level', { n: st.level })} · ${t(lang, `dungeon.ability.${abilityOf(b)}`)}`),
       el('div.dg-stat', {}, `❤${st.hp} 🗡${st.atk}`));
   }));
@@ -128,7 +129,7 @@ function equipBlock(state, lang, cat, view, redraw, { onEquip, onUnequip, onSalv
     return el(`div.dg-item.r-${it.rarity}`, { 'data-item': it.id },
       itemIcon(it.slot),
       el('div.dg-item-text', {}, el('b', {}, itemName(lang, it)), el('span', {}, itemValue(it)),
-        who ? el('small', {}, t(lang, 'dungeon.worn', { cat: t(lang, `breed.${who}`) })) : null),
+        who ? el('small', {}, t(lang, 'dungeon.worn', { cat: catName(state, who) || t(lang, `breed.${who}`) })) : null),
       who === cat
         ? el('button.secondary.dg-unequip', { disabled: Boolean(d.run), onClick: () => onUnequip(cat, view) }, t(lang, 'dungeon.unequip'))
         : el('button.primary.dg-equip', { disabled: Boolean(d.run), onClick: () => onEquip(cat, it.id) }, t(lang, 'dungeon.equip')),

@@ -1,5 +1,6 @@
 /** Kedi Sepeti: nadirliğe göre ağırlıklı çekiliş, fiyat, yıldız, garanti ve bedava sepetler. */
 import BREEDS from '../data/breeds.json';
+import { pickName } from './names.js';
 import { VENUES } from '../data/items.js';
 import { productionPerSec } from './economy.js';
 import { basketDiscount, pityAt } from './perks.js';
@@ -119,5 +120,8 @@ export function openBasket(state, kind, rng) {
     state.basket.free -= 1;
   }
   applyRoll(state, roll);
+  state.names ||= {};
+  if (roll.isNew) state.names[roll.breed] ||= pickName(state, rng);
+  roll.name = state.names[roll.breed] || '';
   return roll;
 }

@@ -294,6 +294,9 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
   animation: sprite 1.2s steps(var(--frames)) infinite; }
 @keyframes sprite { to { background-position-x: calc(var(--frames) * -100px - 8px); } }
 .album-locked .album-sprite { filter: brightness(0) opacity(.4); animation: none; }
+.album-breed { font-size: 14px; color: var(--muted); line-height: 1.1; }
+.bo-breed { font-size: 22px; color: #fff; opacity: .85; text-shadow: var(--px-outline); }
+.dg-breed { font-size: 15px; color: var(--muted); font-weight: 400; }
 .album-name { font-size: 18px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 /* nadirlik çerçeveleri (tools/build_assets.py): gri, mavi, mor, altın */
 .album-card.r-yaygin, .odds-row.r-yaygin, .rarity-chip.r-yaygin { border-image-source: url('/assets/ui/frame-yaygin.png'); }

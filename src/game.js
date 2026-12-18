@@ -14,6 +14,7 @@ import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { openBasket, grantFreeBaskets } from './core/basket.js';
+import { pickName, ensureNames } from './core/names.js';
 import { train, startRun, act, leaveRun, pickCat, equip, unequip, salvage } from './core/dungeon.js';
 import { frenzyMs, goldenPerFree, pawMult } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
@@ -27,6 +28,7 @@ export function createGame({ storage, now, rng = Math.random }) {
   const loaded = deserialize(text, now);
   if (loaded.corrupt) storage.backupCorrupt(text);
   // kayıtta ileri bir coşku bitişi (saat oynaması) varsa en çok bir coşku süresi kalır
+  ensureNames(loaded.state, rng); // eski kayıt / ilk oyun: kedilere isim
   loaded.state.frenzyUntil = Math.min(loaded.state.frenzyUntil, now + frenzyMs(loaded.state));
   const listeners = {};
   const emit = (event, payload) => (listeners[event] || []).forEach((fn) => fn(payload));
@@ -151,7 +153,7 @@ export function createGame({ storage, now, rng = Math.random }) {
         if (!buyItem(game.state, itemId)) break;
         if (shouldBirth(game.state.items[itemId])) {
           const breeds = game.state.breeds;
-          const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen);
+          const kitten = birthKitten(game.state, breeds[Math.floor(rng() * breeds.length)], game.state.lastSeen, pickName(game.state, rng));
           if (kitten) {
             game.state.stats.kittensBorn += 1;
             emit('kitten', kitten);
