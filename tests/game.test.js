@@ -152,11 +152,11 @@ describe('oyun', () => {
 });
 
 describe('son gözden geçirme düzeltmeleri', () => {
-  it('reset ayarları (ses, dil) korur', () => {
-    const g = gameWith({ purrs: 500, settings: { sound: false, lang: 'en' } });
+  it('reset ayarları (ses, dil, bildirim) korur', () => {
+    const g = gameWith({ purrs: 500, settings: { sound: false, lang: 'en', notify: true } });
     g.reset(T0 + 1000);
     expect(g.state.purrs).toBe(0);
-    expect(g.state.settings).toEqual({ sound: false, lang: 'en' });
+    expect(g.state.settings).toEqual({ sound: false, lang: 'en', notify: true });
   });
   it('resume sonrası ilk tick süreyi ikinci kez saymaz', () => {
     const g = gameWith({ items: { ...createState(T0).items, box: 10 } });

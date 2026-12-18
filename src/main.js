@@ -3,7 +3,9 @@ import { ITEMS, VENUES, itemArt } from './data/items.js';
 import { createGame, adoptRow } from './game.js';
 import { frenzyMs, frenzyMult } from './core/perks.js';
 import { storage } from './platform/storage.js';
-import { haptic, onAppState } from './platform/native.js';
+import { haptic, onAppState, isNative } from './platform/native.js';
+import { notify } from './platform/notify.js';
+import { returnDelaySec, shouldAskNotify } from './core/notify.js';
 import { detectLang, t } from './core/i18n.js';
 import { formatNumber } from './core/format.js';
 import { isFrenzy } from './core/economy.js';
@@ -91,6 +93,13 @@ async function start() {
   preloadBasketFx().catch(() => {}); // başarısızsa açılışta yeniden denenir
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
+    // bildirim ayarı yalnızca uygulamada görünür; açarken izin yoksa iPhone sorar, reddedildiyse nereden açılacağı söylenir
+    onNotify: isNative ? async (on) => {
+      if (on && !(await notify.ask())) { showToast(t(lang(), 'notify.denied')); on = false; }
+      game.state.settings.notify = on;
+      if (!on) notify.cancelReturn();
+      game.save(Date.now()); refreshUi();
+    } : null,
     onLang: (l) => { game.state.settings.lang = l; document.documentElement.lang = l; },
     // test paneli: geliştirmede ve arkadaş testi sitesinde (VITE_TEST_TOOLS=1, GitHub Pages); mağaza sürümüne girmez
     onCheat: TEST_TOOLS ? (v) => {
@@ -315,6 +324,14 @@ async function start() {
     return c;
   }
 
+  /** İlk taşınmadan sonra bir kez: önce oyunun kendi penceresi, oyuncu isterse iPhone'un izin penceresi. */
+  async function askNotify(venue) {
+    if (!shouldAskNotify(game.state, { native: isNative, venue })) return;
+    const yes = await showModal({ title: t(lang(), 'notify.ask.title'), body: t(lang(), 'notify.ask.body'), button: t(lang(), 'notify.ask.yes'), cancel: t(lang(), 'notify.ask.no') });
+    game.state.settings.notify = yes ? await notify.ask() : false;
+    game.save(Date.now());
+  }
+
   // mekân açılışı (cinsler artık yalnızca Kedi Sepeti'nden gelir; onların ekranı açılış katmanıdır)
   game.on('unlock', ({ venue, refund }) => {
     if (!venue) return;
@@ -328,7 +345,7 @@ async function start() {
       body: refund > 0 ? `${moved} ${t(lang(), 'moved.refund', { n: formatNumber(refund) })}` : moved,
       button: 'OK',
       image: venueShot(venue),
-    });
+    }).then(() => askNotify(venue));
     // kutlama: resmin ortasından kalpler fışkırır
     requestAnimationFrame(() => {
       const r = document.querySelector('.modal-venue')?.getBoundingClientRect();
@@ -429,7 +446,13 @@ async function start() {
     else { last = performance.now(); welcome(game.resume(Date.now())); } // döngü süreyi ikinci kez saymasın
   });
   addEventListener('pagehide', () => game.save(Date.now()));
-  onAppState((active) => { if (!active) game.save(Date.now()); }); // uygulama arka plana geçti
+  onAppState((active) => {
+    if (active) { notify.cancelReturn(); return; }
+    game.save(Date.now()); // uygulama arka plana geçti
+    if (game.state.settings.notify) {
+      notify.scheduleReturn({ seconds: returnDelaySec(game.state), title: t(lang(), 'notify.title'), body: t(lang(), 'notify.body') });
+    }
+  });
 
   // döngü
   let uiTimer = 0;

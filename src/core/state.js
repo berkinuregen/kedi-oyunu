@@ -23,7 +23,7 @@ export function createState(now) {
     kittens: [],
     grownCats: 0,
     lastSeen: now,
-    settings: { sound: true, lang: null },
+    settings: { sound: true, lang: null, notify: null }, // notify: null = henüz sorulmadı
     upgrades: {},
     achievements: [],
     stats: { taps: 0, passerby: 0, golden: 0, kittensBorn: 0, adoptions: 0, baskets: 0 },
@@ -137,6 +137,7 @@ export function deserialize(text, now) {
     if (raw.settings && typeof raw.settings === 'object') {
       if (typeof raw.settings.sound === 'boolean') state.settings.sound = raw.settings.sound;
       if (isLang(raw.settings.lang)) state.settings.lang = raw.settings.lang;
+      if (typeof raw.settings.notify === 'boolean') state.settings.notify = raw.settings.notify;
     }
     // eşya yerleşimi şema sürümü artırmadan eklendi: bozuk girişler atılır, oyun bozulmaz
     state.placements = cleanPlacements(raw.placements);

@@ -285,5 +285,13 @@
   "perk.frenzyMult": "Frenzy ×{v}",
   "perk.venueDiscount": "Places {p} cheaper",
   "perk.goldenFreq": "Golden cat {v}× as often",
-  "perk.pawRate": "+50% golden paw bonus"
+  "perk.pawRate": "+50% golden paw bonus",
+  "settings.notify": "Notifications",
+  "notify.title": "Your cats miss you",
+  "notify.body": "They have purred all they can while you were away. Come collect your purrs!",
+  "notify.ask.title": "Want a heads-up?",
+  "notify.ask.body": "We can send you a notification when your cats are done purring while you are away. Nothing else, and you can turn it off in Settings.",
+  "notify.ask.yes": "Yes, let me know",
+  "notify.ask.no": "No thanks",
+  "notify.denied": "Notifications are off for Meowtown. You can allow them in your iPhone Settings."
 }

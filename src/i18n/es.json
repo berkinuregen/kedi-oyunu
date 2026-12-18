@@ -285,5 +285,13 @@
   "perk.frenzyMult": "Frenesí ×{v}",
   "perk.venueDiscount": "Lugares {p} más baratos",
   "perk.goldenFreq": "Gato dorado {v}× más a menudo",
-  "perk.pawRate": "+50% de bonus de patas doradas"
+  "perk.pawRate": "+50% de bonus de patas doradas",
+  "settings.notify": "Notificaciones",
+  "notify.title": "Tus gatos te echan de menos",
+  "notify.body": "Han ronroneado todo lo que podían mientras no estabas. ¡Ven a recoger tus ronroneos!",
+  "notify.ask.title": "¿Te avisamos?",
+  "notify.ask.body": "Podemos enviarte una notificación cuando tus gatos terminen de ronronear mientras no estás. Nada más, y puedes desactivarla en Ajustes.",
+  "notify.ask.yes": "Sí, avísame",
+  "notify.ask.no": "No, gracias",
+  "notify.denied": "Las notificaciones de Meowtown están desactivadas. Puedes permitirlas en los Ajustes del iPhone."
 }
