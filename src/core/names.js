@@ -26,3 +26,15 @@ export function ensureNames(state, rng = Math.random) {
 
 /** Cinsin ismi; yoksa boş metin (arayüz cins adına düşer). */
 export const catName = (state, breed) => state.names?.[breed] || '';
+
+export const NAME_MAX = 16;
+
+/** Oyuncunun verdiği isim: boşluklar toplanır, en çok NAME_MAX harf; boşsa ya da kedi yoksa false. */
+export function renameCat(state, breed, raw) {
+  if (!state.breeds.includes(breed) || typeof raw !== 'string') return false;
+  const name = [...raw.trim().replace(/\s+/g, ' ')].slice(0, NAME_MAX).join('').trim();
+  if (!name) return false;
+  state.names ||= {};
+  state.names[breed] = name;
+  return true;
+}

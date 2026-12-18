@@ -1017,3 +1017,20 @@ test('zindan: sokakta gizli; bahçede açılır, eğit, eşya tak, tur tur döv�
   expect(s.d.energy).toBe(2);
   expect(page.errors).toEqual([]);
 });
+
+test('albümde kediye dokunup isim değiştirilir, vazgeçince değişmez', async ({ page }) => {
+  await page.goto('/');
+  await sceneSettled(page);
+  await page.locator('#tabs button[data-tab="album"]').click();
+  const card = page.locator('.album-owned[data-breed="sarman"]');
+  await card.click();
+  await page.locator('.rename-input').fill('  Benim   Kedim  ');
+  await page.locator('.modal .primary').click();
+  await expect(card.locator('.album-name')).toContainText('Benim Kedim');
+  expect(await page.evaluate(() => window.__kedi.game.state.names.sarman)).toBe('Benim Kedim');
+  await card.click();
+  await page.locator('.rename-input').fill('Başka');
+  await page.locator('.modal .secondary').click();
+  await expect(card.locator('.album-name')).toContainText('Benim Kedim');
+  expect(page.errors).toEqual([]);
+});

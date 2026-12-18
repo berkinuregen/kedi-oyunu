@@ -393,5 +393,10 @@
   "dungeon.fx.dodge": "Schivato",
   "dungeon.levelUp": "Livello su: {n}!",
   "dungeon.itemGot": "È caduto un oggetto, è nella tua borsa.",
-  "dungeon.itemSalvaged": "Borsa piena, oggetto smontato: +{n} fusa."
+  "dungeon.itemSalvaged": "Borsa piena, oggetto smontato: +{n} fusa.",
+  "album.rename.title": "Dai un nome",
+  "album.rename.body": "Scrivi un nuovo nome per il tuo {breed}.",
+  "album.rename.save": "Salva",
+  "album.rename.cancel": "Annulla",
+  "album.rename.aria": "{name}: cambia nome"
 }

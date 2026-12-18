@@ -393,5 +393,10 @@
   "dungeon.fx.dodge": "Ausgewichen",
   "dungeon.levelUp": "Stufe aufgestiegen: {n}!",
   "dungeon.itemGot": "Ausrüstung gefunden, liegt in deiner Tasche.",
-  "dungeon.itemSalvaged": "Tasche voll, Ausrüstung zerlegt: +{n} Schnurrer."
+  "dungeon.itemSalvaged": "Tasche voll, Ausrüstung zerlegt: +{n} Schnurrer.",
+  "album.rename.title": "Name geben",
+  "album.rename.body": "Gib deiner Katze ({breed}) einen neuen Namen.",
+  "album.rename.save": "Speichern",
+  "album.rename.cancel": "Abbrechen",
+  "album.rename.aria": "{name}: Namen ändern"
 }

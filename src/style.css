@@ -289,6 +289,10 @@ img, .ico, .row-icon-cat, .row-icon-venue, .album-sprite { image-rendering: pixe
 .album-colony { text-align: center; color: var(--ok); font-size: 17px; margin: 0 0 8px; }
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .album-card { padding: 2px; text-align: center; overflow: hidden; }
+button.album-owned { font: inherit; color: inherit; background: inherit; cursor: pointer; display: block; width: 100%; }
+.album-edit { font-size: 14px; color: var(--muted); }
+.rename-input { width: 100%; font: inherit; font-size: 22px; padding: 8px; margin: 0 0 10px; background: #2a1f3d; color: #fff; border: 3px solid #4a3d6b; box-sizing: border-box; }
+.rename-input:focus { outline: none; border-color: var(--gold); }
 /* kare 100 px (50 px × 2); kedi karenin üst 64 px'inde (ayak y=32×2). Kutu 84×66: alttaki boşluk ve kenarlar kırpılır */
 .album-sprite { width: 84px; height: 66px; margin: 0 auto; background-size: calc(var(--frames) * 100px) 100px; background-position-x: -8px;
   animation: sprite 1.2s steps(var(--frames)) infinite; }

@@ -393,5 +393,10 @@
   "dungeon.fx.dodge": "Dodged",
   "dungeon.levelUp": "Level up: {n}!",
   "dungeon.itemGot": "An item dropped and went into your bag.",
-  "dungeon.itemSalvaged": "Bag full, item scrapped: +{n} purrs."
+  "dungeon.itemSalvaged": "Bag full, item scrapped: +{n} purrs.",
+  "album.rename.title": "Name your cat",
+  "album.rename.body": "Type a new name for your {breed}.",
+  "album.rename.save": "Save",
+  "album.rename.cancel": "Cancel",
+  "album.rename.aria": "{name}: change name"
 }

@@ -18,6 +18,7 @@ import { createShop } from './ui/shop.js';
 import { createDungeonTab, openDungeonRun } from './ui/dungeon.js';
 import { isUnlocked } from './core/dungeon.js';
 import { createAlbum } from './ui/album.js';
+import { NAME_MAX } from './core/names.js';
 import { itemSlots } from './core/placements.js';
 import { createTapRate } from './core/tapRate.js';
 import { createSettings } from './ui/settings.js';
@@ -108,11 +109,21 @@ async function start() {
   const basketEl = el('div');
   const albumEl = el('div');
   albumTab.append(basketEl, albumEl);
-  const album = createAlbum(albumEl, BREEDS, assets.manifest);
+  const album = createAlbum(albumEl, BREEDS, assets.manifest, { onRename: (b) => renameUi(b) });
   const basketCard = createBasketCard(basketEl, {
     onOpen: (kind) => openBasketUi(kind),
     onOdds: () => { audio.unlock(); showOdds(game.state, lang()); },
   });
+  /** Albümde kediye dokununca isim penceresi. */
+  async function renameUi(breed) {
+    const l = lang();
+    const input = el('input.rename-input', { type: 'text', maxLength: NAME_MAX, value: game.state.names?.[breed] || '', autocomplete: 'off', 'aria-label': t(l, 'album.rename.title') });
+    setTimeout(() => { input.focus(); input.select(); }, 50);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.closest('.modal')?.querySelector('.primary')?.click(); });
+    const ok = await showModal({ title: t(l, 'album.rename.title'), body: t(l, 'album.rename.body', { breed: t(l, `breed.${breed}`) }), extra: input,
+      button: t(l, 'album.rename.save'), cancel: t(l, 'album.rename.cancel') });
+    if (ok && game.renameCat(breed, input.value)) { game.save(Date.now()); refreshUi(); }
+  }
   preloadBasketFx().catch(() => {}); // başarısızsa açılışta yeniden denenir
   // zindan sekmesi ve dövüş katmanı
   const runDungeon = () => openDungeonRun({
