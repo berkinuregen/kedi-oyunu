@@ -117,7 +117,7 @@ async function start() {
   // zindan sekmesi ve dövüş katmanı
   const runDungeon = () => openDungeonRun({
     state: game.state, lang: lang(), frames: assets.manifest.idle.frames,
-    fightFn: (tc) => { const r = game.dungeonFight(tc); game.save(Date.now()); return r; },
+    actFn: (a) => { const r = game.dungeonAct(a); game.save(Date.now()); return r; },
     leaveFn: () => { const n = game.dungeonLeave(); game.save(Date.now()); return n; },
     onDone: () => refreshUi(),
   });
@@ -127,6 +127,9 @@ async function start() {
     onPick: (b) => { game.dungeonPick(b); refreshUi(); },
     onEnter: (zone) => { if (game.dungeonEnter(zone, Date.now())) { game.save(Date.now()); runDungeon(); } },
     onResume: () => runDungeon(),
+    onEquip: (b, id) => { if (game.dungeonEquip(b, id)) { haptic('light'); refreshUi(); } },
+    onUnequip: (b, slot) => { game.dungeonUnequip(b, slot); refreshUi(); },
+    onSalvage: (id) => { if (game.dungeonSalvage(id)) { audio.play('buy'); refreshUi(); } },
   });
   /** Zindan açılınca bir kez kısa bildirim; sekmede "!" ilk girişe dek kalır (pencere yığılmasın diye modal yok). */
   let dungeonAnnounced = false;

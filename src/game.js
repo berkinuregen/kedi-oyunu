@@ -14,7 +14,7 @@ import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { openBasket, grantFreeBaskets } from './core/basket.js';
-import { train, startRun, fight, leaveRun, pickCat } from './core/dungeon.js';
+import { train, startRun, act, leaveRun, pickCat, equip, unequip, salvage } from './core/dungeon.js';
 import { frenzyMs, goldenPerFree, pawMult } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
@@ -56,13 +56,16 @@ export function createGame({ storage, now, rng = Math.random }) {
     dungeonTrain(breed) { return train(game.state, breed); },
     dungeonPick(breed) { return pickCat(game.state, breed); },
     dungeonEnter(zone, nowMs) { return startRun(game.state, zone, nowMs, Math.floor(rng() * 2 ** 31)); },
-    dungeonFight(tactic) {
-      const r = fight(game.state, tactic);
-      if (r?.cleared) emit('freeBasket', { n: 1, reason: 'dungeon' });
+    dungeonAct(action) {
+      const r = act(game.state, action);
+      if (r?.outcome === 'cleared') emit('freeBasket', { n: 1, reason: 'dungeon' });
       game.unlocks();
       return r;
     },
     dungeonLeave() { return leaveRun(game.state); },
+    dungeonEquip(breed, id) { return !game.state.dungeon.run && equip(game.state, breed, id); },
+    dungeonUnequip(breed, slot) { if (!game.state.dungeon.run) unequip(game.state, breed, slot); },
+    dungeonSalvage(id) { return game.state.dungeon.run ? 0 : salvage(game.state, id); },
 
     unlocks() {
       const r = checkUnlocks(game.state);

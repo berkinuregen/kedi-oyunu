@@ -52,4 +52,65 @@ for zone, (brick, mortar, floor) in ZONES.items():
             f = 1 - 0.08 * (k + 1)
             px[x, y] = (int(r * f), int(g * f), int(b * f))
     im.save(OUT / f'bg-{zone}.png')
+
+# eşya simgeleri (16×16, elle çizildi): tasma, pençelik, zil — nadirlik rengi arayüzde çerçeveyle verilir
+ICONS = {
+    'tasma': ("................",
+              "................",
+              "....kkkkkkkk....",
+              "..kkrrrrrrrrkk..",
+              ".krrRRRRRRRRrrk.",
+              ".krRkkkkkkkkRrk.",
+              "krRk........kRrk",
+              "krRk........kRrk",
+              "krRk........kRrk",
+              ".krRkkk..kkkRrk.",
+              ".krrRRRkkRRRrrk.",
+              "..kkrrkyykrrkk..",
+              "....kk.kyyk.k...",
+              ".......kyyk.....",
+              "........kk......",
+              "................"),
+    'pencelik': ("................",
+                 "..k.....k....k..",
+                 ".kwk...kwk..kwk.",
+                 ".kwk...kwk..kwk.",
+                 ".kwgk..kwgk.kwgk",
+                 "..kwk...kwk..kwk",
+                 "..kwgk..kwgkkwgk",
+                 "...kwk...kwkkwk.",
+                 "...kbbkkkbbkbbk.",
+                 "..kbBBBBBBBBBBk.",
+                 "..kbBBbBBbBBbBk.",
+                 "..kbBBBBBBBBBBk.",
+                 "...kbbbbbbbbbk..",
+                 "....kkkkkkkkk...",
+                 "................",
+                 "................"),
+    'zil': ("................",
+            ".......kk.......",
+            "......kYYk......",
+            ".......kk.......",
+            ".....kkkkkk.....",
+            "....kyyyyYYk....",
+            "...kyyyyyyYYk...",
+            "...kyyyyyyyYk...",
+            "..kyyyyyyyyyYk..",
+            "..kyyyyyyyyyYk..",
+            ".kooyyyyyyyyyok.",
+            ".kooooooooooook.",
+            "..kkkkkkkkkkkk..",
+            "......kook......",
+            ".......kk.......",
+            "................"),
+}
+PAL = {'k': (40, 24, 30, 255), 'r': (176, 52, 60, 255), 'R': (222, 92, 92, 255), 'y': (240, 190, 60, 255), 'Y': (255, 236, 150, 255),
+       'o': (190, 128, 40, 255), 'w': (236, 232, 222, 255), 'g': (160, 156, 150, 255), 'b': (120, 78, 50, 255), 'B': (164, 112, 70, 255)}
+for name, rows in ICONS.items():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in PAL:
+                im.putpixel((x, y), PAL[ch])
+    im.save(OUT / f'item-{name}.png')
 print('ok', sorted(p.name for p in OUT.iterdir()))
