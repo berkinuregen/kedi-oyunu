@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -14,6 +15,19 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(CloudSavePlugin())
     }
+
+    // Oyunda hızlı çok parmakla dokunmak iOS'un üç parmak düzenleme hareketini (geri al / kes / kopyala /
+    // yapıştır / yinele çubuğu) tetikliyordu: bu hareketler hem görünümde hem denetleyicide kapatılır.
+    override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
+
+    override open func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        GameWebView(frame: frame, configuration: configuration)
+    }
+}
+
+/// Üç parmak düzenleme hareketi kapalı web görünümü.
+class GameWebView: WKWebView {
+    override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
 }
 
 /// Oyun kaydını iCloud anahtar-değer deposunda tutar: aynı Apple hesabındaki cihazlar arasında taşınır.
