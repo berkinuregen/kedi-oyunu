@@ -297,5 +297,6 @@
   "cloud.found.title": "Found a save in iCloud",
   "cloud.found.body": "Your iCloud has a save that is further along: {n} purrs earned in total, {cats} cats. Load it on this phone? The save on this phone will be replaced.",
   "cloud.found.yes": "Load iCloud save",
-  "cloud.found.no": "Keep this one"
+  "cloud.found.no": "Keep this one",
+  "settings.music": "Music"
 }

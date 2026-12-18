@@ -7,7 +7,7 @@ const NOW = 1_800_000_000_000;
 describe('oyun durumu ve kayıt', () => {
   it('yeni oyun varsayılan değerlerle başlar', () => {
     const s = createState(NOW);
-    expect(s).toMatchObject({ version: 3, purrs: 0, totalEarned: 0, tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: NOW, settings: { sound: true, lang: null, notify: null } });
+    expect(s).toMatchObject({ version: 3, purrs: 0, totalEarned: 0, tapLevel: 0, venue: 'sokak', breeds: ['sarman'], kittens: [], grownCats: 0, lastSeen: NOW, settings: { sound: true, music: true, lang: null, notify: null } });
     expect(Object.values(s.items).every((n) => n === 0)).toBe(true);
     expect(Object.keys(s.items)).toHaveLength(45);
     expect(s).toMatchObject({
@@ -66,7 +66,7 @@ describe('oyun durumu ve kayıt', () => {
     const r = deserialize(JSON.stringify(old), NOW);
     expect(r.corrupt).toBe(false);
     expect(r.state.purrs).toBe(50);
-    expect(r.state.settings).toEqual({ sound: true, lang: null, notify: null });
+    expect(r.state.settings).toEqual({ sound: true, music: true, lang: null, notify: null });
     expect(r.state.items.counter).toBe(0);
   });
   it('v1 kayıt (sokakta) kayıpsız v3 olur', () => {
@@ -80,7 +80,7 @@ describe('oyun durumu ve kayıt', () => {
     expect(r.state).toMatchObject({
       version: 3, purrs: 70, totalEarned: 5000, lifetimeEarned: 5000, paws: 0, tapLevel: 2, venue: 'sokak',
       breeds: ['sarman', 'siyah'], kittens: [{ breed: 'siyah', born: 99 }], grownCats: 3, lastSeen: 42,
-      settings: { sound: false, lang: 'en', notify: null }, upgrades: {}, achievements: [], frenzyUntil: 0,
+      settings: { sound: false, music: true, lang: 'en', notify: null }, upgrades: {}, achievements: [], frenzyUntil: 0,
     });
     expect(r.state.items.bowl).toBe(12);
     expect(r.state.items.box).toBe(3);
