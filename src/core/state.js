@@ -21,6 +21,7 @@ export function createState(now) {
     tapLevel: 0,
     venue: 'sokak',
     breeds: ['sarman'],
+    names: {}, // cins → kedinin ismi (yüklemede eksikler doldurulur)
     kittens: [],
     grownCats: 0,
     lastSeen: now,
@@ -45,6 +46,7 @@ export function serialize(state) {
 // tanınmayan cins (yeniden adlandırma, sürüm geri alma) çizimde çökme yaratmasın diye yüklemede atılır
 const BREED_IDS = new Set(BREEDS.map((b) => b.id));
 
+const validName = (n) => typeof n === 'string' && n.length > 0 && n.length <= 24;
 const okNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Kayıt metnini oyun durumuna çevirir. Bozuk kayıt oyunu çökertmez: yeni oyun döner. */
@@ -83,7 +85,7 @@ export function deserialize(text, now) {
     if ('kittens' in raw) {
       const ok = Array.isArray(raw.kittens) && raw.kittens.every((k) => k && typeof k.breed === 'string' && okNumber(k.born));
       if (!ok) throw new Error('kittens');
-      state.kittens = raw.kittens.filter((k) => BREED_IDS.has(k.breed)).slice(0, 3).map((k) => ({ breed: k.breed, born: k.born }));
+      state.kittens = raw.kittens.filter((k) => BREED_IDS.has(k.breed)).slice(0, 3).map((k) => ({ breed: k.breed, born: k.born, ...(validName(k.name) ? { name: k.name } : {}) }));
     }
     if ('upgrades' in raw) {
       const u = raw.upgrades;
@@ -130,6 +132,9 @@ export function deserialize(text, now) {
       if (!('legacyAdult' in raw)) state.legacyAdult = [...state.breeds];
       state.basket.free += FREE_WELCOME;
       welcome = true;
+    }
+    if (raw.names && typeof raw.names === 'object' && !Array.isArray(raw.names)) {
+      for (const [b, n] of Object.entries(raw.names)) if (state.breeds.includes(b) && validName(n)) state.names[b] = n;
     }
     if ('dungeon' in raw) state.dungeon = sanitizeDungeon(raw.dungeon, now); // bozuksa varsayılan, kayıt bozuk sayılmaz
     if ('daily' in raw) {

@@ -250,7 +250,7 @@ async function start() {
   }
   /** Sonucun tek satırlık özeti (katman açılamazsa bildirim olarak). */
   function basketResultText(roll, l) {
-    const breed = t(l, `breed.${roll.breed}`);
+    const breed = roll.name ? `${roll.name} (${t(l, `breed.${roll.breed}`)})` : t(l, `breed.${roll.breed}`);
     if (roll.refund > 0) return t(l, 'basket.refund', { n: formatNumber(roll.refund) });
     return roll.isNew ? t(l, 'basket.fallbackNew', { breed }) : t(l, 'basket.fallbackStar', { breed, n: roll.stars });
   }
@@ -402,8 +402,8 @@ async function start() {
   });
 
   // yavrular
-  game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'); });
-  game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { breed: t(lang(), `breed.${k.breed}`) }), 'heart'));
+  game.on('kitten', (k) => { audio.play('meow'); showToast(t(lang(), 'kitten.born', { name: k.name || t(lang(), `breed.${k.breed}`), breed: t(lang(), `breed.${k.breed}`) }), 'heart'); });
+  game.on('grown', (k) => showToast(t(lang(), 'kitten.grown', { name: k.name || t(lang(), `breed.${k.breed}`) }), 'heart'));
   if (import.meta.env.DEV) {
     window.__kedi = {
       game, scene, showToast, // showToast: yalnızca ekran görüntüsü/test için

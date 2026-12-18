@@ -13,9 +13,9 @@ export function shouldBirth(owned) {
 }
 
 /** Yeni yavru ekler; yer yoksa null. */
-export function birthKitten(state, breed, now) {
+export function birthKitten(state, breed, now, name) {
   if (state.kittens.length >= MAX_KITTENS) return null;
-  const kitten = { breed, born: now };
+  const kitten = name ? { breed, born: now, name } : { breed, born: now };
   state.kittens.push(kitten);
   return kitten;
 }
