@@ -290,9 +290,10 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 - Denenen adaylar (hepsi OpenGameArt CC0): Cat Purr & Meow (Kerzoven), Kitten Mew, Baby Animals, Meow (IgnasD), LabChirp meow; müzik: lofi compilation, LofiLoop, Dimly Lit, Apple Cider, Cozy Puzzle Title, Snow Theme. Sonraki deneme: ücretli, profesyonel paket.
 
 ## Zindan çizimleri (2026-12-18)
-- Düşmanlar: Kenney "Tiny Creatures" (CC0, https://opengameart.org/content/tiny-creatures), kaynak kareler `assets-src/kenney-tiny-creatures/` (fare 143, yarasa 139/140, kuzgun 137/138, köpek = kurt 24/25). `python3 scripts/dungeon-art.py` → `public/assets/dungeon/` (16×16 iki kareli şerit + bölüm arka planları, kodla çizilen tuğla/zemin).
+- Düşmanlar: Kenney "Tiny Creatures" (CC0, https://opengameart.org/content/tiny-creatures), kaynak kareler `assets-src/kenney-tiny-creatures/` (fare 143, yarasa 139/140, kuzgun 137/138, köpek = kurt 24/25). `python3 scripts/dungeon-art.py` → `public/assets/dungeon/` (16×16 iki kareli şerit + bölüm arka planları, kodla çizilen tuğla/zemin). Eşya simgeleri (tasma, pençelik, zil) aynı betikte elle çizilir: `item-*.png`.
 
 ## Zindan modu (2026-12-18)
 - Bahçe'ye taşınınca açılır (Zindan sekmesi, ilk girişe dek "!" rozeti). Tasarım: `docs/superpowers/specs/2026-12-18-zindan-design.md`; mantık `src/core/dungeon.js`, arayüz `src/ui/dungeon.js`.
-- Güç = nadirlik tabanı × (1+0,2·yıldız) × (1+0,1·eğitim); eğitim bedeli gelire bağlı. 5 bölüm × 10 kat, patron: bedava sepet + tasma (+%5 mırlama, kalıcı). Enerji 3, 2 saatte bir. Taktik: Pençe/Kaçın/Miyav-şok, doğru taktik ×1,5. Kayıpta ganimetin yarısı. Derin bölüm ganimeti ×(1+0,25·bölüm). Sahiplendirmede açık koşu kapanır.
+- **Zindan 2 (2026-12-18, `docs/superpowers/specs/2026-12-18-zindan2-design.md`):** tur tur dövüş (düşman niyetini gösterir; Pençe / Kaçın / Miyav-şok / cins yeteneği; Otomatik), seviye 1–50 + deneyim (eğit = mırlamayla +1 seviye), ekipman (tasma ❤, pençelik 🗡, zil ✦; çanta 30, boz → mırlama), 7 yetenek 17 cinse dağıtılmış, gücün kaynakları kedi kartında. Zindan 1 kaydındaki eğitim L → seviye 1+L.
+- 5 bölüm × 10 kat, patron: bedava sepet + tasma (+%5 mırlama, kalıcı) + kesin eşya. Enerji 3, 2 saatte bir. Kayıpta ganimetin yarısı. Derin bölüm ganimeti ×(1+0,25·bölüm). Sahiplendirmede açık koşu kapanır. Denge (otomatik oyunla): eğitimsiz Sarman bodrumu ~16 koşuda bitirir; son bölüm için iyi kedi + seviye + eşya gerekir.
 - v1'de yok: enerji bildirimi (bildirim izni metni "başka bir şey göndermeyiz" diyor).

@@ -973,7 +973,7 @@ test('panel: açık sekmeye yeniden dokununca kapanır, tutamaktan sürükleyinc
   await expect(app).not.toHaveClass(/collapsed/);
 });
 
-test('zindan: sokakta gizli; bahçede açılır, eğit, gir, kat kazan, ganimetle dön', async ({ page }) => {
+test('zindan: sokakta gizli; bahçede açılır, eğit, eşya tak, tur tur dövüş, ganimetle dön', async ({ page }) => {
   await page.goto('/');
   await sceneSettled(page);
   const tab = page.locator('#tabs button[data-tab="dungeon"]');
@@ -986,12 +986,26 @@ test('zindan: sokakta gizli; bahçede açılır, eğit, gir, kat kazan, ganimetl
   await expect(page.locator('#tab-dungeon')).toHaveClass(/active/);
   await expect(tab.locator('.tab-badge')).toHaveCount(0);
   await page.locator('.dg-train').click();
-  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.dungeon.training.sarman)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__kedi.game.state.dungeon.xp.sarman)).toBe(10); // seviye 2
+  // güç kaynakları açılır; tek kedi varken değiştir açıklama gösterir
+  await page.locator('.dg-statbtn').click();
+  await expect(page.locator('.dg-sources')).toBeVisible();
+  await page.locator('.dg-pick').click();
+  await expect(page.locator('.dg-note')).toBeVisible();
+  // çantaya bir pençelik koy, tak: saldırı artar
+  const atk0 = await page.locator('.dg-s.atk').textContent();
+  await page.evaluate(() => { const d = window.__kedi.game.state.dungeon; d.items.push({ id: 1, slot: 'pencelik', rarity: 'epik', value: 3 }); d.nextItem = 2; });
+  await page.locator('.dg-slot[data-slot="pencelik"]').click();
+  await page.locator('.dg-item[data-item="1"] .dg-equip').click();
+  await expect(page.locator('.dg-s.atk')).not.toHaveText(atk0);
+  await expect(page.locator('.dg-slot[data-slot="pencelik"]')).toContainText('+3');
   await page.locator('.dg-zone[data-zone="bodrum"] .dg-enter').click();
   await expect(page.locator('.dungeon-overlay')).toBeVisible();
+  await expect(page.locator('.dg-intent')).toBeVisible();
   const before = await page.evaluate(() => window.__kedi.game.state.purrs);
-  await page.locator('.dg-tactic[data-tactic="kacin"]').click();
-  await page.locator('.dg-next').click();
+  await page.locator('.dg-act[data-action="pence"]').click();
+  await page.locator('.dg-auto').click(); // kalan turları otomatik oynar, kat bitince durur
+  await page.locator('.dg-next').click({ timeout: 20000 });
   await expect(page.locator('.dg-title')).toContainText('2/10');
   await page.locator('.dg-leave').click();
   await page.locator('.dg-ok').click();
