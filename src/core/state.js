@@ -5,6 +5,7 @@ import { ACHIEVEMENT_IDS } from './achievements.js';
 import { FREE_WELCOME, MAX_STARS } from './basket.js';
 import { renewTo } from './renew.js';
 import { cleanPlacements } from './placements.js';
+import { defaultDungeon, sanitizeDungeon } from './dungeon.js';
 
 export const SAVE_VERSION = 3; // 3: her mekânın kendi eşyaları (eski kayıtta eşyalar bir kez yenilenir)
 
@@ -32,6 +33,7 @@ export function createState(now) {
     legacyAdult: [], // sepet öncesi kayıttan gelen, tam boy kalan cinsler
     daily: { lastDay: null, streak: 0 },
     frenzyUntil: 0,
+    dungeon: defaultDungeon(now),
     placements: {}, // mekân → eşya → {x, y}: oyuncunun sürükleyip bıraktığı konumlar
   };
 }
@@ -129,6 +131,7 @@ export function deserialize(text, now) {
       state.basket.free += FREE_WELCOME;
       welcome = true;
     }
+    if ('dungeon' in raw) state.dungeon = sanitizeDungeon(raw.dungeon, now); // bozuksa varsayılan, kayıt bozuk sayılmaz
     if ('daily' in raw) {
       const d = raw.daily;
       if (!d || typeof d !== 'object' || !okNumber(d.streak) || !(d.lastDay === null || typeof d.lastDay === 'string')) throw new Error('daily');

@@ -52,6 +52,7 @@ export function globalMultiplier(state, { frenzy = true } = {}) {
   return pawMult(state)
     * (1 + 0.02 * (state.achievements?.length || 0))
     * colonyMultiplier(state)
+    * (1 + 0.05 * (state.dungeon?.collars?.length || 0)) // zindan tasmaları (dungeon.js COLLAR_BONUS)
     * breedProdMult(state) // cins bonusları (nadirlik × yıldız), bkz. perks.js
     * (frenzy && isFrenzy(state) ? frenzyMult(state) : 1);
 }
