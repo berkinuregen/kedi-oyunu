@@ -284,3 +284,12 @@ Animasyon zamanlamaları, kedilerin sahnede dolaşma davranışı, arayüz detay
 - **Bildirim:** oyun arka plana geçince, sen yokken kazancın dolduğu ana (8 saat, Gece ile 12) yerel bildirim kurulur; oyuna dönünce silinir. İzin ilk taşınmadan sonra önce oyun içi pencereyle sorulur; Ayarlar'da aç/kapa (yalnızca uygulamada).
 - **iCloud:** kayıt telefona (Preferences) ek olarak iCloud anahtar-değer deposuna da yazılır (en çok dakikada bir, arka plana geçerken hemen). Eklenti: `ios/App/App/CapacitorView.swift` içindeki `CloudSavePlugin`. Açılışta `chooseSave`: telefonda kayıt yoksa/hiç oynanmamışsa iCloud kaydı sormadan yüklenir; iCloud kaydı daha ilerideyse (toplam kazanç) oyuncuya sorulur.
 - **Ücretli Apple hesabı onaylanınca yapılacak:** Xcode → App hedefi → Signing & Capabilities → + Capability → iCloud → "Key-value storage" işaretle. Bu olmadan depo yalnızca cihazda kalır (hata vermez).
+
+## Kedi sesleri ve müzik (2026-12-18)
+- Hepsi **CC0** (OpenGameArt; atıf gerekmez), `public/assets/sfx/` içinde, ffmpeg ile mp3'e çevrildi ve ses düzeyi eşitlendi (kediler −18 LUFS, müzik −22 LUFS):
+  - `meow.mp3`, `pet.mp3`, `newcat.mp3`: "Cat Purr & Meow" (Kerzoven). https://opengameart.org/content/cat-purr-meow
+  - `meow2.mp3` (yedek): "Meow" (IgnasD). https://opengameart.org/content/meow
+  - `muzik.mp3`: "Cat caffe", lofi compilation. https://opengameart.org/content/lofi-compilation
+- Yavru doğunca miyav, kediyi doğrudan sevince en çok 5 sn'de bir mırlama, sepetten yeni kedi çıkınca miyav. Arayüz sesleri hâlâ Web Audio ile üretilir.
+- Müzik %35 düzeyde döngü, Ayarlar'da ayrı aç/kapa (`settings.music`). Ses oturumu `ambient`: sessiz düğmesine uyar, oyuncunun kendi müziğini durdurmaz. Arka planda müzik durur.
+- Diğer müzik adayları (CC0): A cup of tea, Countryside, Florist (lofi compilation), LofiLoop (omfgdude), Dimly Lit.

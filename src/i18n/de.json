@@ -297,5 +297,6 @@
   "cloud.found.title": "Spielstand in iCloud gefunden",
   "cloud.found.body": "In deiner iCloud gibt es einen weiter fortgeschrittenen Spielstand: insgesamt {n} Schnurren, {cats} Katzen. Auf dieses Handy laden? Der Spielstand auf diesem Handy wird ersetzt.",
   "cloud.found.yes": "iCloud-Spielstand laden",
-  "cloud.found.no": "Diesen behalten"
+  "cloud.found.no": "Diesen behalten",
+  "settings.music": "Musik"
 }

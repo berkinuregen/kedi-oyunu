@@ -70,6 +70,7 @@ async function pickCloudSave() {
 const game = createGame({ storage, now: Date.now() });
 const debugVenue = import.meta.env.DEV ? applyDebugParams(game) : null;
 audio.setEnabled(game.state.settings.sound);
+audio.setMusic(game.state.settings.music);
 const lang = () => game.state.settings.lang ?? detectLang(navigator.language);
 
 async function start() {
@@ -114,6 +115,7 @@ async function start() {
   preloadBasketFx().catch(() => {}); // başarısızsa açılışta yeniden denenir
   const settings = createSettings(document.getElementById('tab-settings'), {
     onSound: (on) => { game.state.settings.sound = on; audio.setEnabled(on); },
+    onMusic: (on) => { game.state.settings.music = on; audio.setMusic(on); game.save(Date.now()); },
     // bildirim ayarı yalnızca uygulamada görünür; açarken izin yoksa iPhone sorar, reddedildiyse nereden açılacağı söylenir
     onNotify: isNative ? async (on) => {
       if (on && !(await notify.ask())) { showToast(t(lang(), 'notify.denied')); on = false; }
@@ -277,7 +279,7 @@ async function start() {
     if (tapHint) { tapHint.remove(); tapHint = null; }
     if (dailyDeferred && game.state.stats.taps >= FIRST_STEP_TAPS) { dailyDeferred = false; showDaily(); }
     tapRate.add(amount, performance.now());
-    if (cat) { scene.react(cat); haptic('light'); }
+    if (cat) { scene.react(cat); haptic('light'); audio.pet(); }
     audio.play(++taps % 7 === 0 ? 'meow' : 'tap');
     floatText(e.clientX, e.clientY, `+${formatNumber(amount)}`);
   }
