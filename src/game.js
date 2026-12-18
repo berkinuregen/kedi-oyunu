@@ -14,7 +14,7 @@ import { pawsAvailable, nextPawAt, adopt } from './core/prestige.js';
 import { checkAchievements } from './core/achievements.js';
 import { claimDaily, dailyPreview } from './core/daily.js';
 import { openBasket, grantFreeBaskets } from './core/basket.js';
-import { train, startRun, fight, leaveRun } from './core/dungeon.js';
+import { train, startRun, fight, leaveRun, pickCat } from './core/dungeon.js';
 import { frenzyMs, goldenPerFree, pawMult } from './core/perks.js';
 import { shouldBirth, birthKitten, growKittens, passerbyBonus } from './core/kittens.js';
 
@@ -54,7 +54,7 @@ export function createGame({ storage, now, rng = Math.random }) {
 
     // zindan (mantık core/dungeon.js'te)
     dungeonTrain(breed) { return train(game.state, breed); },
-    dungeonPick(breed) { if (game.state.breeds.includes(breed)) game.state.dungeon.cat = breed; },
+    dungeonPick(breed) { return pickCat(game.state, breed); },
     dungeonEnter(zone, nowMs) { return startRun(game.state, zone, nowMs, Math.floor(rng() * 2 ** 31)); },
     dungeonFight(tactic) {
       const r = fight(game.state, tactic);

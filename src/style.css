@@ -435,7 +435,7 @@ body.frenzy #scene-wrap::after { opacity: 1; animation: frenzy-glow 0.8s steps(2
 .dg-enter { min-width: 72px; padding: 0 10px; font-size: 19px; }
 .dg-help { font-size: 15px; color: var(--muted); margin: 8px 2px 4px; line-height: 1.25; }
 
-.dungeon-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px;
+.dungeon-overlay { position: fixed; inset: 0; z-index: 18; /* pencereler (20) ve sepet (25) üstünde görünsün */ display: flex; align-items: center; justify-content: center; padding: 16px;
   background: rgb(16, 11, 28) center bottom / cover no-repeat; image-rendering: pixelated; animation: fade .2s; }
 .dungeon-overlay::before { content: ''; position: absolute; inset: 0; background: rgba(16, 11, 28, .35); }
 .dg-box { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; text-align: center; }

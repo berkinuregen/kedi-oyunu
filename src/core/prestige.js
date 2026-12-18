@@ -33,6 +33,7 @@ export function adopt(state, now) {
   state.tapLevel = 0;
   state.venue = 'sokak';
   state.kittens = [];
+  if (state.dungeon) state.dungeon.run = null; // açık zindan koşusunun ganimeti yeni oyuna taşınmaz
   state.stats.adoptions += 1;
   // sepet: ücretli açılış sayacı sıfırlanır, havuz sokağa döner; cinsler, yıldızlar, pity ve bedava sepetler kalır
   if (state.basket) state.basket.paid = 0;

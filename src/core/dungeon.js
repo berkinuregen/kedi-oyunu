@@ -40,7 +40,6 @@ export function sanitizeDungeon(raw, now) {
   try {
     if (typeof raw.unlocked !== 'boolean' || !num(raw.energy) || !num(raw.energyAt)) throw new Error();
     if (!(raw.cat === null || (typeof raw.cat === 'string' && RARITY[raw.cat]))) throw new Error();
-    for (const [k, v] of Object.entries(raw.training || {})) if (!RARITY[k] || !Number.isInteger(v) || v < 0 || v > MAX_TRAINING) throw new Error();
     for (const [k, v] of Object.entries(raw.best || {})) if (!zoneIds.has(k) || !Number.isInteger(v) || v < 0 || v > FLOORS) throw new Error();
     if (!Array.isArray(raw.collars) || !raw.collars.every((c) => zoneIds.has(c))) throw new Error();
     const r = raw.run;
@@ -48,7 +47,10 @@ export function sanitizeDungeon(raw, now) {
       && num(r.hp) && num(r.loot) && Number.isInteger(r.seed))) throw new Error();
     return {
       unlocked: raw.unlocked, cat: raw.cat, energy: Math.min(MAX_ENERGY, Math.floor(raw.energy)), energyAt: raw.energyAt,
-      training: { ...raw.training }, best: { ...raw.best }, collars: [...new Set(raw.collars)], run: r ? { ...r } : null,
+      // bilinmeyen cins (yeniden adlandırma) ya da geçersiz seviye yalnız o satırı düşürür
+      training: Object.fromEntries(Object.entries(raw.training && typeof raw.training === 'object' ? raw.training : {})
+        .filter(([k, v]) => RARITY[k] && Number.isInteger(v) && v >= 0 && v <= MAX_TRAINING)),
+      best: { ...raw.best }, collars: [...new Set(raw.collars)], run: r ? { ...r } : null,
     };
   } catch {
     return d;
@@ -57,6 +59,12 @@ export function sanitizeDungeon(raw, now) {
 
 export const isUnlocked = (state) => Boolean(state.dungeon?.unlocked || state.venue !== 'sokak');
 export const activeCat = (state) => (state.breeds.includes(state.dungeon.cat) ? state.dungeon.cat : state.breeds[0]);
+/** Zindan kedisini seçer; koşu sürerken değiştirilemez. */
+export function pickCat(state, breed) {
+  if (state.dungeon.run || !state.breeds.includes(breed)) return false;
+  state.dungeon.cat = breed;
+  return true;
+}
 export const collarMult = (state) => 1 + COLLAR_BONUS * (state.dungeon?.collars?.length || 0);
 
 export function catPower(state, breed) {
@@ -132,8 +140,9 @@ export function currentEnemy(state) {
   return { type, boss, hp: Math.round(3.5 * e * (boss ? 2 : 1)), atk: 0.9 * e * (boss ? 1.3 : 1) };
 }
 
-const floorLoot = (state, floor, boss) =>
-  Math.round(Math.max(50, productionPerSec(state, { frenzy: false }) * (120 + 18 * floor)) * (boss ? 2 : 1));
+// derin bölüm daha çok öder: bodrum ×1 … köpek kulübesi ×2
+const floorLoot = (state, zone, floor, boss) =>
+  Math.round(Math.max(50, productionPerSec(state, { frenzy: false }) * (120 + 18 * floor)) * (boss ? 2 : 1) * (1 + 0.25 * zone));
 
 /**
  * Bu katın dövüşü. turns: [{who:'cat'|'enemy', dmg, stun?}]; sonuç koşuya işlenir.
@@ -143,6 +152,7 @@ export function fight(state, tactic) {
   const d = state.dungeon;
   const r = d.run;
   if (!r || !TACTICS.includes(tactic)) return null;
+  if (!state.breeds.includes(d.cat)) d.cat = activeCat(state); // bozuk kayıt: koşuda kedi yok
   const enemy = currentEnemy(state);
   const right = ENEMIES[enemy.type].weak === tactic;
   const cat = d.cat;
@@ -169,7 +179,7 @@ export function fight(state, tactic) {
     d.run = null;
     return { won: false, enemy, turns, loot: kept };
   }
-  const gained = floorLoot(state, r.floor, enemy.boss);
+  const gained = floorLoot(state, r.zone, r.floor, enemy.boss);
   r.loot += gained;
   d.best[zoneId] = Math.max(d.best[zoneId] || 0, r.floor);
   if (enemy.boss) {

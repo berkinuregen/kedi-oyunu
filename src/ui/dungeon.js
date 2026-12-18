@@ -47,8 +47,8 @@ export function createDungeonTab(root, { frames, onTrain, onPick, onEnter, onRes
             lvl < MAX_TRAINING
               ? el('button.primary.dg-train', { disabled: state.purrs < cost, onClick: () => onTrain(cat) }, t(lang, 'dungeon.train', { n: formatNumber(cost) }))
               : null,
-            state.breeds.length > 1 ? el('button.secondary.dg-pick', { onClick: () => { picking = !picking; key = ''; tab.update(state, lang, now); } }, t(lang, 'dungeon.pick')) : null)));
-      const picker = picking ? el('div.album-grid.dg-picker', {}, state.breeds.map((b) => el(`button.album-card.r-${RARITY[b]}`, {
+            state.breeds.length > 1 && !d.run ? el('button.secondary.dg-pick', { onClick: () => { picking = !picking; key = ''; tab.update(state, lang, now); } }, t(lang, 'dungeon.pick')) : null)));
+      const picker = picking && !d.run ? el('div.album-grid.dg-picker', {}, state.breeds.map((b) => el(`button.album-card.r-${RARITY[b]}`, {
         'data-breed': b,
         onClick: () => { onPick(b); picking = false; key = ''; tab.update(state, lang, now); },
       }, catSprite(b, frames), el('div.album-name', {}, t(lang, `breed.${b}`)), el('div.dg-stat', {}, t(lang, 'dungeon.power', { n: Math.round(catPower(state, b)) }))))) : null;

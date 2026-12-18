@@ -148,3 +148,37 @@ describe('zindan: kayıt', () => {
     expect(activeCat(s)).toBe('sarman');
   });
 });
+
+describe('zindan: gözden geçirme düzeltmeleri', () => {
+  it('sahiplendirme açık koşuyu kapatır (ganimet yeni oyuna taşınmaz)', async () => {
+    const { adopt } = await import('../src/core/prestige.js');
+    const s = fresh(); s.lifetimeEarned = 1e12; startRun(s, 0, NOW, 3); s.dungeon.run.loot = 1e9;
+    expect(adopt(s, NOW)).toBeGreaterThan(0);
+    expect(s.dungeon.run).toBe(null);
+    expect(leaveRun(s)).toBe(0);
+  });
+  it('koşu sürerken kedi değiştirilemez', async () => {
+    const { pickCat } = await import('../src/core/dungeon.js');
+    const s = fresh(); s.breeds.push('kraliyet');
+    expect(pickCat(s, 'kraliyet')).toBe(true);
+    startRun(s, 0, NOW, 3);
+    expect(pickCat(s, 'sarman')).toBe(false);
+    expect(s.dungeon.cat).toBe('kraliyet');
+  });
+  it('derin bölüm daha çok ganimet verir', () => {
+    const a = strong(fresh()); const b = strong(fresh());
+    b.dungeon.best = { bodrum: FLOORS };
+    startRun(a, 0, NOW, 3); startRun(b, 1, NOW, 3);
+    const ga = fight(a, 'kacin').gained; const gb = fight(b, ENEMIES[currentEnemy(b).type].weak).gained;
+    expect(gb).toBeGreaterThan(ga);
+  });
+  it('bilinmeyen cins eğitimi atılır, gerisi kalır; koşuda kedi yoksa sahip olunan kedi', () => {
+    const raw = { ...defaultDungeon(NOW), training: { sarman: 3, yokcins: 2 }, collars: ['bodrum'], run: { zone: 0, floor: 2, hp: 10, loot: 5, seed: 1 }, cat: null };
+    const d = sanitizeDungeon(raw, NOW);
+    expect(d.training).toEqual({ sarman: 3 });
+    expect(d.collars).toEqual(['bodrum']);
+    const s = fresh(); s.dungeon = d;
+    expect(fight(s, 'pence')).not.toBe(null);
+    expect(s.dungeon.cat).toBe('sarman');
+  });
+});
