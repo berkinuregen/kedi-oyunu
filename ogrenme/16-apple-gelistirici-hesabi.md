@@ -10,3 +10,9 @@
 **Doğrulama:** `security cms -D -i embedded.mobileprovision` profilde `ubiquity-kvstore-identifier` var; `codesign -d --entitlements -` imzalı uygulamada da var. Ücretsiz (Personal Team) hesapla iCloud yetkisi alınamaz, bu yüzden bu adım ücretli hesabı bekliyordu.
 
 **Bir dahaki sefere:** Bir yetenek (capability) eklemek = entitlements dosyasına anahtar + otomatik imzalı derleme. Xcode arayüzüne girmeden de olur.
+
+## App Store Connect ve ilk TestFlight yüklemesi
+- Kayıt (kullanıcı yaptı): Apps → + → New App, ad "Meowtown: Cat Clicker", Bundle ID `work.cokobik.meowtown`, SKU `meowtown`.
+- Yükleme komut satırından: `xcodebuild archive` (Release, `generic/platform=iOS`, `-allowProvisioningUpdates`) → `xcodebuild -exportArchive` ile ExportOptions'ta `method=app-store-connect`, `destination=upload`, `manageAppVersionAndBuildNumber=true` (build numarasını App Store Connect kendisi artırır). Xcode Organizer'a girmeden doğrudan yükler.
+- Info.plist'te `ITSAppUsesNonExemptEncryption = false` olduğu için her build'de şifreleme sorusu çıkmaz.
+- Yüklenen paket App Store Connect'te önce "Processing" olur (genelde 5–30 dk), sonra TestFlight'ta görünür.
