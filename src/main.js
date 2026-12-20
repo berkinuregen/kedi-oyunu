@@ -577,6 +577,8 @@ function applyDebugParams(g) {
     const upto = VENUES.indexOf(thresholds[venue] ? venue : g.state.venue);
     for (const it of ITEMS) if (VENUES.indexOf(it.venue) <= upto) g.state.items[it.id] = items;
   }
+  // breeds=siyah,tekir: bu cinsler açılmış sayılır (mağaza görüntüleri için)
+  for (const b of (q.get('breeds') || '').split(',').filter(Boolean)) if (!g.state.breeds.includes(b)) g.state.breeds.push(b);
   const kittens = Number(q.get('kittens'));
   for (let i = 0; i < Math.min(3, kittens || 0); i++) {
     g.state.kittens.push({ breed: g.state.breeds[i % g.state.breeds.length], born: Date.now() - i * 20 * 60 * 1000 });

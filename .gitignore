@@ -20,3 +20,5 @@ ios/App/App/Assets.xcassets/LaunchCat.imageset/*.png
 
 # mağaza ekran görüntüleri lisanslı görseller içerir
 fastlane/screenshots/
+tools/magaza/ham/
+tools/magaza/cikti/
